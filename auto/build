@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Run with sudo: sudo ./auto/build" >&2
+  exit 1
+fi
+chmod +x auto/config auto/clean config/hooks/live/*.hook.chroot
+./auto/config
+lb build noauto 2>&1 | tee build.log
+echo "Build finished. Check the project directory for the ISO."
