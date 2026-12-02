@@ -1,4 +1,12 @@
 #!/bin/sh
 set -eu
+
 cd "$(dirname "$0")/.."
-lb clean noauto --purge
+
+rm -rf \
+  .build \
+  cache \
+  chroot \
+  binary \
+  live-image-* \
+  *.iso
