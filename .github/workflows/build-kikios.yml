@@ -1,0 +1,88 @@
+name: Build KikiOS ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      min_free_gb:
+        description: "Batas minimum ruang kosong (GB) saat cek disk"
+        required: false
+        default: "4"
+        type: string
+      retention_days:
+        description: "Masa simpan artifact ISO (hari)"
+        required: false
+        default: "7"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source KikiOS
+        uses: actions/checkout@v4
+
+      - name: Bersihkan ruang disk bawaan runner
+        run: |
+          echo "Sebelum pembersihan:"
+          df -h /
+
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /opt/hostedtoolcache \
+            /usr/local/share/boost \
+            /usr/local/lib/android \
+            /var/cache/apt/archives/* \
+            /tmp/*
+          sudo apt-get clean
+
+          echo "Setelah pembersihan:"
+          df -h /
+
+      - name: Sesuaikan batas cek disk pada build-kikios.sh
+        run: |
+          MIN_GB="${{ inputs.min_free_gb }}"
+          if [[ ! "$MIN_GB" =~ ^[0-9]+$ ]]; then
+            MIN_GB=4
+          fi
+          sed -i "s/AVAILABLE_GB < 25/AVAILABLE_GB < ${MIN_GB}/g" build-kikios.sh
+          sed -i "s/kurang dari 25 GB/kurang dari ${MIN_GB} GB/g" build-kikios.sh
+          chmod +x build-kikios.sh
+
+      - name: Jalankan build-kikios.sh
+        run: |
+          sudo ./build-kikios.sh
+
+      - name: Bersihkan file sementara build untuk hemat ruang
+        if: always()
+        run: |
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/*
+          # Hapus direktori kerja sementara live-build jika ada, pertahankan output/ dan log
+          for d in chroot binary cache local; do
+            if [[ -e "$d" ]]; then
+              sudo rm -rf "$d"
+            fi
+          done
+          df -h /
+
+      - name: Upload hasil ISO ke Artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KikiOS-ISO
+          path: |
+            output/*.iso
+            kikios-build.log
+          retention-days: ${{ inputs.retention_days }}
+
+      - name: Upload build log jika gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KikiOS-Build-Log
+          path: kikios-build.log
+          retention-days: 7
