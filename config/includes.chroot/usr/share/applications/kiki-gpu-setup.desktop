@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kiki GPU Check
+Comment=Cek OpenGL/Vulkan dan driver GPU
+Exec=xfce4-terminal --hold -e "kiki-gpu-setup status"
+Icon=video-display
+Terminal=false
+Categories=System;Settings;

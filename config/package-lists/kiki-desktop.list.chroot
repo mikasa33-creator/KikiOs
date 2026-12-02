@@ -1,0 +1,81 @@
+# KikiOS base and live system
+live-boot
+live-config
+live-config-systemd
+user-setup
+sudo
+systemd-sysv
+network-manager
+network-manager-gnome
+# Graphics and desktop
+xorg
+xfce4
+xfce4-goodies
+lightdm
+lightdm-gtk-greeter
+# Installer
+calamares
+# Everyday applications
+firefox-esr
+thunar
+mousepad
+ristretto
+xfce4-terminal
+xfce4-taskmanager
+xfce4-screenshooter
+# Hardware and filesystem utilities
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-realtek
+alsa-utils
+pavucontrol
+udisks2
+gvfs
+gvfs-backends
+gvfs-fuse
+udisks2
+ntfs-3g
+exfatprogs
+dosfstools
+# Fonts and theme support
+fonts-dejavu
+fonts-liberation
+fonts-noto-core
+adwaita-icon-theme
+arc-theme
+papirus-icon-theme
+gtk2-engines-murrine
+# System tools
+curl
+wget
+htop
+nano
+less
+bash-completion
+archive-manager
+# Gaming (Lutris + Wine) - dipakai di Intel HD 4000 sekarang, GPU Vulkan nanti
+lutris
+wine
+wine64
+winetricks
+fonts-wine
+gamemode
+mangohud
+mesa-utils
+mesa-vulkan-drivers
+libgl1-mesa-dri
+vulkan-tools
+pciutils
+nvidia-detect
+python3-gi
+gir1.2-gtk-3.0
+gir1.2-webkit2-4.1
+cabextract
+p7zip-full
+unzip
+# KikiOS identity and desktop monitoring
+fastfetch
+conky-all
+lm-sensors
+iproute2

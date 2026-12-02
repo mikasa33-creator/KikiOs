@@ -1,0 +1,53 @@
+#!/bin/sh
+# kiki-gpu-setup - cek GPU/Vulkan dan pasang driver yang sesuai.
+# Pakai:  kiki-gpu-setup status   |   sudo kiki-gpu-setup install
+set -eu
+
+gpu_info() { lspci -nn | grep -Ei 'vga|3d|display' || echo "GPU tidak terdeteksi"; }
+
+status() {
+  echo "== GPU =="; gpu_info
+  echo; echo "== OpenGL =="
+  glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer|OpenGL version' || echo "glxinfo gagal"
+  echo; echo "== Vulkan =="
+  if vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|apiVersion|driverName'; then
+    echo
+    echo "Catatan: DXVK 2.x butuh Vulkan 1.3. Intel HD 4000 tidak cukup."
+    echo "Lutris akan otomatis jatuh ke OpenGL (WineD3D) kalau DXVK dimatikan."
+  else
+    echo "Vulkan tidak tersedia (normal untuk Intel HD 4000)."
+  fi
+}
+
+install_driver() {
+  [ "$(id -u)" -eq 0 ] || { echo "Jalankan: sudo kiki-gpu-setup install" >&2; exit 1; }
+  export DEBIAN_FRONTEND=noninteractive
+  GPU="$(gpu_info)"
+  echo "$GPU"
+  apt-get update
+  case "$GPU" in
+    *NVIDIA*|*nvidia*)
+      echo ">> NVIDIA terdeteksi. Rekomendasi nvidia-detect:"; nvidia-detect || true
+      apt-get install -y linux-headers-amd64 nvidia-driver nvidia-driver-libs-i386 nvidia-vulkan-icd:i386 || \
+      apt-get install -y linux-headers-amd64 nvidia-driver nvidia-driver-libs-i386
+      echo ">> Selesai. Restart komputer."
+      ;;
+    *AMD*|*ATI*|*Radeon*)
+      echo ">> AMD terdeteksi. Memakai driver Mesa (RADV) bawaan."
+      apt-get install -y firmware-amd-graphics mesa-vulkan-drivers mesa-vulkan-drivers:i386 \
+        libgl1-mesa-dri libgl1-mesa-dri:i386
+      echo ">> Selesai. Restart komputer."
+      ;;
+    *Intel*)
+      echo ">> Intel terdeteksi. Memakai driver Mesa bawaan."
+      apt-get install -y mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri libgl1-mesa-dri:i386
+      ;;
+    *) echo "GPU tidak dikenali, tidak ada yang diubah."; exit 1 ;;
+  esac
+}
+
+case "${1:-status}" in
+  status)  status ;;
+  install) install_driver ;;
+  *) echo "Pakai: kiki-gpu-setup [status|install]"; exit 1 ;;
+esac

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Start KikiMonitor in the current XFCE session.
+if ! command -v conky >/dev/null 2>&1; then
+    exit 0
+fi
+if pgrep -x conky >/dev/null 2>&1; then
+    exit 0
+fi
+exec conky --daemonize --config=/etc/kikios/conky.conf

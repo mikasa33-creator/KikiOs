@@ -1,0 +1,3 @@
+#!/bin/sh
+# KikiOS branded Fastfetch launcher.
+exec /usr/bin/fastfetch --config /etc/kikios/fastfetch.jsonc "$@"
