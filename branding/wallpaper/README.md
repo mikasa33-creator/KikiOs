@@ -11,4 +11,3 @@ All images are 3840x2160 PNG. The build copies these assets into:
 XFCE new-user defaults select `kikios-default.png`.
 To switch the default, edit:
 `config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml`
-
