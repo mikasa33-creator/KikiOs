@@ -98,22 +98,38 @@ env -i \
 unset LIVE_BUILD
 
 log INFO "Versi live-build: $(lb --version 2>&1 | head -n 1)"
-log INFO "Memeriksa dependensi bootloader BIOS..."
-BOOTLOADER_FILES=(
-  "/usr/share/live/build/bootloaders/isolinux/isolinux.bin"
-  "/usr/share/live/build/bootloaders/syslinux_common/vesamenu.c32"
-)
-for bootloader_file in "${BOOTLOADER_FILES[@]}"; do
-  if [[ ! -e "$bootloader_file" ]]; then
-    log ERROR "File bootloader tidak tersedia: $bootloader_file"
-    log ERROR "Paket pemilik/path terkait:"
-    dpkg-query -S "$bootloader_file" 2>&1 | tee -a "$LOG_FILE" || true
-    log ERROR "Lokasi bootloader yang ditemukan:"
-    find /usr/share/live/build/bootloaders /usr/lib/ISOLINUX /usr/lib/syslinux \( -name isolinux.bin -o -name vesamenu.c32 \) -print 2>/dev/null | tee -a "$LOG_FILE" || true
-    log ERROR "Pastikan paket isolinux dan syslinux-common terpasang."
+log INFO "Memeriksa dan menormalkan template bootloader BIOS..."
+
+# Ubuntu runner dapat mengemas template live-build sebagai symlink yang
+# target relatifnya tidak valid. Arahkan template ke file paket yang nyata.
+ISOLINUX_BIN="/usr/lib/ISOLINUX/isolinux.bin"
+VESAMENU_BIN="/usr/lib/syslinux/modules/bios/vesamenu.c32"
+ISOLINUX_TEMPLATE_DIR="/usr/share/live/build/bootloaders/isolinux"
+
+if [[ ! -f "$ISOLINUX_BIN" ]]; then
+  log ERROR "Biner ISOLINUX tidak ditemukan: $ISOLINUX_BIN"
+  dpkg-query -L isolinux 2>&1 | tee -a "$LOG_FILE" || true
+  exit 1
+fi
+
+if [[ ! -f "$VESAMENU_BIN" ]]; then
+  log ERROR "Modul vesamenu BIOS tidak ditemukan: $VESAMENU_BIN"
+  dpkg-query -L syslinux-common 2>&1 | tee -a "$LOG_FILE" || true
+  exit 1
+fi
+
+install -d "$ISOLINUX_TEMPLATE_DIR"
+ln -sfn "$ISOLINUX_BIN" "$ISOLINUX_TEMPLATE_DIR/isolinux.bin"
+ln -sfn "$VESAMENU_BIN" "$ISOLINUX_TEMPLATE_DIR/vesamenu.c32"
+
+for bootloader_file in \
+  "$ISOLINUX_TEMPLATE_DIR/isolinux.bin" \
+  "$ISOLINUX_TEMPLATE_DIR/vesamenu.c32"; do
+  if [[ ! -f "$bootloader_file" ]]; then
+    log ERROR "Template bootloader tidak valid: $bootloader_file"
     exit 1
   fi
-  log INFO "OK: $bootloader_file -> $(readlink -f "$bootloader_file" 2>/dev/null || printf '%s' "$bootloader_file")"
+  log INFO "OK: $bootloader_file -> $(readlink -f "$bootloader_file")"
 done
 
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
