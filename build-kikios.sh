@@ -132,26 +132,42 @@ for bootloader_file in \
   log INFO "OK: $bootloader_file -> $(readlink -f "$bootloader_file")"
 done
 
-log INFO "Memastikan live-build memakai template sistem resmi..."
+log INFO "Menyiapkan local bootloader override untuk ISOLINUX..."
 LIVE_BUILD_DIR="/usr/share/live/build"
 LIVE_ISOLINUX_DIR="${LIVE_BUILD_DIR}/bootloaders/isolinux"
+LOCAL_ISOLINUX_DIR="${SCRIPT_DIR}/config/bootloaders/isolinux"
 
-if [[ ! -f "${LIVE_ISOLINUX_DIR}/isolinux.bin" ]]; then
-  log ERROR "Template ISOLINUX tidak ditemukan: ${LIVE_ISOLINUX_DIR}/isolinux.bin"
+# live-build memprioritaskan config/bootloaders/<bootloader> dibanding
+# template bawaan paket. Salin seluruh template agar file pendukung ikut ada.
+if [[ ! -d "$LIVE_ISOLINUX_DIR" ]]; then
+  log ERROR "Direktori template sistem tidak ditemukan: $LIVE_ISOLINUX_DIR"
   exit 1
 fi
 
-if [[ ! -f "${LIVE_ISOLINUX_DIR}/isolinux.cfg" ]]; then
-  log ERROR "Konfigurasi ISOLINUX tidak ditemukan: ${LIVE_ISOLINUX_DIR}/isolinux.cfg"
-  exit 1
-fi
+for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
+  if [[ ! -f "${LIVE_ISOLINUX_DIR}/${required_file}" ]]; then
+    log ERROR "File template sistem tidak tersedia: ${LIVE_ISOLINUX_DIR}/${required_file}"
+    exit 1
+  fi
+done
 
-log INFO "Template aktif: ${LIVE_ISOLINUX_DIR}"
+install -d "$LOCAL_ISOLINUX_DIR"
+cp -aL "${LIVE_ISOLINUX_DIR}/." "$LOCAL_ISOLINUX_DIR/"
+
+for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
+  if [[ ! -f "${LOCAL_ISOLINUX_DIR}/${required_file}" ]]; then
+    log ERROR "Local bootloader override tidak lengkap: ${LOCAL_ISOLINUX_DIR}/${required_file}"
+    exit 1
+  fi
+  log INFO "Local template OK: ${LOCAL_ISOLINUX_DIR}/${required_file}"
+done
+
+log INFO "Local override aktif: config/bootloaders/isolinux"
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
-# live-build 3.0~a57 dapat memakai HOME (/root) sebagai LIVE_BUILD bila
-# variabel tidak ditetapkan. Berikan direktori instalasi secara eksplisit
-# agar lb_binary_syslinux tidak mencari /root/isolinux.
-env LIVE_BUILD="${LIVE_BUILD_DIR}" lb build >>"$LOG_FILE" 2>&1
+# Sumber lokal di config/bootloaders/isolinux dipilih lebih dahulu oleh
+# lb_binary_syslinux, sehingga proses tidak bergantung pada LIVE_BUILD/HOME.
+unset LIVE_BUILD
+lb build >>"$LOG_FILE" 2>&1
 
 mkdir -p "$OUTPUT_DIR"
 mapfile -t BUILT_ISOS < <(find "$SCRIPT_DIR" -maxdepth 1 -type f -name "*.iso" -print | sort)
