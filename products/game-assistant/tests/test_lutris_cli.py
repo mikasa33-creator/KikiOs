@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import subprocess
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from kiki_game_assistant.backends.lutris_cli import LutrisCLI
 
@@ -10,7 +10,8 @@ from kiki_game_assistant.backends.lutris_cli import LutrisCLI
 class LutrisCLITests(unittest.TestCase):
     def test_missing_lutris_is_reported_without_running_process(self) -> None:
         runner = Mock()
-        result = LutrisCLI(executable=None, runner=runner).version()
+        with patch("kiki_game_assistant.backends.lutris_cli.shutil.which", return_value=None):
+            result = LutrisCLI(executable=None, runner=runner).version()
         self.assertFalse(result.available)
         self.assertIn("not installed", result.error or "")
         runner.assert_not_called()
