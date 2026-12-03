@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export LB_CONTENTS="false"
-
 lb config noauto \
   --mode debian \
   --distribution trixie \
@@ -15,7 +13,7 @@ lb config noauto \
   --initsystem systemd \
   --apt-recommends true \
   --firmware-binary true \
-  --firmware-chroot true \
+  --firmware-chroot false \
   --iso-application "KikiOS Live" \
   --iso-publisher "KikiOS Project" \
   --iso-volume "KIKIOS_1_0" \
