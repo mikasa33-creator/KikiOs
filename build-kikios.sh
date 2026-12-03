@@ -204,6 +204,8 @@ fi
 for iso_path in "${BUILT_ISOS[@]}"; do
   iso_name="$(basename "$iso_path")"
   cp -f "$iso_path" "${OUTPUT_DIR}/${iso_name}"
+  log INFO "Memvalidasi entri boot BIOS dan UEFI: output/${iso_name}"
+  bash "$SCRIPT_DIR/scripts/test-iso.sh" "${OUTPUT_DIR}/${iso_name}"
   iso_size="$(du -h "${OUTPUT_DIR}/${iso_name}" | awk '{print $1}')"
   log INFO "ISO tersimpan: output/${iso_name} (${iso_size})"
 
