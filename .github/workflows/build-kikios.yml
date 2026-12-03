@@ -24,6 +24,21 @@ jobs:
       - name: Checkout source KikiOS
         uses: actions/checkout@v4
 
+      - name: Validasi input workflow
+        env:
+          MIN_FREE_GB: "${{ inputs.min_free_gb }}"
+          RETENTION_DAYS: "${{ inputs.retention_days }}"
+        run: |
+          if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]] || [ "$MIN_FREE_GB" -lt 1 ]; then
+            echo "::error::min_free_gb harus berupa angka minimal 1."
+            exit 1
+          fi
+          if ! [[ "$RETENTION_DAYS" =~ ^[0-9]+$ ]] || [ "$RETENTION_DAYS" -lt 1 ] || [ "$RETENTION_DAYS" -gt 90 ]; then
+            echo "::error::retention_days harus berupa angka 1 sampai 90."
+            exit 1
+          fi
+          echo "Input valid: minimum disk ${MIN_FREE_GB} GB, retensi artifact ${RETENTION_DAYS} hari."
+
       - name: Bebaskan ruang disk runner
         run: |
           echo "Kondisi disk sebelum pembersihan:"
