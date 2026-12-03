@@ -46,6 +46,9 @@ adwaita-icon-theme
 arc-theme
 papirus-icon-theme
 gtk2-engines-murrine
+# ISO hybridization tool (needed inside live-build chroot)
+syslinux-utils
+
 # System tools
 curl
 wget
