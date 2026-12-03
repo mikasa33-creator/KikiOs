@@ -28,6 +28,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 - [Testing checklist](#testing-checklist)
 - [Gaming tools](#gaming-tools)
 - [KikiFetch and KikiMonitor](#kikifetch-and-kikimonitor)
+- [Support the project](#support-the-project)
 - [License and acknowledgements](#license-and-acknowledgements)
 
 ## Highlights
@@ -161,6 +162,19 @@ kiki-monitor
 ```
 
 To disable automatic startup, open **Settings → Session and Startup → Application Autostart** and uncheck **KikiMonitor**.
+
+## Support the project
+
+If you find KikiOS useful and want to help support its continued development, you can support the project here:
+
+<div align="center">
+  <a href="https://ko-fi.com/rickyraditya">
+    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support KikiOS on Ko-fi">
+  </a>
+  <p><a href="https://ko-fi.com/rickyraditya">ko-fi.com/rickyraditya</a></p>
+</div>
+
+Support is completely optional. Thank you for checking out KikiOS!
 
 ## License and acknowledgements
 
