@@ -48,7 +48,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 
 - **KikiFetch** — branded system information using Fastfetch.
 - **KikiMonitor** — lightweight Conky widget for system and network readings.
-- **Gaming utilities** — Lutris, Wine, Winetricks, GameMode, MangoHud, and Mesa utilities. Prism Launcher is planned for Minecraft instance management.
+- **Gaming utilities** — Lutris, Wine, Winetricks, GameMode, MangoHud, and Mesa utilities.
 
 ## System targets
 
@@ -146,17 +146,50 @@ Planned capabilities:
 
 The application is planned to use a lightweight native Linux GUI and Lutris as its game-management backend. Scanning an executable alone cannot reliably reveal every game requirement, so automatic setup will combine executable detection, known game profiles, and hardware checks. Unknown games should receive a safe baseline configuration rather than guessed dependencies.
 
-### Prism Launcher integration
+### KikiOS Prism Edition
 
-KikiOS plans to include or provide easy access to **Prism Launcher** for Minecraft players. The goal is to make managing separate Minecraft installations straightforward, including:
+**KikiOS Prism Edition** is the planned desktop experience and control ecosystem for KikiOS — not a Minecraft launcher. Its identity is built around the idea:
 
-- Create and manage isolated game instances.
-- Select Minecraft versions and compatible mod loaders.
-- Manage Java runtimes and show clear guidance when a runtime is missing.
-- Import supported modpacks and instances.
-- Keep each instance's mods, settings, and saves separate.
+> **A different kind of Linux experience.**
 
-Prism Launcher integration is planned work; it should not be described as included in the current ISO until packaging and testing are complete.
+Prism is intended to turn the standard XFCE foundation into a cohesive KikiOS environment, with a central **Kiki Control Center** and a consistent visual language. It should make common system tasks approachable for beginners while keeping advanced controls available.
+
+#### Kiki Control Center
+
+The planned Control Center brings eight areas together:
+
+1. **Overview** — a clear starting page for system status and shortcuts to common actions.
+2. **Appearance Studio** — manage themes, wallpapers, transparency, accent colors, and desktop appearance.
+3. **Hardware Center** — inspect CPU, GPU, RAM, storage, drivers, and relevant hardware information.
+4. **Gaming Center** — access gaming configuration for Lutris, Wine, GameMode, MangoHud, Vulkan, and GPU compatibility.
+5. **Software Center** — provide a friendly way to discover and manage software through the system's package management.
+6. **Maintenance Center** — manage cache cleanup, storage checks, system updates, and routine maintenance.
+7. **KikiFetch** — view and control the KikiOS system information utility.
+8. **KikiMonitor** — configure and control the desktop system-monitor widget.
+
+#### Prism visual identity
+
+Prism will use its own design system rather than copying the interface of Windows, macOS, or another Linux distribution.
+
+Initial visual direction:
+
+- **Midnight Graphite** — base background: `#10131C`
+- **Ultraviolet** — primary accent: `#795CFF`
+- **Aurora Teal** — secondary accent: `#39D6C5`
+- **Coral** — highlight accent: `#FF6B88`
+- Consistent GTK2/GTK3 styling, terminal palette, typography, icons, and desktop details.
+- An original XFCE layout and workflow that remain lightweight and customizable.
+
+#### Prism release path
+
+Prism is a planned project and will be delivered in stages:
+
+1. **Beta** — establish the core visual identity and first Control Center features.
+2. **Validation** — test usability, hardware reporting, settings behavior, and reliability across supported systems.
+3. **Release Candidate (RC)** — stabilize the experience, fix regressions, and prepare documentation.
+4. **Stable 1.0** — publish the first complete Prism desktop experience after testing.
+
+The Prism Edition and its Control Center are roadmap goals; they are not claimed to be present in the current ISO until implemented and verified.
 
 ### Original XFCE desktop experience
 
@@ -180,9 +213,9 @@ The final layout and artwork will be designed specifically for KikiOS rather tha
 3. **Lutris automation** — add game registration, isolated prefixes, and per-game configuration.
 4. **Compatibility profiles** — introduce a maintainable database of tested game settings.
 5. **Diagnostics and repair** — add clear compatibility reports and guided recovery.
-6. **Prism Launcher integration** — package and test Minecraft instance management.
-7. **Original XFCE experience** — implement and refine KikiOS-specific desktop layout, visual identity, and navigation.
-8. **ISO integration** — package the applications and desktop experience in KikiOS and test them on supported hardware.
+6. **KikiOS Prism Beta** — build the Prism visual foundation and initial Kiki Control Center pages.
+7. **Prism validation and RC** — test the desktop experience, hardware tools, settings, and reliability; resolve regressions.
+8. **Prism Stable 1.0 and ISO integration** — release the complete Prism experience and package it into a tested KikiOS ISO.
 
 These milestones are goals, not delivery guarantees. Features will be marked complete after practical testing.
 
