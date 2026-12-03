@@ -1,0 +1,4 @@
+# KikiOS explicitly uses systemd; prevent APT from selecting the SysVinit backend.
+Package: live-config-sysvinit sysvinit-core sysvinit
+Pin: version *
+Pin-Priority: -1
