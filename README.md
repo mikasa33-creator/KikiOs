@@ -28,10 +28,10 @@ sudo apt install -y live-build debootstrap xorriso squashfs-tools \
   git ca-certificates
 git clone <your-kikios-repository>
 cd KikiOS
-sudo ./auto/build
+sudo ./build-kikios.sh
 ```
 
-The generated ISO file(s) are copied into the `output/` directory; the exact filename is determined by live-build.
+The generated ISO file(s) are copied into the `output/` directory; the exact filename is determined by live-build. `auto/build` remains the internal live-build hook and should not be used as the project entry point.
 
 You can also run the build through GitHub Actions using **Actions → Build KikiOS ISO → Run workflow**. The ISO and build log are uploaded as an artifact.
 
