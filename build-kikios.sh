@@ -151,6 +151,8 @@ for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
   fi
 done
 
+# Recreate the override on every run so removed template assets cannot linger.
+rm -rf -- "$LOCAL_ISOLINUX_DIR"
 install -d "$LOCAL_ISOLINUX_DIR"
 cp -aL "${LIVE_ISOLINUX_DIR}/." "$LOCAL_ISOLINUX_DIR/"
 
