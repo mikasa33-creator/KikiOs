@@ -13,9 +13,19 @@ on:
         required: false
         default: "7"
         type: string
+      release_tag:
+        description: "Tag GitHub Release untuk build beta"
+        required: true
+        default: "v0.1.0-beta.1"
+        type: string
+      publish_prerelease:
+        description: "Buat/perbarui GitHub Pre-release setelah build sukses"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-iso:
@@ -28,6 +38,7 @@ jobs:
         env:
           MIN_FREE_GB: "${{ inputs.min_free_gb }}"
           RETENTION_DAYS: "${{ inputs.retention_days }}"
+          RELEASE_TAG: "${{ inputs.release_tag }}"
         run: |
           if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]] || [ "$MIN_FREE_GB" -lt 1 ]; then
             echo "::error::min_free_gb harus berupa angka minimal 1."
@@ -37,7 +48,11 @@ jobs:
             echo "::error::retention_days harus berupa angka 1 sampai 90."
             exit 1
           fi
-          echo "Input valid: minimum disk ${MIN_FREE_GB} GB, retensi artifact ${RETENTION_DAYS} hari."
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+            echo "::error::release_tag harus menggunakan format versi, contoh v0.1.0-beta.1."
+            exit 1
+          fi
+          echo "Input valid: minimum disk ${MIN_FREE_GB} GB, retensi artifact ${RETENTION_DAYS} hari, release tag ${RELEASE_TAG}."
 
       - name: Bebaskan ruang disk runner
         run: |
@@ -65,6 +80,24 @@ jobs:
           chmod +x build-kikios.sh
           sudo MIN_FREE_GB="$MIN_FREE_GB" ./build-kikios.sh
 
+      - name: Verifikasi file ISO untuk rilis
+        if: success()
+        run: |
+          shopt -s nullglob
+          isos=(output/*.iso)
+          if [ "${#isos[@]}" -ne 1 ]; then
+            echo "::error::Diharapkan tepat satu file ISO di output/, ditemukan ${#isos[@]}."
+            printf '%s\\n' "${isos[@]}"
+            exit 1
+          fi
+          iso="${isos[0]}"
+          size="$(stat -c '%s' "$iso")"
+          echo "ISO_FILE=$iso" >> "$GITHUB_ENV"
+          echo "ISO_SIZE_BYTES=$size" >> "$GITHUB_ENV"
+          echo "ISO_FILE_NAME=$(basename "$iso")" >> "$GITHUB_ENV"
+          echo "ISO_SIZE_BYTES=$size"
+          ls -lh "$iso"
+
       - name: Tampilkan 120 baris terakhir log saat build gagal
         if: failure()
         run: |
@@ -74,11 +107,11 @@ jobs:
           else
             echo "File kikios-build.log tidak ditemukan."
             echo "Daftar file log yang tersedia:"
-            find . -maxdepth 3 -type f \( -name "*.log" -o -name "*build*" \) -print | head -n 50
+            find . -maxdepth 3 -type f \\( -name "*.log" -o -name "*build*" \\) -print | head -n 50
           fi
           echo "::endgroup::"
 
-      - name: Upload ISO dan log
+      - name: Upload ISO dan log sebagai workflow artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
@@ -88,6 +121,41 @@ jobs:
             kikios-build.log
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
+
+      - name: Buat GitHub Pre-release Beta 1
+        if: success() && inputs.publish_prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: KikiOS Beta 1 — First Public Test
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          draft: false
+          make_latest: false
+          files: output/*.iso
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          body: |
+            ## KikiOS Beta 1 — First Public Test
+
+            This is the first public beta test build of KikiOS.
+
+            ### What this release is for
+            - Initial live-boot testing
+            - Desktop and hardware compatibility checks
+            - Installer testing where Calamares is available
+            - Collecting feedback before the next beta validation stage
+
+            ### Important
+            - This is a **pre-release** intended for testing, not a stable release.
+            - Back up important data before testing installation.
+            - Hardware compatibility and installation behavior may vary.
+            - Please report bugs and include your hardware details and steps to reproduce the issue.
+
+            ### Build asset
+            - ISO: ${{ env.ISO_FILE_NAME }}
+            - Size: ${{ env.ISO_SIZE_BYTES }} bytes
+            - Built from commit: ${{ github.sha }}
 
       - name: Upload log jika build gagal
         if: failure()
