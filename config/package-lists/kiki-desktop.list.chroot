@@ -1,4 +1,6 @@
 # KikiOS base and live system
+plymouth
+librsvg2-bin
 linux-image-amd64
 live-boot
 live-config

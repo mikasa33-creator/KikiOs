@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+THEME_DIR="/usr/share/plymouth/themes/kikios"
+CONF_DIR="/etc/plymouth"
+command -v rsvg-convert >/dev/null 2>&1 || { echo "librsvg2-bin is required." >&2; exit 1; }
+for svg in "${THEME_DIR}"/*.svg; do
+    [ -f "$svg" ] || continue
+    rsvg-convert "$svg" -o "${svg%.svg}.png"
+done
+install -d "${CONF_DIR}"
+cat > "${CONF_DIR}/plymouthd.conf" <<'EOF'
+[Daemon]
+Theme=kikios
+ShowDelay=0
+DeviceScale=1
+EOF
+update-initramfs -u -k all

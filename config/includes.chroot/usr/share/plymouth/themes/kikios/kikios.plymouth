@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=KikiOS Shark
+Description=Animated cyan shark fins for KikiOS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/kikios
+ScriptFile=/usr/share/plymouth/themes/kikios/kikios.script
