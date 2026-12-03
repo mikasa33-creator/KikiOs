@@ -51,6 +51,11 @@ if ! command -v lb >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! command -v isohybrid >/dev/null 2>&1; then
+  log ERROR "Perintah isohybrid tidak ditemukan. Pasang paket syslinux-utils."
+  exit 1
+fi
+
 AVAIL_KB="$(df -Pk "$SCRIPT_DIR" | awk 'NR==2 {print $4}')"
 AVAIL_GB="$((AVAIL_KB / 1024 / 1024))"
 log INFO "Ruang kosong tersedia: ${AVAIL_GB} GB"
