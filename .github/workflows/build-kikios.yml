@@ -50,6 +50,19 @@ jobs:
           chmod +x build-kikios.sh
           sudo MIN_FREE_GB="$MIN_FREE_GB" ./build-kikios.sh
 
+      - name: Tampilkan 120 baris terakhir log saat build gagal
+        if: failure()
+        run: |
+          echo "::group::KikiOS build log (120 baris terakhir)"
+          if [ -f kikios-build.log ]; then
+            tail -n 120 kikios-build.log
+          else
+            echo "File kikios-build.log tidak ditemukan."
+            echo "Daftar file log yang tersedia:"
+            find . -maxdepth 3 -type f \( -name "*.log" -o -name "*build*" \) -print | head -n 50
+          fi
+          echo "::endgroup::"
+
       - name: Upload ISO dan log
         if: success()
         uses: actions/upload-artifact@v4
