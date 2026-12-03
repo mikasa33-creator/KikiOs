@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export LB_CONTENTS="false"
+export LB_SECURITY="false"
+
 lb config noauto \
   --mode debian \
-  --contents false \
   --distribution trixie \
   --architectures amd64 \
   --binary-image iso-hybrid \
