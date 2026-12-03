@@ -8,6 +8,15 @@ LOG_FILE="${SCRIPT_DIR}/kikios-build.log"
 OUTPUT_DIR="${SCRIPT_DIR}/output"
 MIN_FREE_GB="${MIN_FREE_GB:-20}"
 ERROR_HANDLED=0
+GAME_ASSISTANT_STAGE="${SCRIPT_DIR}/config/includes.chroot/opt/kikios-game-assistant"
+GAME_ASSISTANT_STAGE_CREATED=0
+
+cleanup_game_assistant_stage() {
+  if [[ "$GAME_ASSISTANT_STAGE_CREATED" -eq 1 ]]; then
+    rm -rf -- "$GAME_ASSISTANT_STAGE"
+  fi
+}
+trap cleanup_game_assistant_stage EXIT
 
 if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]]; then
   MIN_FREE_GB=20
@@ -187,6 +196,22 @@ for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
 done
 
 log INFO "Local override aktif: config/bootloaders/isolinux"
+log INFO "Menyiapkan KikiOS Game Assistant untuk dimasukkan ke ISO..."
+if [[ ! -f "${SCRIPT_DIR}/products/game-assistant/src/kiki_game_assistant/app.py" ]]; then
+  log ERROR "Source Game Assistant tidak ditemukan di products/game-assistant/src."
+  exit 1
+fi
+if [[ -e "$GAME_ASSISTANT_STAGE" || -L "$GAME_ASSISTANT_STAGE" ]]; then
+  log ERROR "Path staging Game Assistant sudah ada; hentikan agar tidak menimpa data: $GAME_ASSISTANT_STAGE"
+  exit 1
+fi
+install -d "$(dirname "$GAME_ASSISTANT_STAGE")"
+install -d "$GAME_ASSISTANT_STAGE/src"
+cp -a "${SCRIPT_DIR}/products/game-assistant/src/." "$GAME_ASSISTANT_STAGE/src/"
+GAME_ASSISTANT_STAGE_CREATED=1
+chmod 0755 "${SCRIPT_DIR}/config/includes.chroot/usr/local/bin/kiki-game-assistant"
+log INFO "Game Assistant source dan launcher siap untuk live-build."
+
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
 # Sumber lokal di config/bootloaders/isolinux dipilih lebih dahulu oleh
 # lb_binary_syslinux, sehingga proses tidak bergantung pada LIVE_BUILD/HOME.
