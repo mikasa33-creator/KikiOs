@@ -2,7 +2,7 @@
 
 ## KikiFetch
 - Config: `/etc/kikios/fastfetch.jsonc`
-- ASCII identity: `/usr/share/kikios/fastfetch/kikios.txt`
+- ASCII identity: `/usr/share/kikios/fastfetch/kikios.txt` (Sharkbyte shark mark with KikiOS Prism Edition wordmark)
 - Commands: `fastfetch`, `kikifetch`
 - The wrapper invokes `/usr/bin/fastfetch` with the KikiOS config.
 
