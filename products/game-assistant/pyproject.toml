@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kikios-game-assistant"
+version = "0.1.0"
+description = "Beginner-friendly Windows game setup assistant for KikiOS"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+dependencies = []
+
+[project.scripts]
+kiki-game-assistant = "kiki_game_assistant.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
