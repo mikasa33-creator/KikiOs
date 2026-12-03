@@ -17,5 +17,14 @@ Run from this directory with: PYTHONPATH=src python3 -m kiki_game_assistant
 - Folder scans do not follow symbolic links and are capped.
 - An .exe candidate is not proof of game identity; compatibility requires later profile data.
 
+
+## Maintainer documentation
+
+- [Development and test workflow](DEVELOPMENT.md)
+- [Lutris integration contract](LUTRIS-INTEGRATION.md)
+- [Third-party license audit](THIRD-PARTY-LICENSES.md)
+
+Before adding Lutris automation, follow the integration contract and run the static license-boundary tests.
+
 ## Licensing
 This is a separate proprietary product prototype, not part of the GPL-3.0-only KikiOS core. See LICENSE for evaluation terms.
