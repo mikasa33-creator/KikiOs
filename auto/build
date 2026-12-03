@@ -1,9 +1,6 @@
 #!/bin/sh
 set -eu
 
-# Hook auto/build milik live-build.
-# Orkestrasi utama dijalankan oleh build-kikios.sh sebelum memanggil "lb build".
-# Jangan memanggil build-kikios.sh dari sini karena lb build menjalankan hook ini,
-# sehingga akan membuat rekursi build tanpa akhir.
-
-exit 0
+# auto/build adalah wrapper resmi live-build.
+# Gunakan "noauto" agar pipeline internal berjalan tanpa memanggil hook ini lagi.
+exec lb build noauto "$@"
