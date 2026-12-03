@@ -87,7 +87,7 @@ jobs:
           isos=(output/*.iso)
           if [ "${#isos[@]}" -ne 1 ]; then
             echo "::error::Diharapkan tepat satu file ISO di output/, ditemukan ${#isos[@]}."
-            printf '%s\n' "\${isos[@]}"
+            printf '%s\n' "${isos[@]}"
             exit 1
           fi
           iso="${isos[0]}"
@@ -99,6 +99,23 @@ jobs:
           ls -lh "$iso"
           chmod +x scripts/test-iso.sh
           ./scripts/test-iso.sh "$iso"
+
+      - name: Siapkan aset release di bawah batas ukuran GitHub
+        if: success() && inputs.publish_prerelease
+        run: |
+          release_dir="output/release-assets"
+          mkdir -p "$release_dir"
+          rm -f "$release_dir"/*
+          # GitHub Releases rejects individual assets at or above 2 GiB.
+          # Keep each part safely below that limit; users can concatenate them.
+          split -b 1900M -d -a 2 "$ISO_FILE" "$release_dir/${ISO_FILE_NAME}.part-"
+          echo "Release parts:"
+          ls -lh "$release_dir"
+          part_count="$(find "$release_dir" -maxdepth 1 -type f -name '*.part-*' | wc -l)"
+          if [ "$part_count" -lt 1 ]; then
+            echo "::error::ISO release parts were not created."
+            exit 1
+          fi
 
       - name: Tampilkan 120 baris terakhir log saat build gagal
         if: failure()
@@ -134,7 +151,7 @@ jobs:
           prerelease: true
           draft: false
           make_latest: false
-          files: output/*.iso
+          files: output/release-assets/*.part-*
           fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
@@ -158,6 +175,13 @@ jobs:
             - ISO: ${{ env.ISO_FILE_NAME }}
             - Size: ${{ env.ISO_SIZE_BYTES }} bytes
             - Built from commit: ${{ github.sha }}
+
+            ### Reassemble the ISO
+            Download every `*.part-*` asset into the same directory, then run:
+            ```bash
+            cat ${{ env.ISO_FILE_NAME }}.part-* > ${{ env.ISO_FILE_NAME }}
+            ```
+            Verify the reconstructed ISO against the SHA-256 checksum in the build artifact before booting.
 
       - name: Upload log jika build gagal
         if: failure()
