@@ -80,6 +80,13 @@ jobs:
           chmod +x build-kikios.sh
           sudo MIN_FREE_GB="$MIN_FREE_GB" ./build-kikios.sh
 
+      - name: Kembalikan kepemilikan hasil build ke runner
+        if: always()
+        run: |
+          if [ -d output ]; then
+            sudo chown -R "$(id -u):$(id -g)" output
+          fi
+
       - name: Verifikasi file ISO untuk rilis
         if: success()
         run: |
