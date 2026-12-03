@@ -15,4 +15,3 @@ lb config noauto \
   --iso-volume "KIKIOS_1_0" \
   --bootappend-live "boot=live components hostname=kikios username=kiki" \
   "${@}"
-```[cite: 15]
