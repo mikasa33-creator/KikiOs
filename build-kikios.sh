@@ -154,6 +154,11 @@ done
 install -d "$LOCAL_ISOLINUX_DIR"
 cp -aL "${LIVE_ISOLINUX_DIR}/." "$LOCAL_ISOLINUX_DIR/"
 
+# Ubuntu live-build 3.0~a57 checks for the removed legacy /usr/bin/rsvg
+# whenever an SVG splash exists. Trixie ships rsvg-convert instead. The
+# splash is optional, so omit SVG assets and keep bootloader operation portable.
+find "$LOCAL_ISOLINUX_DIR" -type f -name "*.svg*" -delete
+
 for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
   if [[ ! -f "${LOCAL_ISOLINUX_DIR}/${required_file}" ]]; then
     log ERROR "Local bootloader override tidak lengkap: ${LOCAL_ISOLINUX_DIR}/${required_file}"
