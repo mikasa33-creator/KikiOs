@@ -4,6 +4,9 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+# Keep live-build from requesting optional Contents indexes that are absent on some mirrors.
+export LB_CONTENTS="false"
+
 LOG_FILE="${SCRIPT_DIR}/kikios-build.log"
 OUTPUT_DIR="${SCRIPT_DIR}/output"
 MIN_FREE_GB="${MIN_FREE_GB:-20}"
