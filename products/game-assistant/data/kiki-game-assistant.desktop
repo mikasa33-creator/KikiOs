@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KikiOS Game Assistant
+Comment=Scan Windows games and check gaming compatibility tools
+Exec=kiki-game-assistant
+Icon=applications-games
+Terminal=false
+Categories=Game;Utility;
+StartupNotify=true
