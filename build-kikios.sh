@@ -107,7 +107,7 @@ for bootloader_file in \
   if [[ ! -f "$bootloader_file" ]]; then
     log ERROR "Template bootloader tidak ditemukan: $bootloader_file"
     log ERROR "Daftar file isolinux yang tersedia:"
-    find /usr/share/live/build /usr/lib -type f \\( -name isolinux.bin -o -name vesamenu.c32 \\) -print 2>/dev/null | head -n 40 >>"$LOG_FILE" || true
+    find /usr/share/live/build /usr/lib -type f \( -name isolinux.bin -o -name vesamenu.c32 \) -print 2>/dev/null | head -n 40 >>"$LOG_FILE" || true
     exit 1
   fi
   log INFO "OK: $bootloader_file"
