@@ -7,5 +7,5 @@ fi
 apt-get update
 apt-get install -y \
   live-build debootstrap xorriso squashfs-tools \
-  grub-pc-bin grub-efi-amd64-bin isolinux syslinux-common \
+  grub-pc-bin grub-efi-amd64-bin isolinux syslinux-common syslinux-utils \
   mtools dosfstools cpio git ca-certificates
