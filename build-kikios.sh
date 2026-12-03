@@ -161,6 +161,18 @@ cp -aL "${LIVE_ISOLINUX_DIR}/." "$LOCAL_ISOLINUX_DIR/"
 # splash is optional, so omit SVG assets and keep bootloader operation portable.
 find "$LOCAL_ISOLINUX_DIR" -type f -name "*.svg*" -delete
 
+# live-build 3.0~a57 unconditionally extracts binary/isolinux/bootlogo
+# in its Debian-mode Syslinux path, but only creates that archive in Ubuntu
+# mode. Supply a valid empty newc archive; live-build can then repack it.
+if ! command -v cpio >/dev/null 2>&1; then
+  log ERROR "Perintah cpio tidak ditemukan. Pasang paket cpio."
+  exit 1
+fi
+(
+  cd "$LOCAL_ISOLINUX_DIR"
+  printf '' | cpio --create --format=newc > bootlogo
+)
+
 for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
   if [[ ! -f "${LOCAL_ISOLINUX_DIR}/${required_file}" ]]; then
     log ERROR "Local bootloader override tidak lengkap: ${LOCAL_ISOLINUX_DIR}/${required_file}"
