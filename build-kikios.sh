@@ -94,23 +94,27 @@ env -i \
   TERM="${TERM:-dumb}" \
   ./auto/config >>"$LOG_FILE" 2>&1
 
-# LIVE_BUILD adalah override internal live-build untuk lokasi source/template.
-# Jika bernilai /root, live-build akan mencari bootloader di /root/isolinux.
-# KikiOS memakai template bawaan paket live-build, jadi override ini harus kosong.
+# Jangan biarkan path checkout live-build mengubah lokasi template bootloader.
 unset LIVE_BUILD
 
 log INFO "Versi live-build: $(lb --version 2>&1 | head -n 1)"
-log INFO "Memeriksa template bootloader bawaan..."
-for bootloader_file in \
-  /usr/share/live/build/bootloaders/isolinux/isolinux.bin \
-  /usr/share/live/build/bootloaders/isolinux/vesamenu.c32; do
-  if [[ ! -f "$bootloader_file" ]]; then
-    log ERROR "Template bootloader tidak ditemukan: $bootloader_file"
-    log ERROR "Daftar file isolinux yang tersedia:"
-    find /usr/share/live/build /usr/lib -type f \( -name isolinux.bin -o -name vesamenu.c32 \) -print 2>/dev/null | head -n 40 >>"$LOG_FILE" || true
+log INFO "Memeriksa dependensi bootloader BIOS..."
+BOOTLOADER_FILES=(
+  "/usr/share/live/build/bootloaders/isolinux/isolinux.bin"
+  "/usr/share/live/build/bootloaders/syslinux_common/vesamenu.c32"
+)
+for bootloader_file in "${BOOTLOADER_FILES[@]}"; do
+  if [[ ! -e "$bootloader_file" ]]; then
+    log ERROR "File bootloader tidak tersedia: $bootloader_file"
+    log ERROR "Paket pemilik/path terkait:"
+    dpkg-query -S "$bootloader_file" 2>&1 | tee -a "$LOG_FILE" || true
+    log ERROR "Lokasi bootloader yang ditemukan:"
+    find /usr/share/live/build/bootloaders /usr/lib/ISOLINUX /usr/lib/syslinux \\
+      \( -name isolinux.bin -o -name vesamenu.c32 \) -print 2>/dev/null | tee -a "$LOG_FILE" || true
+    log ERROR "Pastikan paket isolinux dan syslinux-common terpasang."
     exit 1
   fi
-  log INFO "OK: $bootloader_file"
+  log INFO "OK: $bootloader_file -> $(readlink -f "$bootloader_file" 2>/dev/null || printf '%s' "$bootloader_file")"
 done
 
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
