@@ -104,7 +104,7 @@ class GameAssistant(Gtk.Application):
             return
         for path in paths:
             row = Gtk.ListBoxRow()
-            label = Gtk.Label(label=f"{path.name}\\n{path.parent}")
+            label = Gtk.Label(label=f"{path.name}\n{path.parent}")
             label.set_xalign(0)
             label.set_wrap(True)
             for edge in ("top", "bottom", "start", "end"):
@@ -151,14 +151,14 @@ class GameAssistant(Gtk.Application):
     def _show_wine_prefixes(self, _button) -> None:
         prefixes = discover_wine_prefixes()
         if prefixes:
-            body = "\\n\\n".join(f"{item.name}\\n{item.path}" for item in prefixes)
+            body = "\n\n".join(f"{item.name}\n{item.path}" for item in prefixes)
         else:
-            body = "No Wine prefixes found in the common locations.\\n\\nThis check is read-only and does not create a prefix."
+            body = "No Wine prefixes found in the common locations.\n\nThis check is read-only and does not create a prefix."
         self._show_text_dialog("Wine Prefixes (read-only)", body)
 
     def _show_hardware(self, _button) -> None:
         details = collect_hardware()
-        body = "\\n".join(f"{name}: {value}" for name, value in details.items())
+        body = "\n".join(f"{name}: {value}" for name, value in details.items())
         self._show_text_dialog("Hardware and gaming tools", body)
 
 
