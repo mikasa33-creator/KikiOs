@@ -1,0 +1,4 @@
+#!/bin/sh
+# Launch the bundled KikiOS Game Assistant without installing into system Python.
+export PYTHONPATH="/opt/kikios-game-assistant/src${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/python3 -m kiki_game_assistant.app "$@"
