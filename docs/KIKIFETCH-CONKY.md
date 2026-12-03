@@ -9,7 +9,7 @@
 ## KikiMonitor
 - Conky config: `/etc/kikios/conky.conf`
 - Launcher: `/usr/local/bin/kiki-monitor`
-- XFCE autostart: `/etc/skel/.config/autostart/kiki-monitor.desktop`
+- XFCE autostart: `/etc/xdg/autostart/kiki-monitor.desktop`
 - Package: `conky-all`
 - Sensor utility: `lm-sensors`
 
