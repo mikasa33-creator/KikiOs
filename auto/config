@@ -19,6 +19,5 @@ lb config noauto \
   --iso-application "KikiOS Live" \
   --iso-publisher "KikiOS Project" \
   --iso-volume "KIKIOS_1_0" \
-  --image-name "KikiOS-1.0-amd64" \
   --bootappend-live "boot=live components hostname=kikios username=kiki" \
   "${@}"
