@@ -81,7 +81,23 @@ Do not mark a public or commercial build as license-cleared until all applicable
 - [ ] Re-run the audit whenever dependencies, packaging, backend integration, or distribution contents change.
 - [ ] Obtain qualified software-license review before commercial distribution if the architecture or bundled components raise uncertainty.
 
-## 6. References
+## 6. Engineering guardrails added
+
+The branch now includes:
+
+- `LUTRIS-INTEGRATION.md`: required process-boundary, subprocess, configuration-safety, and packaging rules.
+- `tests/test_license_boundary.py`: standard-library static checks that reject imports from Lutris implementation modules and a vendored Lutris Python package.
+- `DEVELOPMENT.md`: instructions for running the application and boundary tests.
+
+Run the guardrail tests from the Game Assistant directory:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+These tests are narrow static checks. They do not inspect binary linkage, package contents, runtime communication semantics, or a built KikiOS ISO, and they do not establish legal compliance.
+
+## 7. References
 
 - GNU GPL FAQ — separate programs, process communication, plugins, and mere aggregation: https://www.gnu.org/licenses/gpl-faq.html
 - GNU GPL v3 text: https://www.gnu.org/licenses/gpl-3.0.html
