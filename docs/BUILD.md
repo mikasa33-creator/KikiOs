@@ -10,12 +10,11 @@
 ## Troubleshooting
 - If a package is unavailable, check its name with `apt-cache policy PACKAGE` on Trixie and adjust the package list.
 - If a build fails after changing distribution or architecture settings, run `sudo ./auto/clean` and rebuild.
-- Keep build logs (`build.log`) when reporting errors.
+- Keep `kikios-build.log` when reporting errors.
 - Do not test an unverified ISO on your main computer first.
 
 ## Current scope
 This starter focuses on an amd64 live image. A polished first release still needs:
-- Original KikiOS wallpaper and logo assets.
 - A tested LightDM greeter theme.
 - Calamares branding and partitioning defaults.
 - Installer end-to-end testing on UEFI and BIOS.
