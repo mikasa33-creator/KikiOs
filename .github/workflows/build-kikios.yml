@@ -99,6 +99,7 @@ jobs:
           ls -lh "$iso"
           chmod +x scripts/test-iso.sh
           ./scripts/test-iso.sh "$iso"
+          ( cd output && sha256sum "$(basename "$iso")" > "$(basename "$iso").sha256" )
 
       - name: Siapkan aset release di bawah batas ukuran GitHub
         if: success() && inputs.publish_prerelease
@@ -109,6 +110,7 @@ jobs:
           # GitHub Releases rejects individual assets at or above 2 GiB.
           # Keep each part safely below that limit; users can concatenate them.
           split -b 1900M -d -a 2 "$ISO_FILE" "$release_dir/${ISO_FILE_NAME}.part-"
+          cp "$ISO_FILE.sha256" "$release_dir/${ISO_FILE_NAME}.sha256"
           echo "Release parts:"
           ls -lh "$release_dir"
           part_count="$(find "$release_dir" -maxdepth 1 -type f -name '*.part-*' | wc -l)"
@@ -137,6 +139,7 @@ jobs:
           name: KikiOS-ISO
           path: |
             output/*.iso
+            output/*.sha256
             kikios-build.log
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
@@ -151,7 +154,7 @@ jobs:
           prerelease: true
           draft: false
           make_latest: false
-          files: output/release-assets/*.part-*
+          files: output/release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
@@ -180,8 +183,8 @@ jobs:
             Download every `*.part-*` asset into the same directory, then run:
             ```bash
             cat ${{ env.ISO_FILE_NAME }}.part-* > ${{ env.ISO_FILE_NAME }}
+            sha256sum -c ${{ env.ISO_FILE_NAME }}.sha256
             ```
-            Verify the reconstructed ISO against the SHA-256 checksum in the build artifact before booting.
 
       - name: Upload log jika build gagal
         if: failure()
