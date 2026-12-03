@@ -97,6 +97,8 @@ jobs:
           echo "ISO_FILE_NAME=$(basename "$iso")" >> "$GITHUB_ENV"
           echo "ISO_SIZE_BYTES=$size"
           ls -lh "$iso"
+          chmod +x scripts/test-iso.sh
+          ./scripts/test-iso.sh "$iso"
 
       - name: Tampilkan 120 baris terakhir log saat build gagal
         if: failure()
