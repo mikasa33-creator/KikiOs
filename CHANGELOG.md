@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to KikiOS are documented here.
+
+This changelog tracks project changes by release and development milestone. Features marked as pending validation have been added to the build configuration but have not yet been confirmed in a completed ISO test.
+
+## [Unreleased]
+
+### Added
+- Added a custom KikiOS Plymouth boot splash with a dark background, cyan shark-fin artwork on both sides, and a swimming-style animation.
+- Added an original KikiOS shark wallpaper for the XFCE desktop.
+- Added Brave Browser installation through the official Brave APT repository.
+- Set Brave as the default browser for new user profiles.
+- Added KikiOS wallpaper and browser defaults to the XFCE user configuration.
+
+### Changed
+- Replaced Firefox ESR in the desktop package selection with Brave Browser.
+- Updated the boot configuration to enable the quiet splash screen.
+
+### Validation
+- The Plymouth splash, Brave installation, and wallpaper configuration have been committed to the repository.
+- These additions still require a successful ISO build and boot test before they can be considered fully verified.
+
+## [0.1.0-beta.1] - 2026-12-03
+
+### Added
+- Published the first public KikiOS beta test release.
+- Provided a Debian 13 (Trixie)-based live desktop with XFCE.
+- Included the initial KikiOS desktop configuration and project utilities.
+
+### Notes
+- This is an early beta release intended for testing and feedback, not a stable release.
