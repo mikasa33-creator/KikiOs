@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=KikiMonitor
+Comment=KikiOS desktop system monitor
+Exec=kiki-monitor
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
