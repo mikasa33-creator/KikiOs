@@ -19,7 +19,6 @@ lightdm-gtk-greeter
 # Installer
 calamares
 # Everyday applications
-firefox-esr
 thunar
 mousepad
 ristretto

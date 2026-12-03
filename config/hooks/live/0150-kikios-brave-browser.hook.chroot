@@ -1,0 +1,37 @@
+#!/bin/sh
+# Install Brave from its official Debian repository during the KikiOS chroot build.
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+
+install -d -m 0755 /usr/share/keyrings /etc/apt/sources.list.d
+curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg \
+  https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources \
+  https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+
+apt-get update
+apt-get install -y --no-install-recommends brave-browser
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+
+# Set Brave as the default browser for newly created desktop users.
+install -d /etc/skel/.config
+cat > /etc/skel/.config/mimeapps.list <<'EOF'
+[Default Applications]
+x-scheme-handler/http=brave-browser.desktop
+x-scheme-handler/https=brave-browser.desktop
+text/html=brave-browser.desktop
+application/xhtml+xml=brave-browser.desktop
+
+[Added Associations]
+x-scheme-handler/http=brave-browser.desktop
+x-scheme-handler/https=brave-browser.desktop
+text/html=brave-browser.desktop
+application/xhtml+xml=brave-browser.desktop
+EOF
+
+# Keep common browser alternatives pointed at Brave where available.
+if [ -x /usr/bin/brave-browser ]; then
+    update-alternatives --install /usr/bin/x-www-browser x-www-browser /usr/bin/brave-browser 200
+    update-alternatives --set x-www-browser /usr/bin/brave-browser
+fi

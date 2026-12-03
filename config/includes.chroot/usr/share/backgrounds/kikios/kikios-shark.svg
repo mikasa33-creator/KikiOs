@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+ <radialGradient id="ocean" cx="53%" cy="42%" r="75%"><stop stop-color="#104b82"/><stop offset=".48" stop-color="#05264c"/><stop offset="1" stop-color="#010714"/></radialGradient>
+ <linearGradient id="ray" x2="0" y2="1"><stop stop-color="#2bdfff" stop-opacity=".32"/><stop offset="1" stop-color="#00aaff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="shark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5f8ff"/><stop offset=".2" stop-color="#287eb0"/><stop offset=".58" stop-color="#07375f"/><stop offset="1" stop-color="#010e25"/></linearGradient>
+ <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a8e8f2"/><stop offset="1" stop-color="#397e9e"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#ocean)"/>
+<g opacity=".9"><path d="M570 0h130L1030 1080H850Z M850 0h90l410 1080h-150Z M250 0h70l410 1080H620Z M1170 0h90l300 1080h-120Z" fill="url(#ray)"/></g>
+<ellipse cx="1010" cy="80" rx="600" ry="110" fill="#00bfff" opacity=".12" filter="url(#glow)"/>
+<g fill="none" stroke="#1888c5" opacity=".24"><path d="M0 870Q260 790 520 870T1040 870T1560 870T2080 870"/><path d="M0 910Q260 830 520 910T1040 910T1560 910T2080 910"/><path d="M0 950Q260 870 520 950T1040 950T1560 950T2080 950"/></g>
+<!-- distant schools of fish -->
+<g fill="#3daed8" opacity=".22"><path d="M180 520l34-16-8 16 8 16z M238 490l30-14-7 14 7 14z M300 555l28-13-7 13 7 13z M390 470l34-16-8 16 8 16z M1470 350l32-15-8 15 8 15z M1540 390l30-14-7 14 7 14z M1660 310l35-16-8 16 8 16z"/></g>
+<!-- shark glow silhouette -->
+<path d="M820 565 C930 445 1120 385 1325 408 C1460 425 1575 470 1680 478 L1795 350 L1758 510 C1845 555 1870 590 1890 625 C1790 615 1700 598 1605 610 C1460 632 1320 655 1180 645 C1040 635 920 610 820 565Z" fill="#00bfff" opacity=".3" filter="url(#glow)"/>
+<!-- main shark -->
+<path d="M820 565 C930 445 1120 385 1325 408 C1460 425 1575 470 1680 478 L1795 350 L1758 510 C1845 555 1870 590 1890 625 C1790 615 1700 598 1605 610 C1460 632 1320 655 1180 645 C1040 635 920 610 820 565Z" fill="url(#shark)" stroke="#38d9ff" stroke-width="5"/>
+<path d="M1160 430 L1270 260 L1320 430 L1370 450Z" fill="url(#shark)" stroke="#29cfff" stroke-width="5"/>
+<path d="M1450 635 L1545 795 L1585 630Z" fill="#07375f" stroke="#25caff" stroke-width="4"/>
+<path d="M1030 620 Q1230 710 1535 640 Q1390 690 1180 672Z" fill="url(#belly)" opacity=".9"/>
+<path d="M1690 482 Q1790 435 1890 625 Q1810 560 1758 510Z" fill="#06294d" stroke="#20bfff" stroke-width="4"/>
+<path d="M900 552 Q1040 500 1160 505" fill="none" stroke="#9cf4ff" stroke-width="6" opacity=".8"/>
+<path d="M1100 520 Q1115 535 1140 530" fill="none" stroke="#031327" stroke-width="7" stroke-linecap="round"/>
+<circle cx="1068" cy="525" r="9" fill="#010816"/><circle cx="1065" cy="522" r="3" fill="#aaf6ff"/>
+<g fill="none" stroke="#4adfff" stroke-width="3" opacity=".55"><path d="M1190 470q18 28 10 58"/><path d="M1225 460q18 30 10 62"/><path d="M1260 452q18 30 10 62"/></g>
+<!-- bubbles -->
+<g fill="none" stroke="#25bfff" stroke-width="3" opacity=".5"><circle cx="160" cy="220" r="13"/><circle cx="230" cy="310" r="7"/><circle cx="380" cy="170" r="10"/><circle cx="550" cy="340" r="6"/><circle cx="1740" cy="180" r="14"/><circle cx="1810" cy="270" r="7"/><circle cx="1650" cy="780" r="9"/><circle cx="350" cy="770" r="12"/></g>
+<!-- seabed foreground -->
+<path d="M0 930 Q180 860 350 950 Q520 880 690 1000 Q880 900 1050 1000 Q1280 880 1440 970 Q1650 870 1920 930V1080H0Z" fill="#010a19"/>
+<path d="M0 990Q220 900 400 1000T800 1000T1200 1000T1600 980T2000 1000" fill="none" stroke="#0876b4" stroke-width="7" opacity=".5"/>
+</svg>
