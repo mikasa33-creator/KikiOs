@@ -48,7 +48,7 @@ jobs:
             echo "::error::retention_days harus berupa angka 1 sampai 90."
             exit 1
           fi
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
             echo "::error::release_tag harus menggunakan format versi, contoh v0.1.0-beta.1."
             exit 1
           fi
@@ -87,7 +87,7 @@ jobs:
           isos=(output/*.iso)
           if [ "${#isos[@]}" -ne 1 ]; then
             echo "::error::Diharapkan tepat satu file ISO di output/, ditemukan ${#isos[@]}."
-            printf '%s\\n' "${isos[@]}"
+            printf '%s\n' "\${isos[@]}"
             exit 1
           fi
           iso="${isos[0]}"
@@ -107,7 +107,7 @@ jobs:
           else
             echo "File kikios-build.log tidak ditemukan."
             echo "Daftar file log yang tersedia:"
-            find . -maxdepth 3 -type f \\( -name "*.log" -o -name "*build*" \\) -print | head -n 50
+            find . -maxdepth 3 -type f \( -name "*.log" -o -name "*build*" \) -print | head -n 50
           fi
           echo "::endgroup::"
 
