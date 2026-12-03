@@ -53,7 +53,7 @@ htop
 nano
 less
 bash-completion
-archive-manager
+xarchiver
 # Gaming (Lutris + Wine) - dipakai di Intel HD 4000 sekarang, GPU Vulkan nanti
 lutris
 wine
