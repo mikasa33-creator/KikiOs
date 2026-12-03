@@ -109,8 +109,7 @@ for bootloader_file in "${BOOTLOADER_FILES[@]}"; do
     log ERROR "Paket pemilik/path terkait:"
     dpkg-query -S "$bootloader_file" 2>&1 | tee -a "$LOG_FILE" || true
     log ERROR "Lokasi bootloader yang ditemukan:"
-    find /usr/share/live/build/bootloaders /usr/lib/ISOLINUX /usr/lib/syslinux \\
-      \( -name isolinux.bin -o -name vesamenu.c32 \) -print 2>/dev/null | tee -a "$LOG_FILE" || true
+    find /usr/share/live/build/bootloaders /usr/lib/ISOLINUX /usr/lib/syslinux \( -name isolinux.bin -o -name vesamenu.c32 \) -print 2>/dev/null | tee -a "$LOG_FILE" || true
     log ERROR "Pastikan paket isolinux dan syslinux-common terpasang."
     exit 1
   fi
