@@ -22,6 +22,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 ## Contents
 
 - [Highlights](#highlights)
+- [Changelog](CHANGELOG.md)
 - [System targets](#system-targets)
 - [Build requirements](#build-requirements)
 - [Build KikiOS](#build-kikios)
