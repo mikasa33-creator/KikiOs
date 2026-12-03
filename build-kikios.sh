@@ -193,6 +193,37 @@ log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
 unset LIVE_BUILD
 lb build >>"$LOG_FILE" 2>&1
 
+log INFO "Mendiagnosis kernel sumber dan kernel hasil binary stage..."
+CHROOT_KERNEL="$(find "$SCRIPT_DIR/chroot/boot" -maxdepth 1 -type f -name 'vmlinuz-*' -print 2>/dev/null | sort -V | tail -n 1 || true)"
+if [[ -n "$CHROOT_KERNEL" ]]; then
+  BINARY_KERNEL="$SCRIPT_DIR/binary/live/$(basename "$CHROOT_KERNEL")"
+  log INFO "Kernel sumber chroot: $CHROOT_KERNEL"
+  if grub-file --is-x86-linux "$CHROOT_KERNEL"; then
+    log INFO "Kernel chroot: valid menurut grub-file"
+  else
+    log ERROR "Kernel chroot tidak dikenali sebagai kernel Linux x86"
+  fi
+
+  if [[ -f "$BINARY_KERNEL" ]]; then
+    log INFO "Kernel binary stage: $BINARY_KERNEL"
+    if cmp -s "$CHROOT_KERNEL" "$BINARY_KERNEL"; then
+      log INFO "Kernel chroot dan binary identik"
+    else
+      log ERROR "Kernel chroot dan binary berbeda; kemungkinan masalah terjadi saat live-build menyalin kernel"
+      sha256sum "$CHROOT_KERNEL" "$BINARY_KERNEL" | tee -a "$LOG_FILE"
+    fi
+    if grub-file --is-x86-linux "$BINARY_KERNEL"; then
+      log INFO "Kernel binary stage: valid menurut grub-file"
+    else
+      log ERROR "Kernel binary stage tidak dikenali sebagai kernel Linux x86"
+    fi
+  else
+    log ERROR "Kernel hasil binary stage tidak ditemukan: $BINARY_KERNEL"
+  fi
+else
+  log ERROR "Kernel sumber tidak ditemukan di chroot/boot"
+fi
+
 mkdir -p "$OUTPUT_DIR"
 mapfile -t BUILT_ISOS < <(find "$SCRIPT_DIR" -maxdepth 1 -type f -name "*.iso" -print | sort)
 
