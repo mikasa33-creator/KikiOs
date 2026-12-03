@@ -39,6 +39,17 @@ dpkg-query -L syslinux-common
 
 Build script memeriksa file ISOLINUX dan modul menu BIOS sebelum memulai proses live-build.
 
+## Error `cannot open binary/isolinux/bootlogo`
+
+Pada live-build 3.0~a57, jalur Syslinux mode Debian mencoba mengekstrak arsip `bootlogo` walaupun arsip itu tidak dibuat otomatis pada mode tersebut. Build script menambahkan arsip CPIO `newc` kosong ke template ISOLINUX lokal sebagai workaround. Pastikan paket `cpio` terpasang:
+
+```bash
+command -v cpio
+sudo ./scripts/install-build-deps.sh
+```
+
+Jika error tetap muncul, periksa apakah file `config/bootloaders/isolinux/bootlogo` dibuat sebelum `lb build` berjalan.
+
 ## Error perintah rsvg
 
 Sebagian versi live-build lama dapat mencoba menjalankan perintah `rsvg`, sementara lingkungan Debian modern menyediakan tool yang berbeda. Build script menyiapkan override ISOLINUX lokal dan membuang aset SVG opsional dari salinan template.
