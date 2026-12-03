@@ -31,7 +31,7 @@ cd KikiOS
 sudo ./auto/build
 ```
 
-The ISO is copied to `output/KikiOS-1.0-amd64-amd64.hybrid.iso` (the exact suffix is determined by live-build).
+The generated ISO file(s) are copied into the `output/` directory; the exact filename is determined by live-build.
 
 You can also run the build through GitHub Actions using **Actions → Build KikiOS ISO → Run workflow**. The ISO and build log are uploaded as an artifact.
 
