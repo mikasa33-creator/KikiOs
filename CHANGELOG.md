@@ -6,6 +6,10 @@ This changelog tracks project changes by release and development milestone. Feat
 
 ## [Unreleased]
 
+### Fixed
+- Explicitly enabled both Syslinux (BIOS) and GRUB EFI bootloaders for amd64 hybrid ISO builds.
+- Added ISO validation that fails the build if either the BIOS or UEFI El Torito boot entry is missing.
+
 ### Added
 - Added a custom KikiOS Plymouth boot splash with a dark background, cyan shark-fin artwork on both sides, and a swimming-style animation.
 - Added an original KikiOS shark wallpaper for the XFCE desktop.
