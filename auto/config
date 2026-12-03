@@ -3,7 +3,7 @@ set -euo pipefail
 
 lb config noauto \
   --mode debian \
-  --contents false
+  --contents false \
   --distribution trixie \
   --architectures amd64 \
   --binary-image iso-hybrid \
