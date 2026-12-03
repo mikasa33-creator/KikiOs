@@ -2,7 +2,6 @@
 set -euo pipefail
 
 export LB_CONTENTS="false"
-export LB_SECURITY="false"
 
 lb config noauto \
   --mode debian \
@@ -10,7 +9,7 @@ lb config noauto \
   --architectures amd64 \
   --binary-image iso-hybrid \
   --archive-areas "main contrib non-free non-free-firmware" \
-  --security false \
+  --security true \
   --debian-installer false \
   --linux-flavours amd64 \
   --initsystem systemd \
