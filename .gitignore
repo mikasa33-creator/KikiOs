@@ -1,0 +1,17 @@
+# live-build output and working directories
+/.build/
+/cache/
+/chroot/
+/binary/
+/live-image-*/
+/output/
+
+# Generated local bootloader override
+/config/bootloaders/isolinux/
+
+# Build artifacts and logs
+*.iso
+*.log
+*.tmp
+*.swp
+*~
