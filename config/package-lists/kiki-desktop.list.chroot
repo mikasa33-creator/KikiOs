@@ -31,7 +31,6 @@ firmware-misc-nonfree
 firmware-realtek
 alsa-utils
 pavucontrol
-udisks2
 gvfs
 gvfs-backends
 gvfs-fuse
