@@ -132,8 +132,26 @@ for bootloader_file in \
   log INFO "OK: $bootloader_file -> $(readlink -f "$bootloader_file")"
 done
 
+log INFO "Memastikan live-build memakai template sistem resmi..."
+LIVE_BUILD_DIR="/usr/share/live/build"
+LIVE_ISOLINUX_DIR="${LIVE_BUILD_DIR}/bootloaders/isolinux"
+
+if [[ ! -f "${LIVE_ISOLINUX_DIR}/isolinux.bin" ]]; then
+  log ERROR "Template ISOLINUX tidak ditemukan: ${LIVE_ISOLINUX_DIR}/isolinux.bin"
+  exit 1
+fi
+
+if [[ ! -f "${LIVE_ISOLINUX_DIR}/isolinux.cfg" ]]; then
+  log ERROR "Konfigurasi ISOLINUX tidak ditemukan: ${LIVE_ISOLINUX_DIR}/isolinux.cfg"
+  exit 1
+fi
+
+log INFO "Template aktif: ${LIVE_ISOLINUX_DIR}"
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
-env -u LIVE_BUILD lb build >>"$LOG_FILE" 2>&1
+# live-build 3.0~a57 dapat memakai HOME (/root) sebagai LIVE_BUILD bila
+# variabel tidak ditetapkan. Berikan direktori instalasi secara eksplisit
+# agar lb_binary_syslinux tidak mencari /root/isolinux.
+env LIVE_BUILD="${LIVE_BUILD_DIR}" lb build >>"$LOG_FILE" 2>&1
 
 mkdir -p "$OUTPUT_DIR"
 mapfile -t BUILT_ISOS < <(find "$SCRIPT_DIR" -maxdepth 1 -type f -name "*.iso" -print | sort)
