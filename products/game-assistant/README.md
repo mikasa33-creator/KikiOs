@@ -8,6 +8,12 @@ A lightweight GTK4 desktop assistant for setting up Windows games on KikiOS.
 - Report CPU, memory, GPU, graphics driver, Vulkan, Wine, and Lutris availability.
 - Keep scanning local and read-only. Lutris library listing and Wine prefix discovery are also read-only; the MVP does not install packages, download components, create prefixes, or change Lutris/Wine settings.
 
+## Included in KikiOS
+
+The KikiOS ISO build stages this component into `/opt/kikios-game-assistant`, installs a launcher at `/usr/local/bin/kiki-game-assistant`, and adds an XFCE application-menu entry. The ISO package list includes the GTK4 introspection runtime required by the app. The source is copied from this directory during `build-kikios.sh`; the temporary staging directory is cleaned when the build script exits.
+
+This integration does not install Lutris Python modules into the app or change the separate licensing boundary.
+
 ## Development
 On Debian 13, install python3, python3-gi, gir1.2-gtk-4.0, pciutils, mesa-utils, and vulkan-tools.
 Run from this directory with: PYTHONPATH=src python3 -m kiki_game_assistant
