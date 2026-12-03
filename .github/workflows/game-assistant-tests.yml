@@ -1,0 +1,30 @@
+name: Game Assistant tests
+
+on:
+  push:
+    branches: [game-assistant/mvp-foundation]
+    paths:
+      - "products/game-assistant/**"
+      - ".github/workflows/game-assistant-tests.yml"
+  pull_request:
+    paths:
+      - "products/game-assistant/**"
+      - ".github/workflows/game-assistant-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python sources
+        working-directory: products/game-assistant
+        run: python -m compileall -q src tests
+      - name: Run unit and license-boundary tests
+        working-directory: products/game-assistant
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
