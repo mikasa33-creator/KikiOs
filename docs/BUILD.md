@@ -23,7 +23,7 @@ Dari direktori utama repository:
 sudo ./build-kikios.sh
 ```
 
-Script akan memeriksa ruang disk, membersihkan direktori hasil build yang dikenal, menjalankan `auto/config` dengan lingkungan yang dibatasi, menyiapkan template ISOLINUX lokal, lalu menjalankan `lb build`.
+Script akan memeriksa ruang disk, membersihkan direktori hasil build yang dikenal, menjalankan `auto/config` dengan lingkungan yang dibatasi, menyiapkan template ISOLINUX lokal, lalu menjalankan `lb build`. Konfigurasi memilih ISOLINUX untuk BIOS dan GRUB EFI untuk UEFI pada ISO amd64.
 
 Hasil yang diharapkan:
 
@@ -40,11 +40,11 @@ Periksa metadata dan struktur ISO:
 ./scripts/test-iso.sh output/NAMA-FILE.iso
 ```
 
-Pemeriksaan tersebut hanya memvalidasi metadata/struktur dasar ISO. Itu **bukan** bukti bahwa ISO dapat boot atau installer berhasil.
+Pemeriksaan memvalidasi bahwa katalog El Torito ISO memuat entri BIOS (`-b`) dan UEFI (`-e`). Itu **bukan** bukti bahwa ISO benar-benar dapat boot di semua firmware atau installer berhasil.
 
 Sebelum rilis, lakukan pengujian di mesin virtual:
 1. Boot BIOS/Legacy.
-2. Boot UEFI.
+2. Boot UEFI (non-Secure Boot dan Secure Boot bila tersedia).
 3. Uji sesi live XFCE, jaringan, audio, dan perangkat input.
 4. Uji Calamares di lingkungan virtual dengan disk uji kosong.
 5. Catat hasil, konfigurasi VM, dan masalah yang ditemukan.
@@ -62,7 +62,7 @@ Setelah mengubah konfigurasi, jalankan ulang `build-kikios.sh`. Script membersih
 
 ## Catatan bootloader
 
-Build script menyiapkan salinan lokal template ISOLINUX di `config/bootloaders/isolinux/`. Folder ini merupakan hasil persiapan build dan diabaikan Git. Salinan dibuat ulang pada setiap build agar file template lama tidak tertinggal. Aset SVG opsional dihilangkan untuk menghindari ketergantungan pada perintah `rsvg` lama yang tidak tersedia pada lingkungan build modern.
+Build script menyiapkan salinan lokal template ISOLINUX di `config/bootloaders/isolinux/`. Konfigurasi live-build secara eksplisit mengaktifkan `syslinux` dan `grub-efi`, sehingga ISO amd64 seharusnya memiliki jalur boot BIOS dan UEFI. Folder ini merupakan hasil persiapan build dan diabaikan Git. Salinan dibuat ulang pada setiap build agar file template lama tidak tertinggal. Aset SVG opsional dihilangkan untuk menghindari ketergantungan pada perintah `rsvg` lama yang tidak tersedia pada lingkungan build modern.
 
 ## Jika build gagal
 
