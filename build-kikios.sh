@@ -94,8 +94,27 @@ env -i \
   TERM="${TERM:-dumb}" \
   ./auto/config >>"$LOG_FILE" 2>&1
 
+# LIVE_BUILD adalah override internal live-build untuk lokasi source/template.
+# Jika bernilai /root, live-build akan mencari bootloader di /root/isolinux.
+# KikiOS memakai template bawaan paket live-build, jadi override ini harus kosong.
+unset LIVE_BUILD
+
+log INFO "Versi live-build: $(lb --version 2>&1 | head -n 1)"
+log INFO "Memeriksa template bootloader bawaan..."
+for bootloader_file in \
+  /usr/share/live/build/bootloaders/isolinux/isolinux.bin \
+  /usr/share/live/build/bootloaders/isolinux/vesamenu.c32; do
+  if [[ ! -f "$bootloader_file" ]]; then
+    log ERROR "Template bootloader tidak ditemukan: $bootloader_file"
+    log ERROR "Daftar file isolinux yang tersedia:"
+    find /usr/share/live/build /usr/lib -type f \\( -name isolinux.bin -o -name vesamenu.c32 \\) -print 2>/dev/null | head -n 40 >>"$LOG_FILE" || true
+    exit 1
+  fi
+  log INFO "OK: $bootloader_file"
+done
+
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
-lb build >>"$LOG_FILE" 2>&1
+env -u LIVE_BUILD lb build >>"$LOG_FILE" 2>&1
 
 mkdir -p "$OUTPUT_DIR"
 mapfile -t BUILT_ISOS < <(find "$SCRIPT_DIR" -maxdepth 1 -type f -name "*.iso" -print | sort)
