@@ -1,12 +1,16 @@
 #!/bin/sh
 set -eu
 
-cd "$(dirname "$0")/.."
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+cd "$SCRIPT_DIR"
 
-rm -rf \
-  .build \
-  cache \
-  chroot \
-  binary \
-  live-image-* \
-  *.iso
+# Hapus hanya artefak build di root repo. Gunakan find agar wildcard tidak
+# berkembang menjadi daftar argumen yang sangat panjang.
+for generated_dir in .build cache chroot binary; do
+  if [ -e "$generated_dir" ] || [ -L "$generated_dir" ]; then
+    rm -rf -- "$generated_dir"
+  fi
+done
+
+find "$SCRIPT_DIR" -mindepth 1 -maxdepth 1 -type d -name 'live-image-*' -prune -exec rm -rf -- {} +
+find "$SCRIPT_DIR" -mindepth 1 -maxdepth 1 -type f -name '*.iso' -delete
