@@ -86,7 +86,13 @@ find "$SCRIPT_DIR" -mindepth 1 -maxdepth 1 -type d -name 'live-image-*' -prune -
 find "$SCRIPT_DIR" -mindepth 1 -maxdepth 1 -type f -name '*.iso' -delete
 
 log INFO "Menerapkan konfigurasi live-build..."
-./auto/config >>"$LOG_FILE" 2>&1
+env -i \
+  PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+  HOME="/root" \
+  USER="root" \
+  LOGNAME="root" \
+  TERM="${TERM:-dumb}" \
+  ./auto/config >>"$LOG_FILE" 2>&1
 
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
 lb build >>"$LOG_FILE" 2>&1
