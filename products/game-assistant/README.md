@@ -6,7 +6,7 @@ A lightweight GTK4 desktop assistant for setting up Windows games on KikiOS.
 - Select a Windows executable or game folder and scan for .exe files.
 - Show executable candidates without claiming filenames prove game identity.
 - Report CPU, memory, GPU, graphics driver, Vulkan, Wine, and Lutris availability.
-- Keep scanning local and read-only. This MVP does not install packages, download components, or change Lutris/Wine settings.
+- Keep scanning local and read-only. Lutris library listing and Wine prefix discovery are also read-only; the MVP does not install packages, download components, create prefixes, or change Lutris/Wine settings.
 
 ## Development
 On Debian 13, install python3, python3-gi, gir1.2-gtk-4.0, pciutils, mesa-utils, and vulkan-tools.
@@ -16,6 +16,8 @@ Run from this directory with: PYTHONPATH=src python3 -m kiki_game_assistant
 - No root privileges, automatic downloads, or package installation.
 - Folder scans do not follow symbolic links and are capped.
 - An .exe candidate is not proof of game identity; compatibility requires later profile data.
+- Lutris integration is isolated in a subprocess adapter; the GUI does not import Lutris implementation modules.
+- Wine prefix discovery checks common locations without modifying prefix contents.
 
 
 ## Maintainer documentation
@@ -24,7 +26,7 @@ Run from this directory with: PYTHONPATH=src python3 -m kiki_game_assistant
 - [Lutris integration contract](LUTRIS-INTEGRATION.md)
 - [Third-party license audit](THIRD-PARTY-LICENSES.md)
 
-Before adding Lutris automation, follow the integration contract and run the static license-boundary tests.
+Before adding Lutris automation, follow the integration contract and run the unit and static license-boundary tests. GitHub Actions runs these checks for this component.
 
 ## Licensing
 This is a separate proprietary product prototype, not part of the GPL-3.0-only KikiOS core. See LICENSE for evaluation terms.
