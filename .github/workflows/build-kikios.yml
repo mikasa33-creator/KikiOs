@@ -48,7 +48,7 @@ jobs:
           MIN_FREE_GB: "${{ inputs.min_free_gb }}"
         run: |
           chmod +x build-kikios.sh
-          sudo -E ./build-kikios.sh
+          sudo MIN_FREE_GB="$MIN_FREE_GB" ./build-kikios.sh
 
       - name: Upload ISO dan log
         if: success()
