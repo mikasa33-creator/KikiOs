@@ -8,6 +8,4 @@ Included original generated desktop wallpapers:
 All images are 3840x2160 PNG. The build copies these assets into:
 `/usr/share/backgrounds/kikios/`
 
-XFCE new-user defaults select `kikios-default.png`.
-To switch the default, edit:
-`config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml`
+The wallpapers are installed as selectable backgrounds. The repository does not currently ship an XFCE per-user default wallpaper profile; choose the preferred image from XFCE Desktop settings.
