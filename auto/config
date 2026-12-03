@@ -13,11 +13,13 @@ lb config noauto \
   --security false \
   --debian-installer false \
   --linux-flavours amd64 \
+  --initsystem systemd \
   --apt-recommends true \
   --firmware-binary true \
   --firmware-chroot true \
   --iso-application "KikiOS Live" \
   --iso-publisher "KikiOS Project" \
   --iso-volume "KIKIOS_1_0" \
+  --image-name "KikiOS-1.0-amd64" \
   --bootappend-live "boot=live components hostname=kikios username=kiki" \
   "${@}"
