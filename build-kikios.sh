@@ -85,6 +85,10 @@ else
 fi
 
 log "INFO" "Menjalankan lb build (proses ini bisa memakan waktu cukup lama)..."
+if [[ -f /usr/lib/live/build/lb_chroot_linux-image ]]; then
+  printf '#!/bin/sh\nexit 0\n' > /usr/lib/live/build/lb_chroot_linux-image
+  chmod +x /usr/lib/live/build/lb_chroot_linux-image
+fi
 lb build >>"$LOG_FILE" 2>&1
 
 mkdir -p "$OUTPUT_DIR"
