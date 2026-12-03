@@ -27,6 +27,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 - [Build KikiOS](#build-kikios)
 - [Testing checklist](#testing-checklist)
 - [Gaming tools](#gaming-tools)
+- [Project roadmap](#project-roadmap)
 - [KikiFetch and KikiMonitor](#kikifetch-and-kikimonitor)
 - [Support the project](#support-the-project)
 - [License and acknowledgements](#license-and-acknowledgements)
@@ -120,6 +121,43 @@ The image configuration includes Lutris, Wine, Winetricks, GameMode, MangoHud, a
 - **Intel HD 4000:** OpenGL through WineD3D is the recommended compatibility path; Vulkan support is limited on this GPU.
 - **GPU setup helper:** on a supported Vulkan-capable GPU, run `sudo kiki-gpu-setup install`, then restart and configure DXVK/VKD3D in Lutris.
 - **Check helper status:** `kiki-gpu-setup status`.
+
+## Project roadmap
+
+> **KikiOS adapts to its users, not the other way around.**  
+> Our goal is to make Linux approachable for people moving from Windows, without requiring them to learn complicated system configuration just to use their PC.
+
+The roadmap below describes planned work. Items are not considered complete until implemented and tested.
+
+### KikiOS Game Assistant
+
+A lightweight desktop application with its own beginner-friendly GUI that manages Lutris in the background. The aim is to make Windows game setup feel simple and familiar.
+
+Planned capabilities:
+
+- **Game scanner** — select a game folder or scan a Windows `.exe` to identify a game.
+- **Hardware detection** — check the GPU, graphics driver, Vulkan support, and relevant system capabilities.
+- **Automatic game profiles** — select per-game Wine and graphics settings using compatibility profiles and detected hardware.
+- **Dependency management** — identify and install required compatibility components from trusted sources, with user confirmation.
+- **Lutris integration** — create and manage game entries and configurations without requiring users to navigate Lutris settings manually.
+- **Separate game prefixes** — keep each game's Windows environment isolated.
+- **Repair and diagnostics** — explain common launch problems and help restore a working configuration.
+- **Advanced mode** — let experienced users inspect and adjust detailed settings when needed.
+
+The application is planned to use a lightweight native Linux GUI and Lutris as its game-management backend. Scanning an executable alone cannot reliably reveal every game requirement, so automatic setup will combine executable detection, known game profiles, and hardware checks. Unknown games should receive a safe baseline configuration rather than guessed dependencies.
+
+### Development milestones
+
+1. **Foundation** — complete and validate the first bootable KikiOS ISO.
+2. **Game Assistant prototype** — build the GUI, executable/folder scanner, and hardware detection.
+3. **Lutris automation** — add game registration, isolated prefixes, and per-game configuration.
+4. **Compatibility profiles** — introduce a maintainable database of tested game settings.
+5. **Diagnostics and repair** — add clear compatibility reports and guided recovery.
+6. **ISO integration** — package the application in KikiOS and test it on supported hardware.
+
+These milestones are goals, not delivery guarantees. Features will be marked complete after practical testing.
+
+---
 
 ## KikiFetch and KikiMonitor
 
