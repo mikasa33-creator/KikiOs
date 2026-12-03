@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=KikiOS Game Assistant
+Comment=Scan Windows game files and inspect gaming compatibility
+Exec=/usr/local/bin/kiki-game-assistant
+Icon=applications-games
+Terminal=false
+Categories=Game;Utility;
+StartupNotify=true
