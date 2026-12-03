@@ -207,8 +207,8 @@ if [[ -e "$GAME_ASSISTANT_STAGE" || -L "$GAME_ASSISTANT_STAGE" ]]; then
 fi
 install -d "$(dirname "$GAME_ASSISTANT_STAGE")"
 install -d "$GAME_ASSISTANT_STAGE/src"
-cp -a "${SCRIPT_DIR}/products/game-assistant/src/." "$GAME_ASSISTANT_STAGE/src/"
 GAME_ASSISTANT_STAGE_CREATED=1
+cp -a "${SCRIPT_DIR}/products/game-assistant/src/." "$GAME_ASSISTANT_STAGE/src/"
 chmod 0755 "${SCRIPT_DIR}/config/includes.chroot/usr/local/bin/kiki-game-assistant"
 log INFO "Game Assistant source dan launcher siap untuk live-build."
 
