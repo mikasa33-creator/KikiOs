@@ -184,10 +184,10 @@ Initial visual direction:
 
 Prism is a planned project and will be delivered in stages:
 
-1. **Beta** — establish the core visual identity and first Control Center features.
-2. **Validation** — test usability, hardware reporting, settings behavior, and reliability across supported systems.
-3. **Release Candidate (RC)** — stabilize the experience, fix regressions, and prepare documentation.
-4. **Stable 1.0** — publish the first complete Prism desktop experience after testing.
+1. **Beta 1 — First Beta Test** — publish the first test build of KikiOS Prism Edition for initial hands-on evaluation. Focus on the core visual identity, the first available Kiki Control Center features, basic usability, and collecting tester feedback. This is an early testing milestone, not a stable release.
+2. **Beta Validation** — review tester feedback and test usability, hardware reporting, settings behavior, and reliability across supported systems; fix the issues found before moving forward.
+3. **Release Candidate (RC)** — stabilize the experience, resolve regressions, and prepare release documentation.
+4. **Stable 1.0** — publish the first complete Prism desktop experience after validation and testing.
 
 The Prism Edition and its Control Center are roadmap goals; they are not claimed to be present in the current ISO until implemented and verified.
 
