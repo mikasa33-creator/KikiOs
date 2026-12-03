@@ -7,10 +7,15 @@ if [ -z "$ISO" ] || [ ! -f "$ISO" ]; then
   exit 2
 fi
 
-command -v xorriso >/dev/null 2>&1 || {
-  echo "Install xorriso first." >&2
-  exit 1
-}
+for tool in xorriso grub-file; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "Install $tool first." >&2
+    exit 1
+  }
+done
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 
 echo "Inspecting ISO metadata..."
 xorriso -indev "$ISO" -toc
@@ -30,10 +35,63 @@ if ! printf '%s\n' "$REPORT" | grep -Eq '(^|[[:space:]])-b[[:space:]]'; then
 fi
 
 if ! printf '%s\n' "$REPORT" | grep -Eq '(^|[[:space:]])-e[[:space:]]'; then
-  echo "ERROR: UEFI/GRUB boot entry is missing. Rebuild with syslinux and grub-efi enabled." >&2
+  echo "ERROR: UEFI/GRUB boot entry is missing." >&2
   exit 1
 fi
 
 echo
-echo "PASS: ISO contains both BIOS and UEFI El Torito boot entries."
+echo "Reading the kernel and initrd paths from the ISO GRUB menu..."
+xorriso -osirrox on -indev "$ISO" \
+  -extract /boot/grub/grub.cfg "$TMP_DIR/grub.cfg"
+
+KERNEL_PATH="$(sed -nE 's/^[[:space:]]*linux[[:space:]]+([^[:space:]]+).*/\1/p' "$TMP_DIR/grub.cfg" | head -n 1)"
+INITRD_PATH="$(sed -nE 's/^[[:space:]]*initrd[[:space:]]+([^[:space:]]+).*/\1/p' "$TMP_DIR/grub.cfg" | head -n 1)"
+
+case "$KERNEL_PATH" in
+  /live/vmlinuz*) ;;
+  *)
+    echo "ERROR: GRUB does not reference an expected /live/vmlinuz kernel path: $KERNEL_PATH" >&2
+    exit 1
+    ;;
+esac
+
+case "$INITRD_PATH" in
+  /live/initrd.img*) ;;
+  *)
+    echo "ERROR: GRUB does not reference an expected /live/initrd.img path: $INITRD_PATH" >&2
+    exit 1
+    ;;
+esac
+
+KERNEL_FILE="$TMP_DIR/kernel"
+INITRD_FILE="$TMP_DIR/initrd"
+
+xorriso -osirrox on -indev "$ISO" -extract "$KERNEL_PATH" "$KERNEL_FILE"
+xorriso -osirrox on -indev "$ISO" -extract "$INITRD_PATH" "$INITRD_FILE"
+
+if [ ! -s "$KERNEL_FILE" ]; then
+  echo "ERROR: Kernel extracted from $KERNEL_PATH is empty." >&2
+  exit 1
+fi
+
+if [ ! -s "$INITRD_FILE" ]; then
+  echo "ERROR: Initrd extracted from $INITRD_PATH is empty." >&2
+  exit 1
+fi
+
+echo
+echo "Validating Linux x86 kernel boot protocol..."
+if ! grub-file --is-x86-linux "$KERNEL_FILE"; then
+  echo "ERROR: GRUB does not recognize $KERNEL_PATH as an x86 Linux kernel." >&2
+  echo "Kernel file details:"
+  if command -v file >/dev/null 2>&1; then
+    file "$KERNEL_FILE" || true
+  fi
+  od -An -tx1 -N32 "$KERNEL_FILE" || true
+  echo "The ISO must not be published until the kernel image is corrected." >&2
+  exit 1
+fi
+
+echo
+echo "PASS: ISO contains BIOS and UEFI boot entries, a valid x86 Linux kernel, and a non-empty initrd."
 echo "Note: this structural check does not replace a real BIOS/UEFI boot test."
