@@ -1,41 +1,22 @@
-# KikiOS animated shark-fin Plymouth theme
 Window.SetBackgroundTopColor(0.0, 0.02, 0.08);
 Window.SetBackgroundBottomColor(0.0, 0.02, 0.08);
-screen_width = Window.GetWidth();
-screen_height = Window.GetHeight();
-background_image = Image("background.png");
-background_sprite = Sprite(background_image.Scale(screen_width, screen_height));
-background_sprite.SetPosition(0, 0, 0);
-left_sprite = Sprite();
-right_sprite = Sprite();
-left_sprite.SetZ(10);
-right_sprite.SetZ(10);
-left0=Image("fin-left-0.png"); left1=Image("fin-left-1.png");
-left2=Image("fin-left-2.png"); left3=Image("fin-left-3.png");
-left4=Image("fin-left-4.png"); left5=Image("fin-left-5.png");
-left6=Image("fin-left-6.png"); left7=Image("fin-left-7.png");
-right0=Image("fin-right-0.png"); right1=Image("fin-right-1.png");
-right2=Image("fin-right-2.png"); right3=Image("fin-right-3.png");
-right4=Image("fin-right-4.png"); right5=Image("fin-right-5.png");
-right6=Image("fin-right-6.png"); right7=Image("fin-right-7.png");
+w = Window.GetWidth();
+h = Window.GetHeight();
+bg = Sprite(Image("background.png").Scale(w, h));
+bg.SetPosition(0, 0, 0);
+left_fin = Sprite(Image("fin-left.png"));
+right_fin = Sprite(Image("fin-right.png"));
+left_fin.SetZ(10);
+right_fin.SetZ(10);
 fun refresh_callback ()
 {
     t = Plymouth.GetTime();
-    frame = Math.Int(t * 7) % 8;
-    bob = Math.Sin(t * 4) * 13;
-    left_x = screen_width * 0.015;
-    right_x = screen_width - 260 - left_x;
-    fin_y = screen_height * 0.36 + bob;
-    if (frame == 0) { left_sprite.SetImage(left0); right_sprite.SetImage(right0); }
-    else if (frame == 1) { left_sprite.SetImage(left1); right_sprite.SetImage(right1); }
-    else if (frame == 2) { left_sprite.SetImage(left2); right_sprite.SetImage(right2); }
-    else if (frame == 3) { left_sprite.SetImage(left3); right_sprite.SetImage(right3); }
-    else if (frame == 4) { left_sprite.SetImage(left4); right_sprite.SetImage(right4); }
-    else if (frame == 5) { left_sprite.SetImage(left5); right_sprite.SetImage(right5); }
-    else if (frame == 6) { left_sprite.SetImage(left6); right_sprite.SetImage(right6); }
-    else { left_sprite.SetImage(left7); right_sprite.SetImage(right7); }
-    left_sprite.SetPosition(left_x, fin_y, 10);
-    right_sprite.SetPosition(right_x, fin_y - bob * 0.45, 10);
+    bob_left = Math.Sin(t * 3.8) * 24;
+    bob_right = Math.Sin(t * 3.8 + 1.4) * 24;
+    drift_left = Math.Sin(t * 1.8) * 16;
+    drift_right = Math.Sin(t * 1.8 + 1.4) * 16;
+    left_fin.SetPosition(w * 0.015 + drift_left, h * 0.34 + bob_left, 10);
+    right_fin.SetPosition(w - 260 - w * 0.015 - drift_right, h * 0.34 + bob_right, 10);
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 refresh_callback();
