@@ -48,7 +48,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 
 - **KikiFetch** — branded system information using Fastfetch.
 - **KikiMonitor** — lightweight Conky widget for system and network readings.
-- **Gaming utilities** — Lutris, Wine, Winetricks, GameMode, MangoHud, and Mesa utilities.
+- **Gaming utilities** — Lutris, Wine, Winetricks, GameMode, MangoHud, and Mesa utilities. Prism Launcher is planned for Minecraft instance management.
 
 ## System targets
 
@@ -146,6 +146,33 @@ Planned capabilities:
 
 The application is planned to use a lightweight native Linux GUI and Lutris as its game-management backend. Scanning an executable alone cannot reliably reveal every game requirement, so automatic setup will combine executable detection, known game profiles, and hardware checks. Unknown games should receive a safe baseline configuration rather than guessed dependencies.
 
+### Prism Launcher integration
+
+KikiOS plans to include or provide easy access to **Prism Launcher** for Minecraft players. The goal is to make managing separate Minecraft installations straightforward, including:
+
+- Create and manage isolated game instances.
+- Select Minecraft versions and compatible mod loaders.
+- Manage Java runtimes and show clear guidance when a runtime is missing.
+- Import supported modpacks and instances.
+- Keep each instance's mods, settings, and saves separate.
+
+Prism Launcher integration is planned work; it should not be described as included in the current ISO until packaging and testing are complete.
+
+### Original XFCE desktop experience
+
+KikiOS will keep XFCE as its lightweight desktop foundation while developing an original visual identity and workflow. The goal is not to imitate Windows, macOS, or another Linux distribution, but to make a desktop that feels unmistakably like KikiOS.
+
+Planned design direction:
+
+- **Distinctive desktop layout** — develop an original panel, application launcher, workspace flow, and window arrangement.
+- **KikiOS visual language** — establish consistent colors, typography, icon treatment, wallpaper, and UI details.
+- **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, Game Assistant, and other KikiOS tools into a coherent desktop experience.
+- **Beginner-friendly navigation** — make common tasks easy to discover without hiding advanced XFCE controls.
+- **Lightweight by design** — prefer native XFCE/GTK components and avoid heavyweight shell replacements or unnecessary background services.
+- **User choice** — preserve access to standard XFCE settings and allow users to customize their desktop.
+
+The final layout and artwork will be designed specifically for KikiOS rather than copying another operating system's interface.
+
 ### Development milestones
 
 1. **Foundation** — complete and validate the first bootable KikiOS ISO.
@@ -153,7 +180,9 @@ The application is planned to use a lightweight native Linux GUI and Lutris as i
 3. **Lutris automation** — add game registration, isolated prefixes, and per-game configuration.
 4. **Compatibility profiles** — introduce a maintainable database of tested game settings.
 5. **Diagnostics and repair** — add clear compatibility reports and guided recovery.
-6. **ISO integration** — package the application in KikiOS and test it on supported hardware.
+6. **Prism Launcher integration** — package and test Minecraft instance management.
+7. **Original XFCE experience** — implement and refine KikiOS-specific desktop layout, visual identity, and navigation.
+8. **ISO integration** — package the applications and desktop experience in KikiOS and test them on supported hardware.
 
 These milestones are goals, not delivery guarantees. Features will be marked complete after practical testing.
 
