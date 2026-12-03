@@ -9,14 +9,15 @@ KikiOS is an unofficial Debian 13 (Trixie)-based live Linux distribution project
 - Calamares installer (when available from configured repositories)
 - Hybrid ISO for USB and optical media
 - Dark XFCE/GTK defaults
+- systemd as the explicitly selected init system
 
 ## Build host
 Use a clean Debian 13 amd64 installation or Debian 13 VM. Building inside a VM is recommended.
 
-Minimum practical build-host suggestion:
+Practical build-host suggestion:
 - 4 CPU threads
-- 8 GB RAM (more is better)
-- 30 GB free disk space
+- 8 GB RAM or more
+- 30 GB free disk space recommended (the build script enforces a configurable 20 GB minimum)
 - Working internet connection
 
 ## Build
@@ -30,7 +31,9 @@ cd KikiOS
 sudo ./auto/build
 ```
 
-The resulting ISO should appear in the project directory. Exact filename depends on live-build.
+The ISO is copied to `output/KikiOS-1.0-amd64-amd64.hybrid.iso` (the exact suffix is determined by live-build).
+
+You can also run the build through GitHub Actions using **Actions → Build KikiOS ISO → Run workflow**. The ISO and build log are uploaded as an artifact.
 
 ## Test before installing
 Boot the ISO in QEMU/VirtualBox first. Test:
@@ -41,16 +44,15 @@ Boot the ISO in QEMU/VirtualBox first. Test:
 5. Test both UEFI and legacy BIOS where supported.
 
 ## Important
-This repository is a starter build configuration, not a prebuilt ISO. The ISO must be built on a Debian 13 build host. Hardware support varies; very old 32-bit-only machines are not supported by this amd64 image.
+This repository is a starter build configuration, not a prebuilt ISO. The ISO must be built on a Debian 13 build host or GitHub Actions. Hardware support varies; very old 32-bit-only machines are not supported by this amd64 image.
 
 KikiOS is an independent community project and is not affiliated with Debian.
 
 ## Gaming
-Terpasang: Lutris, Wine (64+32 bit), Winetricks, Steam, GameMode, MangoHud, driver Mesa.
-- Intel HD 4000: pakai OpenGL (WineD3D). Tidak ada Vulkan yang cukup untuk DXVK.
-- Setelah ganti GPU Vulkan: `sudo kiki-gpu-setup install`, restart, lalu di Lutris aktifkan DXVK/VKD3D.
-- Cek status: `kiki-gpu-setup status`.
-
+The image configuration includes Lutris, Wine, Winetricks, GameMode, MangoHud and Mesa utilities. The optional 32-bit gaming hook additionally attempts to install 32-bit libraries and the Steam package; availability depends on the enabled Debian repositories and current package metadata.
+- Intel HD 4000: use OpenGL (WineD3D). Vulkan support is limited on this GPU.
+- After installing a Vulkan-capable GPU, run `sudo kiki-gpu-setup install`, restart, then enable DXVK/VKD3D in Lutris.
+- Check status: `kiki-gpu-setup status`.
 
 ## KikiFetch and KikiMonitor
 
