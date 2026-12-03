@@ -279,9 +279,9 @@ Support is completely optional. Thank you for checking out KikiOS!
 
 ## License and acknowledgements
 
-The KikiOS project-authored build scripts, configuration, and related source code are released under the **GNU General Public License v3.0 (GPL-3.0-only)**. See [LICENSE](LICENSE) for the complete license text.
+The KikiOS project-authored build scripts, configuration, and related source code are released under the **GNU General Public License v3.0 only (GPL-3.0-only)**. See [LICENSE](LICENSE) for the complete license text.
 
-KikiOS includes or builds upon third-party projects and packages. Those components remain under their respective licenses and copyrights; this repository's license does not replace them. KikiOS branding assets are project identity materials and should not be assumed to be third-party software.
+KikiOS includes or builds upon third-party projects and packages. Those components remain under their respective licenses and copyrights; this repository's license does not replace them. KikiOS branding assets are project identity materials and should not be assumed to be third-party software. See [BRANDING.md](BRANDING.md) for the separate artwork and identity-use policy.
 
 KikiOS is an independent project and is **not affiliated with or endorsed by the Debian project**. Debian and the Debian logo are trademarks of Software in the Public Interest, Inc.
 
