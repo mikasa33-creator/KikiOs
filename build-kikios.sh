@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
@@ -7,6 +7,7 @@ cd "$SCRIPT_DIR"
 LOG_FILE="${SCRIPT_DIR}/kikios-build.log"
 OUTPUT_DIR="${SCRIPT_DIR}/output"
 MIN_FREE_GB="${MIN_FREE_GB:-20}"
+ERROR_HANDLED=0
 
 if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]]; then
   MIN_FREE_GB=20
@@ -19,9 +20,14 @@ log() {
 }
 
 on_error() {
-  local exit_code="$?"
+  local exit_code=$?
   local line_no="${BASH_LINENO[0]:-unknown}"
-  log "ERROR" "Build gagal di baris ${line_no} (exit code: ${exit_code}). Cek ${LOG_FILE}."
+  trap - ERR
+  if [[ "$ERROR_HANDLED" -eq 0 ]]; then
+    ERROR_HANDLED=1
+    printf '[%s] [ERROR] Build gagal di baris %s (exit code: %s). Cek %s.\n' \
+      "$(date '+%Y-%m-%d %H:%M:%S')" "$line_no" "$exit_code" "$LOG_FILE" >> "$LOG_FILE"
+  fi
   exit "$exit_code"
 }
 trap on_error ERR
@@ -67,8 +73,17 @@ for auto_script in auto/config auto/build auto/clean; do
   fi
 done
 
-log INFO "Membersihkan hasil build lama..."
-lb clean --purge >>"$LOG_FILE" 2>&1
+log INFO "Membersihkan hasil build lama secara langsung (tanpa lb clean --purge)..."
+# Hindari pemanggilan auto/clean melalui lb_clean. Penghapusan dibatasi ke
+# direktori/file hasil build di root repo; folder output dan source tetap aman.
+for generated_dir in .build cache chroot binary; do
+  if [[ -e "${SCRIPT_DIR}/${generated_dir}" || -L "${SCRIPT_DIR}/${generated_dir}" ]]; then
+    rm -rf -- "${SCRIPT_DIR}/${generated_dir}"
+  fi
+done
+
+find "$SCRIPT_DIR" -mindepth 1 -maxdepth 1 -type d -name 'live-image-*' -prune -exec rm -rf -- {} +
+find "$SCRIPT_DIR" -mindepth 1 -maxdepth 1 -type f -name '*.iso' -delete
 
 log INFO "Menerapkan konfigurasi live-build..."
 ./auto/config >>"$LOG_FILE" 2>&1
