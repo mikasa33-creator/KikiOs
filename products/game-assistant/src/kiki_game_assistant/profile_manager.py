@@ -5,20 +5,23 @@ import json
 from pathlib import Path
 from typing import Any
 
-DEFAULT_PROFILE_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "data"
-    / "game-profiles"
-    / "profiles.json"
+PROFILE_PATHS = (
+    Path(__file__).resolve().parents[2] / "data" / "game-profiles" / "profiles.json",
+    Path("/usr/share/kikios/sharkplay/game-profiles/profiles.json"),
 )
 
 
 def load_profiles(path: str | Path | None = None) -> list[dict[str, Any]]:
     """Load the bundled JSON catalog. Invalid or missing data fails safely."""
-    catalog_path = Path(path) if path else DEFAULT_PROFILE_PATH
-    try:
-        payload = json.loads(catalog_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    candidates = [Path(path)] if path else list(PROFILE_PATHS)
+    payload = None
+    for catalog_path in candidates:
+        try:
+            payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+            break
+        except (OSError, json.JSONDecodeError):
+            continue
+    if payload is None:
         return []
     profiles = payload.get("profiles", []) if isinstance(payload, dict) else []
     if not isinstance(profiles, list):
