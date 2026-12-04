@@ -1,27 +1,8 @@
 #!/bin/sh
-# Apply KikiOS appearance after the XFCE desktop session has initialized.
+# Apply KikiOS appearance after XFCE has restored its session configuration.
 set -eu
 
 command -v xfconf-query >/dev/null 2>&1 || exit 0
-
-# The desktop daemon may start just after the autostart entries are dispatched.
-attempt=0
-while ! pgrep -x xfdesktop >/dev/null 2>&1 && [ "$attempt" -lt 12 ]; do
-  sleep 1
-  attempt=$((attempt + 1))
-done
-
-set_channel() {
-  channel="$1"; property="$2"; type="$3"; value="$4"
-  xfconf-query -c "$channel" -p "$property" --create -t "$type" -s "$value" >/dev/null 2>&1 || true
-}
-
-set_channel xsettings /Net/ThemeName string Arc-Dark
-set_channel xsettings /Net/IconThemeName string Papirus-Dark
-set_channel xsettings /Gtk/FontName string "Noto Sans 10"
-set_channel xfwm4 /general/theme string Arc-Dark
-set_channel xfwm4 /general/title_alignment string left
-set_channel xfce4-desktop /desktop-icons/style int 2
 
 WALLPAPER="/usr/share/backgrounds/kikios/kikios-default.png"
 if [ ! -s "$WALLPAPER" ]; then
@@ -29,7 +10,31 @@ if [ ! -s "$WALLPAPER" ]; then
   exit 1
 fi
 
-# Apply the wallpaper to every monitor/workspace property XFCE currently knows.
+# Wait for the actual desktop process, not merely the window manager.
+attempt=0
+while ! pgrep -x xfdesktop >/dev/null 2>&1 && [ "$attempt" -lt 30 ]; do
+  sleep 1
+  attempt=$((attempt + 1))
+done
+if ! pgrep -x xfdesktop >/dev/null 2>&1; then
+  echo "xfdesktop did not start; cannot apply KikiOS wallpaper." >&2
+  exit 1
+fi
+
+set_channel() {
+  channel="$1"; property="$2"; type="$3"; value="$4"
+  xfconf-query -c "$channel" -p "$property" --create -t "$type" -s "$value" >/dev/null 2>&1
+}
+
+set_channel xsettings /Net/ThemeName string Arc-Dark
+# Keep the currently packaged icon theme; do not silently force a different one.
+set_channel xsettings /Gtk/FontName string "Noto Sans 10"
+set_channel xfwm4 /general/theme string Arc-Dark
+set_channel xfwm4 /general/title_alignment string left
+set_channel xfce4-desktop /desktop-icons/style int 2
+
+# Update every backdrop image property XFCE has created for connected monitors
+# and workspaces, then explicitly create the primary monitor's default.
 while IFS= read -r property; do
   case "$property" in
     /backdrop/*/last-image)
@@ -43,6 +48,13 @@ done <<EOF
 $(xfconf-query -c xfce4-desktop -l 2>/dev/null || true)
 EOF
 
-# Always create a valid primary-monitor default for a fresh profile.
 set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string "$WALLPAPER"
 set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
+
+# Force xfdesktop to reload the updated xfconf properties immediately.
+xfdesktop --reload >/dev/null 2>&1 || true
+sleep 1
+xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image 2>/dev/null | grep -Fqx "$WALLPAPER" || {
+  echo "XFCE did not retain the KikiOS wallpaper setting." >&2
+  exit 1
+}
