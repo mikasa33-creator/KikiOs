@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=About KikiOS
+Comment=Informasi sistem KikiOS
+Exec=/usr/local/bin/kikios-about-system
+Icon=computer
+Terminal=false
+Categories=System;Settings;
+Keywords=about;system;hardware;kernel;KikiOS;
+StartupNotify=true
