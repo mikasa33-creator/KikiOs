@@ -1,5 +1,6 @@
 # KikiOS base and live system
 plymouth
+plymouth-themes
 librsvg2-bin
 linux-image-amd64
 live-boot

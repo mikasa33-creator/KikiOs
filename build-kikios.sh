@@ -323,7 +323,16 @@ for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
     exit 1
   fi
   install -m 0644 "${WALLPAPER_SOURCE}/${wallpaper}" "${WALLPAPER_TARGET}/${wallpaper}"
-  log INFO "Wallpaper siap: /usr/share/backgrounds/kikios/${wallpaper}"
+  if ! cmp -s "${WALLPAPER_SOURCE}/${wallpaper}" "${WALLPAPER_TARGET}/${wallpaper}"; then
+    log ERROR "Wallpaper hasil staging tidak identik dengan sumber KikiOS: ${wallpaper}"
+    exit 1
+  fi
+  PNG_SIGNATURE="$(od -An -tx1 -N8 "${WALLPAPER_TARGET}/${wallpaper}" | tr -d ' \\n')"
+  if [[ "$PNG_SIGNATURE" != "89504e470d0a1a0a" ]]; then
+    log ERROR "Wallpaper bukan file PNG yang valid: ${wallpaper}"
+    exit 1
+  fi
+  log INFO "Wallpaper KikiOS terverifikasi: /usr/share/backgrounds/kikios/${wallpaper}"
 done
 
 log INFO "Menyiapkan KikiOS SharkPlay ke dalam filesystem ISO..."

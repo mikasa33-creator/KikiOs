@@ -39,6 +39,31 @@ jobs:
           if wallpaper is None or wallpaper.get("value") != expected:
               raise SystemExit(f"XFCE default wallpaper must be {expected}")
 
+          import struct
+          source_dir = Path("branding/wallpaper")
+          installed_dir = Path("config/includes.chroot/usr/share/backgrounds/kikios")
+          for name in ("kikios-default.png", "kikios-gaming.png", "kikios-minimal.png"):
+              source = source_dir / name
+              installed = installed_dir / name
+              if not source.is_file() or not installed.is_file():
+                  raise SystemExit(f"Missing KikiOS wallpaper: {name}")
+              source_bytes = source.read_bytes()
+              installed_bytes = installed.read_bytes()
+              if source_bytes[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10]):
+                  raise SystemExit(f"Invalid PNG signature: {source}")
+              if len(source_bytes) < 24:
+                  raise SystemExit(f"Truncated PNG: {source}")
+              width, height = struct.unpack(">II", source_bytes[16:24])
+              if (width, height) != (3840, 2160):
+                  raise SystemExit(f"Unexpected wallpaper dimensions for {source}: {width}x{height}")
+              if source_bytes != installed_bytes:
+                  raise SystemExit(f"Installed wallpaper differs from KikiOS source: {name}")
+              print(f"Verified KikiOS wallpaper: {name} ({width}x{height})")
+
+          helper = Path("config/includes.chroot/usr/local/bin/kikios-xfce-defaults").read_text()
+          if 'WALLPAPER="/usr/share/backgrounds/kikios/kikios-default.png"' not in helper:
+              raise SystemExit("XFCE defaults helper does not select the KikiOS wallpaper")
+
           panel_override = root / "xfce4-panel.xml"
           if panel_override.exists():
               raise SystemExit("Custom XFCE panel override must be absent; use the packaged XFCE default panel")
@@ -48,6 +73,19 @@ jobs:
           for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
             test -s "branding/wallpaper/$wallpaper"
           done
+          grep -Fqx 'plymouth' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'plymouth-themes' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'librsvg2-bin' config/package-lists/kiki-desktop.list.chroot
+          test -s config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.plymouth
+          test -s config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
+          test -s config/includes.chroot/usr/share/plymouth/themes/kikios/background.svg
+          test -s config/includes.chroot/usr/share/plymouth/themes/kikios/fin-left.svg
+          test -s config/includes.chroot/usr/share/plymouth/themes/kikios/fin-right.svg
+          grep -Fq 'ModuleName=script' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.plymouth
+          grep -Fq 'Plymouth.SetRefreshFunction' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
+          grep -Fq 'plymouth-set-default-theme kikios' config/hooks/live/0200-kikios-plymouth.hook.chroot
+          grep -Fq 'update-initramfs -u -k all' config/hooks/live/0200-kikios-plymouth.hook.chroot
+          grep -Fq 'quiet splash' auto/config
           grep -Fqx 'calamares' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'calamares-settings-debian' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'pkexec' config/package-lists/kiki-desktop.list.chroot
@@ -82,6 +120,7 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
           sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
           sh -n config/includes.chroot/usr/local/bin/fastfetch
+          sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
           sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
       - name: Validate SharkPlay ISO staging
         run: sh scripts/test-sharkplay-staging.sh

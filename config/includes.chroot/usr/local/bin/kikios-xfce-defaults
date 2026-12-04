@@ -12,5 +12,10 @@ set_channel xsettings /Gtk/FontName string "Noto Sans 10"
 set_channel xfwm4 /general/theme string Arc-Dark
 set_channel xfwm4 /general/title_alignment string left
 set_channel xfce4-desktop /desktop-icons/style int 2
-set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string /usr/share/backgrounds/kikios/kikios-default.png
+WALLPAPER="/usr/share/backgrounds/kikios/kikios-default.png"
+if [ ! -s "$WALLPAPER" ]; then
+  echo "KikiOS default wallpaper is missing: $WALLPAPER" >&2
+  exit 1
+fi
+set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string "$WALLPAPER"
 set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
