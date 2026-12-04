@@ -17,7 +17,7 @@
 
 KikiOS is an independent, community-built live Linux distribution based on **Debian 13 (Trixie)**. It brings together the XFCE desktop, a dark visual style, system monitoring, and a collection of gaming-related utilities in an amd64 image.
 
-> **Project status:** KikiOS is under active development. The repository contains the build configuration and scripts; check the Actions page for the latest ISO build result.
+> **Project status:** KikiOS is under active development and is not approved for a public stable release. ISO builds are evaluation artifacts only. Do not publish a stable release, stable tag, or public mirror until the maintainer explicitly approves it.
 
 ## Contents
 
@@ -91,7 +91,7 @@ cd KikiOs
 sudo ./build-kikios.sh
 ```
 
-The generated ISO and SHA-256 checksum are copied into `output/`. The filename is generated from `VERSION`, the GitHub Actions run number and rerun attempt, and the UTC build date. Example: `KikiOS-1.0.0-Build38-A1-20261204-amd64.iso`. Previous versioned ISO files are preserved; each Actions run uploads only its own ISO. Local builds use a timestamp-based build ID.
+The generated ISO and SHA-256 checksum are copied into `output/`. The filename is generated from `VERSION`, the GitHub Actions run number and rerun attempt, and the UTC build date. Example: `KikiOS-1.0.0-Build38-A1-20261204-amd64.iso`. Previous versioned ISO files are preserved; each Actions run uploads only its own ISO. Local builds use a timestamp-and-process-specific build ID. Every ISO build also writes package-version/source metadata, a Debian copyright-notice archive, and a build-info file under `output/licensing-report/` and `output/`.
 
 **Important:** `auto/build` is an internal live-build hook. Use `build-kikios.sh` as the project entry point.
 
@@ -100,7 +100,7 @@ The generated ISO and SHA-256 checksum are copied into `output/`. The filename i
 1. Open the repository's **Actions** tab.
 2. Select **Build KikiOS ISO**.
 3. Choose **Run workflow**.
-4. After completion, download the `KikiOS-ISO` artifact. If the build fails, inspect the `KikiOS-Build-Log` artifact.
+4. After completion, download the run-specific ISO artifact and inspect its checksum and `licensing-report`. Public beta prerelease creation and SourceForge mirroring are separate opt-in actions; stable releases are not created by this workflow.
 
 The workflow badge at the top reflects the latest workflow status.
 

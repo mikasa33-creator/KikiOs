@@ -16,14 +16,17 @@ This register describes the current project boundaries. It is not a substitute f
 
 KikiOS uses Debian packages and upstream tools such as XFCE, Calamares, Wine, Lutris, GameMode, MangoHud, Mesa, Fastfetch, Conky, and related libraries. Their licenses remain independent of the KikiOS GPL license.
 
-Before each public release:
+Every successful local or Actions ISO build now runs `scripts/generate-iso-package-inventory.sh` against the exact output ISO and writes `output/licensing-report/`. To regenerate it manually, run the same script with the ISO path and a destination directory.
 
-1. Generate a package inventory from the final ISO/root filesystem (package name, exact version, source package, and license).
-2. Preserve Debian package copyright files under `/usr/share/doc/*/copyright` and upstream NOTICE files.
-3. Review redistribution conditions for non-free firmware, codecs, fonts, icon themes, and other non-software assets separately.
-4. Confirm package-specific source-offer or attribution obligations and document the source corresponding to the exact release.
-5. Check every bundled application, library, plugin, font, icon, wallpaper, and logo; do not infer a license from its file extension or repository location.
-6. Record exceptions and remove any asset whose redistribution terms cannot be established.
+Before any public release:
+
+1. Review the generated inventory for the exact candidate ISO. It records installed package names, versions, source package names, architectures, whether the package copyright file exists, and the license declarations found in its `License:` fields.
+2. Preserve the generated `packages.tsv`, `copyright-notices.tar.gz`, and `INVENTORY-README.txt` alongside the ISO checksum and build metadata.
+3. Treat the inventory as evidence, **not** as an automated license verdict: read each Debian copyright file and identify the applicable license and obligations.
+4. Review redistribution conditions for non-free firmware, codecs, fonts, icon themes, and other non-software assets separately.
+5. Confirm package-specific source-offer or attribution obligations and document the source corresponding to the exact candidate build.
+6. Check every bundled application, library, plugin, font, icon, wallpaper, and logo; do not infer a license from its file extension or repository location.
+7. Record exceptions and remove any asset whose redistribution terms cannot be established.
 
 ## SharkPlay ISO packaging gate
 
@@ -32,6 +35,10 @@ The current SharkPlay evaluation license prohibits redistribution. The standard 
 `KIKIOS-ISO-REDISTRIBUTION: ALLOWED`
 
 That line is a maintainer attestation, not a license by itself. It may only be added after the actual component license grants redistribution in the intended ISO, mirror, and release channels. It does not override third-party dependency licenses.
+
+## Candidate-build evidence
+
+For each candidate ISO, keep the generated inventory and notice archive even during internal testing. A missing per-package copyright path is a manual review item; it is not proof that the package is unlicensed. The generator does not inspect every non-package asset and does not assign SPDX identifiers.
 
 ## Release evidence
 

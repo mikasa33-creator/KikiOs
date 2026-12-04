@@ -15,14 +15,19 @@ on:
         default: "7"
         type: string
       release_tag:
-        description: "Tag GitHub Release untuk build beta"
-        required: true
-        default: "v0.1.0-beta.2"
+        description: "Tag beta (hanya dipakai jika publikasi prerelease diaktifkan)"
+        required: false
+        default: "v1.0.0-beta.1"
         type: string
       publish_release:
-        description: "Buat/perbarui GitHub Release Beta biasa setelah build sukses (bukan prerelease)"
+        description: "Opsional: buat GitHub prerelease beta. Default mati; tidak pernah membuat stable release."
         required: true
-        default: true
+        default: false
+        type: boolean
+      publish_sourceforge:
+        description: "Opsional: mirror ISO ke SourceForge (hanya jika prerelease diaktifkan)"
+        required: true
+        default: false
         type: boolean
 
 permissions:
@@ -49,11 +54,11 @@ jobs:
             echo "::error::retention_days harus berupa angka 1 sampai 90."
             exit 1
           fi
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
-            echo "::error::release_tag harus menggunakan format versi, contoh v0.1.0-beta.1."
+          VERSION="$(cat VERSION)"
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]] || [[ "$RELEASE_TAG" != "v${VERSION}-"* ]]; then
+            echo "::error::release_tag harus berupa prerelease beta yang cocok dengan VERSION, contoh v${VERSION}-beta.1."
             exit 1
           fi
-          VERSION="$(cat VERSION)"
           if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
             echo "::error::File VERSION tidak menggunakan format versi yang valid."
             exit 1
@@ -117,7 +122,11 @@ jobs:
           ls -lh "$iso"
           chmod +x scripts/test-iso.sh
           ./scripts/test-iso.sh "$iso"
-          ( cd output && sha256sum "$(basename "$iso")" > "$(basename "$iso").sha256" )
+          ( cd output && sha256sum -c "$(basename "$iso").sha256" )
+          test -s output/licensing-report/packages.tsv
+          test -s output/licensing-report/copyright-notices.tar.gz
+          test -s output/licensing-report/INVENTORY-README.txt
+          test -s "output/$(basename "$iso").build-info.txt"
 
       - name: Siapkan aset release di bawah batas ukuran GitHub
         if: success() && inputs.publish_release
@@ -129,7 +138,11 @@ jobs:
           # Keep each part safely below that limit; users can concatenate them.
           split -b 1900M -d -a 2 "$ISO_FILE" "$release_dir/${ISO_FILE_NAME}.part-"
           cp "$ISO_FILE.sha256" "$release_dir/${ISO_FILE_NAME}.sha256"
-          echo "Release parts:"
+          cp output/licensing-report/packages.tsv "$release_dir/${ISO_FILE_NAME}.packages.tsv"
+          cp output/licensing-report/copyright-notices.tar.gz "$release_dir/${ISO_FILE_NAME}.copyright-notices.tar.gz"
+          cp output/licensing-report/INVENTORY-README.txt "$release_dir/${ISO_FILE_NAME}.licensing-report.txt"
+          cp "output/${ISO_FILE_NAME}.build-info.txt" "$release_dir/${ISO_FILE_NAME}.build-info.txt"
+          echo "Release parts and audit metadata:"
           ls -lh "$release_dir"
           part_count="$(find "$release_dir" -maxdepth 1 -type f -name '*.part-*' | wc -l)"
           if [ "$part_count" -lt 1 ]; then
@@ -158,27 +171,29 @@ jobs:
           path: |
             output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso
             output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso.sha256
+            output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso.build-info.txt
+            output/licensing-report/**
             kikios-build.log
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
 
-      - name: Buat GitHub Release Beta 2
+      - name: Buat GitHub prerelease beta (opsional)
         if: success() && inputs.publish_release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag }}
-          name: KikiOS Beta 2 — Tiger Shark Cyan
+          name: KikiOS ${{ inputs.release_tag }} — Tiger Shark Cyan (Beta)
           target_commitish: ${{ github.sha }}
-          prerelease: false
+          prerelease: true
           draft: false
           make_latest: false
           files: output/release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
-            ## KikiOS Beta 2 — Tiger Shark Cyan
+            ## KikiOS ${{ inputs.release_tag }} — Tiger Shark Cyan
 
-            This is a public beta test build of KikiOS. It is published as a regular GitHub Release (not marked as a prerelease).
+            This is an opt-in **prerelease beta** for evaluation only. KikiOS is under active development and is not a stable release.
 
             ### What this release is for
             - Initial live-boot testing
@@ -187,7 +202,8 @@ jobs:
             - Collecting feedback before the next beta validation stage
 
             ### Important
-            - This is a **beta** build intended for testing, not a stable release.
+            - This is a **prerelease beta** intended for testing, not a stable release.
+            - A stable public release is intentionally not created by this workflow.
             - Back up important data before testing installation.
             - Hardware compatibility and installation behavior may vary.
             - Please report bugs and include your hardware details and steps to reproduce the issue.
@@ -204,10 +220,9 @@ jobs:
             sha256sum -c ${{ env.ISO_FILE_NAME }}.sha256
             ```
 
-      # SourceForge is an additional mirror. This step runs only after the
-      # existing build, ISO validation, artifact upload, and GitHub Release.
+      # Public mirror upload is separately opt-in and never runs for a normal test build.
       - name: Upload ISO dan checksum ke SourceForge
-        if: success()
+        if: success() && inputs.publish_release && inputs.publish_sourceforge
         env:
           SOURCEFORGE_SSH_KEY: ${{ secrets.SOURCEFORGE_SSH_KEY }}
         run: |

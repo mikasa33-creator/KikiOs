@@ -119,12 +119,23 @@ jobs:
             exit 1
           fi
           grep -Fq 'KikiOS-${KIKIOS_VERSION}-Build${KIKIOS_BUILD_ID}-${BUILD_DATE_UTC}-amd64.iso' build-kikios.sh
+          grep -Fq 'generate-iso-package-inventory.sh' build-kikios.sh
+          grep -Fq 'ISO size bytes' build-kikios.sh
+          grep -Fq 'local-$(date -u +%Y%m%d-%H%M%S)-$' build-kikios.sh
           grep -Fq -- '--iso-volume "$KIKIOS_ISO_VOLUME"' auto/config
+          grep -Fq 'scripts/iso-volume-id.sh' auto/config
+          grep -Fq 'default: false' .github/workflows/build-kikios.yml
+          grep -Fq 'prerelease: true' .github/workflows/build-kikios.yml
+          grep -Fq 'inputs.publish_release && inputs.publish_sourceforge' .github/workflows/build-kikios.yml
           grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' scripts/stage-sharkplay.sh
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
           sh -n scripts/stage-sharkplay.sh
+          sh -n scripts/unstage-sharkplay.sh
+          sh -n scripts/iso-volume-id.sh
+          sh -n scripts/test-iso-volume-id.sh
+          sh -n scripts/generate-iso-package-inventory.sh
           sh -n scripts/test-sharkplay-staging.sh
           sh -n scripts/test-iso.sh
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
@@ -132,6 +143,10 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/fastfetch
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
           sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
+      - name: Validate ISO volume identity
+        run: sh scripts/test-iso-volume-id.sh
+      - name: Validate package inventory generator
+        run: python scripts/test-iso-package-inventory.py
       - name: Validate SharkPlay redistribution guard
         run: sh scripts/test-sharkplay-staging.sh
       - name: Check executable file modes
