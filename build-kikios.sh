@@ -22,7 +22,7 @@ if [[ -z "${KIKIOS_BUILD_ID:-}" ]]; then
   if [[ -n "${GITHUB_RUN_NUMBER:-}" ]]; then
     KIKIOS_BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT:-1}"
   else
-    KIKIOS_BUILD_ID="local-$(date -u +%Y%m%d-%H%M%S)"
+    KIKIOS_BUILD_ID="local-$(date -u +%Y%m%d-%H%M%S)-$"
   fi
 fi
 if ! [[ "$KIKIOS_BUILD_ID" =~ ^[A-Za-z0-9._-]+$ ]]; then
