@@ -1,7 +1,15 @@
-KikiOS uses the Debian Trixie calamares-settings-debian package for the maintained
-installer module configuration, including the installation sequence, target filesystem
-mounting, live filesystem unpacking, user setup, and bootloader integration.
+KikiOS Calamares integration
+=============================
 
-The package installs the active settings at /etc/calamares/settings.conf and module
-configuration under /etc/calamares/modules. Keep this file as a documentation marker:
-the authoritative settings are supplied by calamares-settings-debian.
+The installer framework and Debian Trixie integration helpers are supplied by
+calamares and calamares-settings-debian. KikiOS overrides the top-level
+/etc/calamares/settings.conf and the KikiOS branding component.
+
+The Debian settings package supplies the maintained module definitions and
+helpers for live-media discovery, squashfs unpacking, target mounting, account
+creation, package cleanup, and GRUB setup. KikiOS keeps these modules in the
+installation sequence and applies a 15 GB storage / 1 GB RAM welcome check.
+
+The packages module removes live-only packages, Calamares, and the Debian
+settings package from the installed target. The installed system should not
+retain the live installer stack.
