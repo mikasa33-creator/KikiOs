@@ -12,11 +12,11 @@ message-color: "#A8DDE5"
 terminal-font: "unicode"
 
 + label {
-  left = 96
-  top = 365
-  width = 650
-  height = 42
-  text = "TIGER SHARK CYAN"
+  left = 92
+  top = 112
+  width = 620
+  height = 40
+  text = "KIKIOS  •  TIGER SHARK"
   font = "unicode"
   color = "#55EAF2"
 }
