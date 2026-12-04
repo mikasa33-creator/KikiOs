@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "database_version": "0.1.0",
+  "description": "Starter compatibility catalog. Unverified Winetricks are never auto-installed.",
+  "profiles": [
+    {
+      "id": "bayonetta",
+      "name": "Bayonetta",
+      "aliases": [
+        "Bayonetta"
+      ],
+      "genre": "Action",
+      "runners": [
+        "wine",
+        "lutris"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": [
+          {
+            "verb": "wmp11",
+            "reason": "User-reported candidate; validate against game build and prefix before recommending installation."
+          },
+          {
+            "verb": "quartz",
+            "reason": "User-reported candidate; validate against game build and prefix before recommending installation."
+          }
+        ]
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game; do not force DXVK",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "experimental",
+      "confidence": "low",
+      "notes": "Initial profile from user-provided dependency hints. Not independently verified.",
+      "sources": []
+    },
+    {
+      "id": "the-elder-scrolls-v-skyrim",
+      "name": "The Elder Scrolls V: Skyrim (2011)",
+      "aliases": [
+        "Skyrim",
+        "TES V Skyrim",
+        "Skyrim Legendary Edition"
+      ],
+      "genre": "RPG",
+      "runners": [
+        "wine",
+        "lutris"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "No game-specific Winetricks verbs asserted yet; collect logs and test a clean prefix.",
+      "sources": []
+    },
+    {
+      "id": "skyrim-special-edition",
+      "name": "The Elder Scrolls V: Skyrim Special Edition",
+      "aliases": [
+        "Skyrim SE",
+        "Skyrim Special Edition"
+      ],
+      "genre": "RPG",
+      "runners": [
+        "wine",
+        "lutris",
+        "steam"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "Keep separate from the 2011 release; no game-specific verbs asserted.",
+      "sources": []
+    },
+    {
+      "id": "grand-theft-auto-iv",
+      "name": "Grand Theft Auto IV",
+      "aliases": [
+        "GTA IV",
+        "GTA 4"
+      ],
+      "genre": "Action",
+      "runners": [
+        "wine",
+        "lutris"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "No game-specific Winetricks verbs asserted yet.",
+      "sources": []
+    },
+    {
+      "id": "grand-theft-auto-v-legacy",
+      "name": "Grand Theft Auto V (Legacy)",
+      "aliases": [
+        "GTA V",
+        "GTA 5",
+        "GTA V Legacy"
+      ],
+      "genre": "Action",
+      "runners": [
+        "wine",
+        "lutris",
+        "steam"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "Legacy PC release profile; keep separate from Enhanced edition and launcher requirements.",
+      "sources": []
+    },
+    {
+      "id": "fallout-3",
+      "name": "Fallout 3",
+      "aliases": [
+        "Fallout 3 GOTY",
+        "FO3"
+      ],
+      "genre": "RPG",
+      "runners": [
+        "wine",
+        "lutris"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "No game-specific Winetricks verbs asserted yet.",
+      "sources": []
+    },
+    {
+      "id": "fallout-new-vegas",
+      "name": "Fallout: New Vegas",
+      "aliases": [
+        "New Vegas",
+        "FNV"
+      ],
+      "genre": "RPG",
+      "runners": [
+        "wine",
+        "lutris"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "No game-specific Winetricks verbs asserted yet.",
+      "sources": []
+    },
+    {
+      "id": "the-witcher-3",
+      "name": "The Witcher 3: Wild Hunt",
+      "aliases": [
+        "The Witcher 3",
+        "Witcher 3"
+      ],
+      "genre": "RPG",
+      "runners": [
+        "wine",
+        "lutris",
+        "steam"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "Separate classic/next-gen builds during future validation; no game-specific verbs asserted.",
+      "sources": []
+    },
+    {
+      "id": "portal-2",
+      "name": "Portal 2",
+      "aliases": [
+        "Portal II"
+      ],
+      "genre": "Puzzle",
+      "runners": [
+        "wine",
+        "lutris",
+        "steam"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "No game-specific Winetricks verbs asserted yet.",
+      "sources": []
+    },
+    {
+      "id": "left-4-dead-2",
+      "name": "Left 4 Dead 2",
+      "aliases": [
+        "L4D2",
+        "Left 4 Dead II"
+      ],
+      "genre": "Action",
+      "runners": [
+        "wine",
+        "lutris",
+        "steam"
+      ],
+      "winetricks": {
+        "verified": [],
+        "candidates": []
+      },
+      "graphics": {
+        "preferred": "Detect per GPU and game",
+        "fallback": "WineD3D when compatible"
+      },
+      "status": "needs-testing",
+      "confidence": "unknown",
+      "notes": "No game-specific Winetricks verbs asserted yet.",
+      "sources": []
+    }
+  ]
+}
