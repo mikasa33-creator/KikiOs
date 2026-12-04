@@ -15,5 +15,7 @@ kiki-game-assistant = "kiki_game_assistant.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
 [tool.setuptools.data-files]
 "share/applications" = ["data/kiki-game-assistant.desktop"]
+"share/kikios/sharkplay/game-profiles" = ["data/game-profiles/profiles.json"]
