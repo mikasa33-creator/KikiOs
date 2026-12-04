@@ -147,6 +147,7 @@ jobs:
           sh -n scripts/test-sharkplay-staging.sh
           sh -n scripts/test-iso.sh
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
+          sh -n config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
           sh -n config/includes.chroot/usr/local/bin/fastfetch
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
