@@ -1,6 +1,6 @@
-# KikiOS Game Assistant
+# KikiOS SharkPlay
 
-A lightweight GTK4 desktop assistant for setting up Windows games on KikiOS.
+A lightweight GTK4 gaming companion for KikiOS, branded around the Tiger Shark Cyan identity.
 
 ## MVP scope
 - Select a Windows executable or game folder and scan for .exe files.
