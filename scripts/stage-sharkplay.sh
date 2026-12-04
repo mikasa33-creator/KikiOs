@@ -7,6 +7,11 @@ SOURCE="$REPO_ROOT/products/game-assistant/src/kiki_game_assistant"
 PROFILE="$REPO_ROOT/products/game-assistant/data/game-profiles/profiles.json"
 DESKTOP="$REPO_ROOT/products/game-assistant/data/kiki-game-assistant.desktop"
 LOGO="$REPO_ROOT/branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png"
+LICENSE_FILE="$REPO_ROOT/products/game-assistant/LICENSE"
+if ! grep -Fq "KIKIOS-ISO-REDISTRIBUTION: ALLOWED" "$LICENSE_FILE"; then
+  echo "Refusing to stage SharkPlay: its current license does not explicitly permit ISO redistribution." >&2
+  exit 3
+fi
 DEST="$INCLUDES_ROOT/usr/share/kikios/sharkplay/lib/kiki_game_assistant"
 [ -d "$SOURCE" ] || { echo "SharkPlay source package not found: $SOURCE" >&2; exit 1; }
 [ -s "$PROFILE" ] || { echo "SharkPlay profile catalog missing: $PROFILE" >&2; exit 1; }
