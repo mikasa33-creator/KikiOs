@@ -1,0 +1,42 @@
+name: KikiOS code quality
+on:
+  push:
+    branches: [main, "fix/**", "feature/**"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Python syntax and unit tests
+        env:
+          PYTHONPATH: products/game-assistant/src
+        run: |
+          python -m compileall -q products/game-assistant/src products/game-assistant/tests
+          python -m unittest discover -s products/game-assistant/tests -v
+      - name: Validate JSON catalog
+        run: python -m json.tool products/game-assistant/data/game-profiles/profiles.json >/dev/null
+      - name: Validate shell syntax
+        run: |
+          bash -n build-kikios.sh
+          sh -n scripts/stage-sharkplay.sh
+          sh -n scripts/test-sharkplay-staging.sh
+          sh -n scripts/test-iso.sh
+          sh -n config/includes.chroot/usr/local/bin/kiki-monitor
+          sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          sh -n config/includes.chroot/usr/local/bin/fastfetch
+      - name: Validate SharkPlay ISO staging
+        run: sh scripts/test-sharkplay-staging.sh
+      - name: Check executable file modes
+        run: |
+          test -x config/includes.chroot/usr/local/bin/kikios-canvas
+          test -x config/includes.chroot/usr/local/bin/kiki-monitor
+          test -x config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          test -x config/includes.chroot/usr/local/bin/fastfetch
+          test -x config/includes.chroot/usr/local/bin/kikifetch

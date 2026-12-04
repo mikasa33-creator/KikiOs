@@ -2,7 +2,7 @@
 Type=Application
 Name=KikiOS Open Canvas
 Comment=Information-first KikiOS desktop surface
-Exec=/usr/bin/python3 /usr/local/bin/kikios-canvas
+Exec=/usr/local/bin/kikios-canvas
 TryExec=/usr/local/bin/kikios-canvas
 Terminal=false
 OnlyShowIn=XFCE;
