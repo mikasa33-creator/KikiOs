@@ -332,6 +332,8 @@ log INFO "Menyiapkan branding Calamares KikiOS..."
 CALAMARES_BRANDING_DIR="${SCRIPT_DIR}/config/includes.chroot/etc/calamares/branding/kikios"
 install -d "${CALAMARES_BRANDING_DIR}"
 install -m 0644 "${KIKIOS_LOGO}" "${CALAMARES_BRANDING_DIR}/logo.png"
+install -d "${SCRIPT_DIR}/config/includes.chroot/usr/share/pixmaps"
+install -m 0644 "${KIKIOS_LOGO}" "${SCRIPT_DIR}/config/includes.chroot/usr/share/pixmaps/kikios-logo.png"
 if [[ ! -s "${CALAMARES_BRANDING_DIR}/logo.png" ]]; then
   log ERROR "Logo branding Calamares tidak tersedia."
   exit 1
