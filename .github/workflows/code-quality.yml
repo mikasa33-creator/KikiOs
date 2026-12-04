@@ -89,7 +89,11 @@ jobs:
           grep -Fq 'lsinitramfs' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'usr/share/plymouth/themes/kikios/shark.png' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'TIGER SHARK' config/bootloaders/grub-pc/live-theme/theme.txt
-          grep -Fq 'id="tiger"' config/bootloaders/grub-pc/live-theme/tiger-shark-cyan.svg
+          test -s "config/bootloaders/grub-pc/live-theme/Hiu Neon di Lautan Digital.png"
+          grep -Fq 'CUSTOM_GRUB_BG="${GRUB_THEME_DIR}/Hiu Neon di Lautan Digital.png"' build-kikios.sh
+          grep -Fq 'install -m 0644 "$CUSTOM_GRUB_BG" "${GRUB_THEME_DIR}/background.png"' build-kikios.sh
+          grep -Fq 'cmp -s "$CUSTOM_GRUB_BG" "${GRUB_THEME_DIR}/background.png"' build-kikios.sh
+          ! grep -Fq 'rm -rf -- "$LOCAL_GRUB_DIR"' build-kikios.sh
           ! grep -Fq 'file = "kikios-logo.png"' config/bootloaders/grub-pc/live-theme/theme.txt
           grep -Fq 'plymouth-set-default-theme kikios' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'update-initramfs -u -k all' config/hooks/live/0200-kikios-plymouth.hook.chroot
