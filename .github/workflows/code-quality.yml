@@ -56,8 +56,13 @@ jobs:
           grep -Fq 'CALAMARES_BRANDING_DIR' build-kikios.sh
           test -s config/includes.chroot/usr/local/bin/kikios-about-system
           python -c "import ast; ast.parse(open('config/includes.chroot/usr/local/bin/kikios-about-system', encoding='utf-8').read())"
-          grep -Fqx 'Exec=pkexec /usr/bin/calamares' config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
+          grep -Fqx 'Exec=calamares-install-debian' config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
           test -s config/includes.chroot/usr/share/applications/kikios-about-system.desktop
+          test -s config/includes.chroot/usr/lib/os-release
+          test -s config/includes.chroot/etc/calamares/modules/welcome.conf
+          test -s config/includes.chroot/etc/calamares/modules/packages.conf
+          test -s branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png
+          grep -Fq 'calamares' config/includes.chroot/etc/calamares/modules/packages.conf
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
