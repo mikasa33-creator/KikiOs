@@ -16,10 +16,10 @@ on:
       release_tag:
         description: "Tag GitHub Release untuk build beta"
         required: true
-        default: "v0.1.0-beta.1"
+        default: "v0.1.0-beta.2"
         type: string
-      publish_prerelease:
-        description: "Buat/perbarui GitHub Pre-release setelah build sukses"
+      publish_release:
+        description: "Buat/perbarui GitHub Release Beta biasa setelah build sukses (bukan prerelease)"
         required: true
         default: true
         type: boolean
@@ -109,7 +109,7 @@ jobs:
           ( cd output && sha256sum "$(basename "$iso")" > "$(basename "$iso").sha256" )
 
       - name: Siapkan aset release di bawah batas ukuran GitHub
-        if: success() && inputs.publish_prerelease
+        if: success() && inputs.publish_release
         run: |
           release_dir="output/release-assets"
           mkdir -p "$release_dir"
@@ -151,23 +151,23 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
 
-      - name: Buat GitHub Pre-release Beta 1
-        if: success() && inputs.publish_prerelease
+      - name: Buat GitHub Release Beta 2
+        if: success() && inputs.publish_release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag }}
-          name: KikiOS Beta 1 — First Public Test
+          name: KikiOS Beta 2 — Tiger Shark Cyan
           target_commitish: ${{ github.sha }}
-          prerelease: true
+          prerelease: false
           draft: false
           make_latest: false
           files: output/release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
-            ## KikiOS Beta 1 — First Public Test
+            ## KikiOS Beta 2 — Tiger Shark Cyan
 
-            This is the first public beta test build of KikiOS.
+            This is a public beta test build of KikiOS. It is published as a regular GitHub Release (not marked as a prerelease).
 
             ### What this release is for
             - Initial live-boot testing
@@ -176,7 +176,7 @@ jobs:
             - Collecting feedback before the next beta validation stage
 
             ### Important
-            - This is a **pre-release** intended for testing, not a stable release.
+            - This is a **beta** build intended for testing, not a stable release.
             - Back up important data before testing installation.
             - Hardware compatibility and installation behavior may vary.
             - Please report bugs and include your hardware details and steps to reproduce the issue.
