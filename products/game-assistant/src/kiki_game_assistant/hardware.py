@@ -1,26 +1,32 @@
 """Best-effort, read-only hardware and gaming runtime checks."""
 from __future__ import annotations
+
 import platform
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
+
 def _run(command: list[str], timeout: int = 4, filters: tuple[str, ...] = ()) -> str:
-    if not shutil.which(command[0]):
+    if not command or not shutil.which(command[0]):
         return "Not installed"
     try:
         result = subprocess.run(command, check=False, capture_output=True, text=True, timeout=timeout)
     except (OSError, subprocess.TimeoutExpired):
         return "Could not query"
     output = (result.stdout or result.stderr).strip()
+    if result.returncode != 0 and not output:
+        return "Could not query"
     if not output:
         return "No information"
     lines = output.splitlines()
     if filters:
         selected = [line.strip() for line in lines if any(key.lower() in line.lower() for key in filters)]
         if selected:
-            return " | ".join(selected[:3])[:240]
-    return lines[0][:180]
+            return " | ".join(selected[:4])[:400]
+    return " | ".join(line.strip() for line in lines[:4])[:400]
+
 
 def _memory() -> str:
     try:
@@ -31,6 +37,7 @@ def _memory() -> str:
         pass
     return "Unknown"
 
+
 def _cpu() -> str:
     try:
         for line in Path("/proc/cpuinfo").read_text().splitlines():
@@ -40,20 +47,68 @@ def _cpu() -> str:
         pass
     return platform.processor() or "Unknown"
 
-def collect_hardware() -> dict[str, str]:
-    gpu = _run(["sh", "-c", "lspci | grep -Ei 'VGA|3D|Display' | head -n 1"])
-    if gpu == "Not installed":
-        gpu = "Install pciutils to identify the GPU"
-    opengl = _run(["sh", "-c", "glxinfo -B 2>/dev/null"], filters=("OpenGL vendor", "OpenGL renderer", "OpenGL version"))
-    vulkan = _run(["vulkaninfo", "--summary"], timeout=6, filters=("deviceName", "apiVersion", "driverName"))
+
+def _gpu_devices() -> list[str]:
+    output = _run(["lspci", "-nn"], timeout=5)
+    if output in {"Not installed", "Could not query", "No information"}:
+        return []
+    try:
+        result = subprocess.run(
+            ["lspci", "-nn"], check=False, capture_output=True, text=True, timeout=5
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    devices = [
+        line.strip()[:240] for line in result.stdout.splitlines()
+        if re.search(r"\b(VGA compatible controller|3D controller|Display controller)\b", line, re.I)
+    ]
+    return devices[:8]
+
+
+def collect_hardware_snapshot() -> dict[str, object]:
+    """Return structured, read-only capabilities for the planner and UI."""
+    gpu_devices = _gpu_devices()
+    opengl = _run(["glxinfo", "-B"], timeout=6,
+                  filters=("OpenGL vendor", "OpenGL renderer", "OpenGL version"))
+    vulkan = _run(["vulkaninfo", "--summary"], timeout=8,
+                  filters=("deviceName", "apiVersion", "driverName"))
+    wine = shutil.which("wine") or shutil.which("wine64")
+    gamemode = shutil.which("gamemoderun")
+    mangohud = shutil.which("mangohud")
+    lutris = shutil.which("lutris")
+    vulkan_available = vulkan not in {
+        "Not installed", "Could not query", "No information"
+    } and "deviceName" in vulkan
     return {
-        "Operating system": f"{platform.system()} {platform.release()}",
-        "Architecture": platform.machine(),
-        "Processor": _cpu(),
-        "Memory": _memory(),
-        "GPU": gpu,
-        "OpenGL": opengl,
-        "Vulkan": vulkan,
-        "Wine": _run(["wine", "--version"]),
-        "Lutris": _run(["lutris", "--version"]),
+        "operating_system": f"{platform.system()} {platform.release()}",
+        "architecture": platform.machine(),
+        "processor": _cpu(),
+        "memory": _memory(),
+        "gpu_devices": gpu_devices,
+        "opengl": opengl,
+        "vulkan": vulkan,
+        "vulkan_available": vulkan_available,
+        "wine_available": bool(wine),
+        "wine_path": wine or "",
+        "lutris_available": bool(lutris),
+        "gamemode_available": bool(gamemode),
+        "mangohud_available": bool(mangohud),
+        "display": {
+            "Operating system": f"{platform.system()} {platform.release()}",
+            "Architecture": platform.machine(),
+            "Processor": _cpu(),
+            "Memory": _memory(),
+            "GPU devices": " | ".join(gpu_devices) if gpu_devices else "Not detected",
+            "OpenGL": opengl,
+            "Vulkan": vulkan,
+            "Wine": _run([wine, "--version"]) if wine else "Not installed",
+            "Lutris": _run([lutris, "--version"]) if lutris else "Not installed",
+            "GameMode": "Available" if gamemode else "Not installed",
+            "MangoHud": "Available" if mangohud else "Not installed",
+        },
     }
+
+
+def collect_hardware() -> dict[str, str]:
+    """Backward-compatible display-only hardware summary."""
+    return collect_hardware_snapshot()["display"]
