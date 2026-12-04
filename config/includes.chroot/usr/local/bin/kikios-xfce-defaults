@@ -14,17 +14,3 @@ set_channel xfwm4 /general/title_alignment string left
 set_channel xfce4-desktop /desktop-icons/style int 2
 set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string /usr/share/backgrounds/kikios/kikios-default.png
 set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
-set_channel xfce4-panel /panels/panel-1/autohide-behavior uint 0
-set_channel xfce4-panel /panels/panel-1/position string "p=10;x=0;y=0"
-set_channel xfce4-panel /panels/panel-1/length uint 58
-set_channel xfce4-panel /panels/panel-1/length-adjust bool true
-set_channel xfce4-panel /panels/panel-1/size uint 52
-set_channel xfce4-panel /panels/panel-1/icon-size uint 32
-if command -v xfce4-panel >/dev/null 2>&1; then
-  # Restart an existing panel, then explicitly start one if XFCE did not
-  # create a panel process. This also recovers from stale saved sessions.
-  xfce4-panel --restart >/dev/null 2>&1 || true
-  if ! pgrep -x xfce4-panel >/dev/null 2>&1; then
-    nohup xfce4-panel >/tmp/kikios-xfce-panel.log 2>&1 &
-  fi
-fi
