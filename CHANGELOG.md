@@ -6,6 +6,17 @@ This changelog tracks project changes by release and development milestone. Feat
 
 ## [Unreleased]
 
+### Added
+- Added a reproducible package inventory for candidate ISO files, including package versions, source package names, and preserved Debian copyright notices.
+- Added CI coverage for package inventory parsing and ISO volume identity generation.
+
+### Changed
+- ISO volume IDs now retain a build-specific suffix and a short identity hash within the 32-character limit.
+- GitHub Release creation and SourceForge mirroring are disabled by default; the workflow only permits opt-in beta prereleases, never stable releases.
+
+### Fixed
+- Removed stale SharkPlay files from reused build workspaces whenever the current license does not permit redistribution.
+
 ### Fixed
 - Explicitly enabled both Syslinux (BIOS) and GRUB EFI bootloaders for amd64 hybrid ISO builds.
 - Added ISO validation that fails the build if either the BIOS or UEFI El Torito boot entry is missing.
