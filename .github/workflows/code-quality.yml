@@ -119,6 +119,9 @@ jobs:
             exit 1
           fi
           grep -Fq 'KikiOS-${KIKIOS_VERSION}-Build${KIKIOS_BUILD_ID}-${BUILD_DATE_UTC}-amd64.iso' build-kikios.sh
+          grep -Fq 'generate-iso-package-inventory.sh' build-kikios.sh
+          grep -Fq 'ISO size bytes' build-kikios.sh
+          grep -Fq 'local-$(date -u +%Y%m%d-%H%M%S)-$' build-kikios.sh
           grep -Fq -- '--iso-volume "$KIKIOS_ISO_VOLUME"' auto/config
           grep -Fq 'scripts/iso-volume-id.sh' auto/config
           grep -Fq 'default: false' .github/workflows/build-kikios.yml
