@@ -9,7 +9,7 @@ This register describes the current project boundaries. It is not a substitute f
 | KikiOS Core, build scripts, and system configuration | GPL-3.0-only | Preserve GPL notices and provide corresponding source when distributing covered binaries. |
 | KikiOS original wallpapers and decorative artwork | CC BY 4.0, subject to per-file notices | Attribution is required; third-party artwork is excluded from this grant. |
 | KikiOS name and official logo | Project identity policy in `BRANDING.md` | Not granted under GPL or CC BY 4.0; do not imply endorsement of derivatives. |
-| SharkPlay application and first-party profiles | Proprietary Evaluation License | Local evaluation only; do not bundle in public ISO or redistribute unless the license is updated to grant that permission. |
+| SharkPlay application and first-party profiles | Proprietary License with official KikiOS ISO redistribution permission | May be bundled only in official KikiOS ISO images distributed by the project and its authorized mirrors. No standalone redistribution or modified-copy redistribution is granted. |
 | Prism and future standalone products | Not yet released/licensed | Do not describe planned components as already proprietary or released. |
 
 ## Third-party software included in the ISO
@@ -28,13 +28,11 @@ Before any public release:
 6. Check every bundled application, library, plugin, font, icon, wallpaper, and logo; do not infer a license from its file extension or repository location.
 7. Record exceptions and remove any asset whose redistribution terms cannot be established.
 
-## SharkPlay ISO packaging gate
+## SharkPlay ISO packaging permission
 
-The current SharkPlay evaluation license prohibits redistribution. The standard ISO build therefore skips SharkPlay. Its staging script only proceeds when the component license contains the explicit line:
+SharkPlay remains proprietary. Its component license now expressly permits the KikiOS Project and authorized mirrors to distribute the unmodified component only as part of official KikiOS ISO images. The recipient may install and run the bundled component for personal use; the license does not grant standalone redistribution, resale, sublicensing, or redistribution of modified copies.
 
-`KIKIOS-ISO-REDISTRIBUTION: ALLOWED`
-
-That line is a maintainer attestation, not a license by itself. It may only be added after the actual component license grants redistribution in the intended ISO, mirror, and release channels. It does not override third-party dependency licenses.
+The exact line `KIKIOS-ISO-REDISTRIBUTION: ALLOWED` in the component license is a build-gate attestation that must remain consistent with the actual license text. It does not grant permission by itself and does not override third-party dependency or asset licenses. Do not bundle external game files, runner downloads, or proprietary assets unless their owners' terms independently allow it.
 
 ## Candidate-build evidence
 
