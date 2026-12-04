@@ -41,7 +41,7 @@ def main():
         license_declarations = ""
         if exists:
             notice_text = copyright_path.read_text(encoding="utf-8", errors="replace")
-            declared = sorted(set(re.findall(r"(?m)^License:\\s*(.+?)\\s*$", notice_text)))
+            declared = sorted(set(re.findall(r"(?m)^License:\s*(.+?)\s*$", notice_text)))
             license_declarations = "; ".join(declared)
         rows.append({
             "package": name,
