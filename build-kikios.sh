@@ -7,6 +7,29 @@ cd "$SCRIPT_DIR"
 LOG_FILE="${SCRIPT_DIR}/kikios-build.log"
 OUTPUT_DIR="${SCRIPT_DIR}/output"
 MIN_FREE_GB="${MIN_FREE_GB:-20}"
+VERSION_FILE="${SCRIPT_DIR}/VERSION"
+if [[ ! -s "$VERSION_FILE" ]]; then
+  echo "[ERROR] VERSION file not found: $VERSION_FILE" >&2
+  exit 1
+fi
+KIKIOS_VERSION="${KIKIOS_VERSION:-$(tr -d '\r\n' < "$VERSION_FILE")}" 
+if ! [[ "$KIKIOS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+  echo "[ERROR] Invalid KikiOS version: $KIKIOS_VERSION" >&2
+  exit 1
+fi
+BUILD_DATE_UTC="${BUILD_DATE_UTC:-$(date -u +%Y%m%d)}"
+if [[ -z "${KIKIOS_BUILD_ID:-}" ]]; then
+  if [[ -n "${GITHUB_RUN_NUMBER:-}" ]]; then
+    KIKIOS_BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT:-1}"
+  else
+    KIKIOS_BUILD_ID="local-$(date -u +%Y%m%d-%H%M%S)"
+  fi
+fi
+if ! [[ "$KIKIOS_BUILD_ID" =~ ^[A-Za-z0-9._-]+$ ]]; then
+  echo "[ERROR] Invalid KIKIOS_BUILD_ID." >&2
+  exit 1
+fi
+ISO_NAME="KikiOS-${KIKIOS_VERSION}-Build${KIKIOS_BUILD_ID}-${BUILD_DATE_UTC}-amd64.iso"
 ERROR_HANDLED=0
 
 if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]]; then
@@ -33,7 +56,8 @@ on_error() {
 trap on_error ERR
 
 : > "$LOG_FILE"
-log INFO "Memulai build KikiOS di ${SCRIPT_DIR}"
+log INFO "Memulai build KikiOS ${KIKIOS_VERSION} (build ${KIKIOS_BUILD_ID}) di ${SCRIPT_DIR}"
+log INFO "Nama ISO target: ${ISO_NAME}"
 log INFO "Batas minimum ruang disk: ${MIN_FREE_GB} GB"
 
 if [[ "$(id -u)" -ne 0 ]]; then
@@ -97,6 +121,8 @@ env -i \
   USER="root" \
   LOGNAME="root" \
   TERM="${TERM:-dumb}" \
+  KIKIOS_VERSION="$KIKIOS_VERSION" \
+  KIKIOS_BUILD_ID="$KIKIOS_BUILD_ID" \
   ./auto/config >>"$LOG_FILE" 2>&1
 
 # Jangan biarkan path checkout live-build mengubah lokasi template bootloader.
@@ -335,8 +361,12 @@ for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
   log INFO "Wallpaper KikiOS terverifikasi: /usr/share/backgrounds/kikios/${wallpaper}"
 done
 
-log INFO "Menyiapkan KikiOS SharkPlay ke dalam filesystem ISO..."
-bash "$SCRIPT_DIR/scripts/stage-sharkplay.sh" "$SCRIPT_DIR" "$SCRIPT_DIR/config/includes.chroot"
+if grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' "$SCRIPT_DIR/products/game-assistant/LICENSE"; then
+  log INFO "SharkPlay license permits ISO redistribution; staging application..."
+  bash "$SCRIPT_DIR/scripts/stage-sharkplay.sh" "$SCRIPT_DIR" "$SCRIPT_DIR/config/includes.chroot"
+else
+  log WARN "SharkPlay excluded from ISO: current evaluation license does not permit redistribution."
+fi
 log INFO "Menyiapkan branding Calamares KikiOS..."
 CALAMARES_BRANDING_DIR="${SCRIPT_DIR}/config/includes.chroot/usr/share/kikios/calamares/etc/calamares/branding/kikios"
 install -d "${CALAMARES_BRANDING_DIR}"
@@ -390,26 +420,31 @@ fi
 mkdir -p "$OUTPUT_DIR"
 mapfile -t BUILT_ISOS < <(find "$SCRIPT_DIR" -maxdepth 1 -type f -name "*.iso" -print | sort)
 
-if [[ "${#BUILT_ISOS[@]}" -eq 0 ]]; then
-  log ERROR "lb build selesai tanpa menghasilkan file ISO."
+if [[ "${#BUILT_ISOS[@]}" -ne 1 ]]; then
+  log ERROR "Expected exactly one ISO from live-build, found ${#BUILT_ISOS[@]}."
+  printf '%s\\n' "${BUILT_ISOS[@]}" | tee -a "$LOG_FILE"
   exit 1
 fi
 
-for iso_path in "${BUILT_ISOS[@]}"; do
-  iso_name="$(basename "$iso_path")"
-  cp -f "$iso_path" "${OUTPUT_DIR}/${iso_name}"
-  log INFO "Memvalidasi entri boot BIOS dan UEFI: output/${iso_name}"
-  bash "$SCRIPT_DIR/scripts/test-iso.sh" "${OUTPUT_DIR}/${iso_name}"
-  iso_size="$(du -h "${OUTPUT_DIR}/${iso_name}" | awk '{print $1}')"
-  log INFO "ISO tersimpan: output/${iso_name} (${iso_size})"
+iso_path="${BUILT_ISOS[0]}"
+output_iso="${OUTPUT_DIR}/${ISO_NAME}"
+cp -f "$iso_path" "$output_iso"
+log INFO "Validating BIOS and UEFI boot entries: output/${ISO_NAME}"
+bash "$SCRIPT_DIR/scripts/test-iso.sh" "$output_iso"
+iso_size="$(du -h "$output_iso" | awk '{print $1}')"
+log INFO "ISO saved: output/${ISO_NAME} (${iso_size})"
+(
+  cd "$OUTPUT_DIR"
+  sha256sum "$ISO_NAME" > "${ISO_NAME}.sha256"
+)
+log INFO "SHA-256 saved: output/${ISO_NAME}.sha256"
 
-  if command -v xorriso >/dev/null 2>&1; then
-    if xorriso -indev "${OUTPUT_DIR}/${iso_name}" -toc >/dev/null 2>&1; then
-      log INFO "Validasi struktur ISO berhasil: ${iso_name}"
-    else
-      log WARN "xorriso tidak dapat memvalidasi struktur ISO: ${iso_name}"
-    fi
+if command -v xorriso >/dev/null 2>&1; then
+  if xorriso -indev "$output_iso" -toc >/dev/null 2>&1; then
+    log INFO "ISO structure validation succeeded: ${ISO_NAME}"
+  else
+    log WARN "xorriso could not validate ISO structure: ${ISO_NAME}"
   fi
-done
+fi
 
-log INFO "Build selesai dan ISO berhasil disalin ke folder output."
+log INFO "Build completed: output/${ISO_NAME}"
