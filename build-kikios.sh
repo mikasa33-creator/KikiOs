@@ -245,34 +245,27 @@ cp -aL "${GRUB_TEMPLATE_DIR}/." "$LOCAL_GRUB_DIR/"
 # pola garis cyan, dan ruang gelap di kiri agar teks menu tetap terbaca.
 cat > "${GRUB_THEME_DIR}/tiger-shark-cyan.svg" <<'KIKIOS_GRUB_BG'
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
- <defs>
-  <linearGradient id="ocean" x2="1" y2="1"><stop stop-color="#06111e"/><stop offset=".55" stop-color="#09283a"/><stop offset="1" stop-color="#03101b"/></linearGradient>
-  <linearGradient id="fin" x2="0.9" y2="1"><stop stop-color="#65f5f5"/><stop offset=".48" stop-color="#159db8"/><stop offset="1" stop-color="#07394f"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#16cce0" stop-opacity=".34"/><stop offset="1" stop-color="#16cce0" stop-opacity="0"/></radialGradient>
-  <pattern id="stripes" width="78" height="78" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><path d="M0 0V78" stroke="#8afaff" stroke-opacity=".12" stroke-width="17"/></pattern>
-  <filter id="blur"><feGaussianBlur stdDeviation="45"/></filter>
- </defs>
- <rect width="1920" height="1080" fill="url(#ocean)"/>
- <ellipse cx="1430" cy="520" rx="650" ry="520" fill="url(#glow)" filter="url(#blur)"/>
- <path d="M0 835 Q480 700 920 850 T1920 780 V1080 H0Z" fill="#03101b" opacity=".8"/>
- <path d="M0 900 Q520 770 1020 900 T1920 840" fill="none" stroke="#20cde0" stroke-opacity=".25" stroke-width="3"/>
- <path d="M0 950 Q500 830 980 950 T1920 890" fill="none" stroke="#20cde0" stroke-opacity=".16" stroke-width="2"/>
- <rect x="850" y="0" width="1070" height="1080" fill="url(#stripes)" opacity=".8"/>
- <g transform="translate(760 105) scale(1.08)">
-  <path d="M70 475 C180 350 390 270 660 260 C810 254 960 290 1090 365 L1240 315 L1170 425 L1280 500 L1120 535 C990 650 830 715 620 720 C390 725 200 650 70 545 L0 570 L38 500Z" fill="url(#fin)" stroke="#8dfaff" stroke-opacity=".72" stroke-width="5"/>
-  <path d="M480 280 L650 80 L760 275Z" fill="#168ba8" stroke="#71f7f7" stroke-width="5"/>
-  <path d="M390 665 L500 825 L600 690Z" fill="#08718e" stroke="#48dce9" stroke-width="4"/>
-  <path d="M1010 350 L1160 190 L1130 390Z" fill="#0c6d88" stroke="#59e7ef" stroke-width="4"/>
-  <path d="M150 430 Q330 350 500 360 M250 555 Q430 625 650 610" fill="none" stroke="#d6ffff" stroke-opacity=".38" stroke-width="8"/>
-  <path d="M285 355 L350 565 M390 315 L455 615 M500 292 L560 650 M615 285 L670 665 M730 295 L780 650 M845 315 L885 620" stroke="#052b3b" stroke-width="24" stroke-linecap="round" opacity=".88"/>
-  <path d="M980 430 Q1030 450 1075 445" fill="none" stroke="#d9ffff" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="1045" cy="405" r="13" fill="#031521"/><circle cx="1048" cy="401" r="4" fill="#bfffff"/>
-  <path d="M0 500 L-110 440 L-78 520 L-145 590 L30 555Z" fill="#0b6680" stroke="#54e5ed" stroke-width="4"/>
- </g>
- <path d="M90 95H620" stroke="#35e6f0" stroke-width="5" opacity=".8"/>
- <path d="M90 108H410" stroke="#35e6f0" stroke-width="2" opacity=".35"/>
- <text x="92" y="165" fill="#d9fbff" font-family="sans-serif" font-size="28" letter-spacing="8">KIKIOS • TIGER SHARK</text>
- <text x="92" y="210" fill="#4de8f1" font-family="sans-serif" font-size="17" letter-spacing="6">CYAN BOOT ENVIRONMENT</text>
+<defs>
+ <linearGradient id="ocean" x2="1" y2="1"><stop stop-color="#04111e"/><stop offset=".55" stop-color="#082b40"/><stop offset="1" stop-color="#020d18"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#13c9df" stop-opacity=".34"/><stop offset="1" stop-color="#13c9df" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x2=".2" y2="1"><stop stop-color="#39c6d2"/><stop offset=".45" stop-color="#117b98"/><stop offset="1" stop-color="#063047"/></linearGradient>
+ <pattern id="rays" width="105" height="105" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V105" stroke="#64f5fa" stroke-opacity=".09" stroke-width="22"/></pattern>
+ <pattern id="tiger" width="76" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M14 0L48 38L24 90" fill="none" stroke="#052a3b" stroke-width="15" stroke-linecap="round"/><path d="M54 0L70 22" fill="none" stroke="#052a3b" stroke-width="8"/></pattern>
+ <filter id="soft"><feGaussianBlur stdDeviation="36"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#ocean)"/><ellipse cx="1450" cy="480" rx="720" ry="560" fill="url(#glow)" filter="url(#soft)"/><rect x="760" width="1160" height="1080" fill="url(#rays)"/>
+<path d="M0 820Q450 690 920 835T1920 790V1080H0Z" fill="#020c16" opacity=".88"/><path d="M0 900Q470 770 960 900T1920 850M0 950Q520 830 1000 950T1920 900" fill="none" stroke="#13a8bd" stroke-opacity=".25" stroke-width="3"/>
+<g transform="translate(690 105)">
+<path d="M210 470C330 350 520 275 770 260C980 248 1170 300 1320 400L1500 330L1450 455L1570 515L1435 555C1270 690 1060 750 820 735C560 720 350 635 210 545L70 590L130 505Z" fill="url(#skin)" stroke="#75f7f7" stroke-width="6"/>
+<path d="M210 470C330 350 520 275 770 260C980 248 1170 300 1320 400L1500 330L1450 455L1570 515L1435 555C1270 690 1060 750 820 735C560 720 350 635 210 545L70 590L130 505Z" fill="url(#tiger)" opacity=".9"/>
+<path d="M620 286L805 75L930 278Z" fill="#0d7590" stroke="#5beaf2" stroke-width="6"/><path d="M830 670L1010 850L1100 680Z" fill="#07536d" stroke="#48d9e8" stroke-width="5"/><path d="M1050 610L1320 760L1210 590Z" fill="#0b6680" stroke="#5beaf2" stroke-width="5"/><path d="M1280 390L1395 265L1375 435Z" fill="#0a607a" stroke="#51e2ec" stroke-width="5"/>
+<path d="M220 465Q130 470 55 520Q145 545 245 550" fill="#0a5c76" stroke="#6af0f5" stroke-width="5"/><path d="M185 535Q265 570 360 555Q310 610 230 575Z" fill="#031b2a" stroke="#52dfe9" stroke-width="4"/><path d="M225 555L248 570L263 558L280 575L296 562L314 575L331 560" fill="none" stroke="#b7fbff" stroke-width="5"/>
+<circle cx="255" cy="475" r="13" fill="#03131e"/><circle cx="259" cy="471" r="4" fill="#c7ffff"/>
+<path d="M385 395Q360 470 382 530M425 365Q400 455 425 540M468 340Q445 445 470 550M512 320Q490 430 515 565" fill="none" stroke="#062b3c" stroke-width="13" stroke-linecap="round" opacity=".9"/>
+<path d="M335 390Q500 310 680 300M400 610Q700 710 990 680" fill="none" stroke="#d5ffff" stroke-opacity=".32" stroke-width="8"/>
+</g>
+<g fill="#3ee8f0" opacity=".25"><circle cx="1100" cy="240" r="5"/><circle cx="1240" cy="180" r="4"/><circle cx="1600" cy="250" r="6"/><circle cx="990" cy="620" r="4"/></g>
+<path d="M90 95H620" stroke="#35e6f0" stroke-width="5" opacity=".85"/><path d="M90 108H410" stroke="#35e6f0" stroke-width="2" opacity=".35"/>
 </svg>
 KIKIOS_GRUB_BG
 rsvg-convert -w 1920 -h 1080 "${GRUB_THEME_DIR}/tiger-shark-cyan.svg" -o "${GRUB_THEME_DIR}/background.png"

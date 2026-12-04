@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+<defs>
+ <linearGradient id="body" x2=".15" y2="1"><stop stop-color="#58e5eb"/><stop offset=".43" stop-color="#168ba7"/><stop offset="1" stop-color="#052d43"/></linearGradient>
+ <pattern id="stripes" width="62" height="76" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><path d="M8 0L39 38L15 76" fill="none" stroke="#04283b" stroke-width="12" stroke-linecap="round"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<!-- caudal fin and streamlined body -->
+<path d="M775 205L960 70L930 190L995 315L790 245Z" fill="#08718c" stroke="#5beaf2" stroke-width="7" stroke-linejoin="round"/>
+<path d="M125 205C230 115 430 80 650 115C735 128 810 166 850 210C790 266 680 315 510 325C335 335 195 285 125 235L15 260L76 211Z" fill="url(#body)" stroke="#78f7f5" stroke-width="7"/>
+<path d="M125 205C230 115 430 80 650 115C735 128 810 166 850 210C790 266 680 315 510 325C335 335 195 285 125 235L15 260L76 211Z" fill="url(#stripes)" opacity=".88"/>
+<!-- dorsal and pectoral fins -->
+<path d="M420 112L535 5L615 125Z" fill="#0b6c87" stroke="#58e8ef" stroke-width="7"/>
+<path d="M475 300L575 410L650 295Z" fill="#07536e" stroke="#43d9e7" stroke-width="6"/>
+<path d="M620 272L805 355L730 260Z" fill="#0a617c" stroke="#4de0eb" stroke-width="6"/>
+<path d="M770 170L845 105L830 205Z" fill="#0b6078" stroke="#4de0eb" stroke-width="5"/>
+<!-- pointed snout, gills, eye and mouth -->
+<path d="M125 205Q65 207 15 260Q92 279 155 252" fill="#0b6078" stroke="#73f4f4" stroke-width="5"/>
+<path d="M86 255Q155 289 230 265Q192 310 125 280Z" fill="#031725" stroke="#55e3ed" stroke-width="4"/>
+<path d="M111 266L129 281L145 268L161 282L178 269L194 278" fill="none" stroke="#c4ffff" stroke-width="4"/>
+<circle cx="137" cy="213" r="11" fill="#03131d"/><circle cx="141" cy="209" r="3.5" fill="#d4ffff"/>
+<path d="M270 150Q250 202 270 260M310 135Q290 200 312 270M352 125Q335 198 355 278M395 120Q380 200 400 285" fill="none" stroke="#062a3c" stroke-width="11" stroke-linecap="round"/>
+<path d="M210 174Q390 94 560 124M235 273Q420 330 620 294" fill="none" stroke="#d9ffff" stroke-opacity=".4" stroke-width="7"/>
+<path d="M850 206L960 70" stroke="#a4ffff" stroke-opacity=".5" stroke-width="4" filter="url(#glow)"/>
+</svg>
