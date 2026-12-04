@@ -90,7 +90,7 @@ cd KikiOs
 sudo ./build-kikios.sh
 ```
 
-The generated ISO file is copied into the `output/` directory. Its exact filename is determined by `live-build`.
+The generated ISO and SHA-256 checksum are copied into `output/`. The filename is generated from `VERSION`, the GitHub Actions run number and rerun attempt, and the UTC build date. Example: `KikiOS-1.0.0-Build38-A1-20261204-amd64.iso`. Previous versioned ISO files are preserved; each Actions run uploads only its own ISO. Local builds use a timestamp-based build ID.
 
 **Important:** `auto/build` is an internal live-build hook. Use `build-kikios.sh` as the project entry point.
 
