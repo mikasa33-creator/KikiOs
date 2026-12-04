@@ -20,7 +20,7 @@ apt-get update
 apt-get install -y \
   debootstrap xorriso squashfs-tools \
   grub-pc-bin grub-efi-amd64-bin isolinux syslinux-common syslinux-utils \
-  mtools dosfstools cpio git ca-certificates
+  mtools dosfstools cpio git ca-certificates librsvg2-bin
 
 # Select the Debian Trixie build tool explicitly instead of Ubuntu's older fork.
 apt-get install -y live-build/trixie
