@@ -235,42 +235,22 @@ if [[ ! -f "$KIKIOS_LOGO" ]]; then
   exit 1
 fi
 
-# Salin template GRUB resmi live-build, lalu terapkan tema Tiger Shark Cyan.
-# Struktur menu dan konfigurasi boot bawaan tetap dipertahankan.
-rm -rf -- "$LOCAL_GRUB_DIR"
+# Salin template GRUB tanpa menghapus aset custom yang sudah dilacak di repo.
+# Jangan gunakan rm -rf pada LOCAL_GRUB_DIR: background PNG manual berada di sini.
 install -d "$LOCAL_GRUB_DIR"
 cp -aL "${GRUB_TEMPLATE_DIR}/." "$LOCAL_GRUB_DIR/"
 
-# Latar GRUB dibuat khusus (bukan aset Plymouth): siluet hiu macan,
-# pola garis cyan, dan ruang gelap di kiri agar teks menu tetap terbaca.
-cat > "${GRUB_THEME_DIR}/tiger-shark-cyan.svg" <<'KIKIOS_GRUB_BG'
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
-<defs>
- <linearGradient id="ocean" x2="1" y2="1"><stop stop-color="#04111e"/><stop offset=".55" stop-color="#082b40"/><stop offset="1" stop-color="#020d18"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#13c9df" stop-opacity=".34"/><stop offset="1" stop-color="#13c9df" stop-opacity="0"/></radialGradient>
- <linearGradient id="skin" x2=".2" y2="1"><stop stop-color="#39c6d2"/><stop offset=".45" stop-color="#117b98"/><stop offset="1" stop-color="#063047"/></linearGradient>
- <pattern id="rays" width="105" height="105" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V105" stroke="#64f5fa" stroke-opacity=".09" stroke-width="22"/></pattern>
- <pattern id="tiger" width="76" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M14 0L48 38L24 90" fill="none" stroke="#052a3b" stroke-width="15" stroke-linecap="round"/><path d="M54 0L70 22" fill="none" stroke="#052a3b" stroke-width="8"/></pattern>
- <filter id="soft"><feGaussianBlur stdDeviation="36"/></filter>
-</defs>
-<rect width="1920" height="1080" fill="url(#ocean)"/><ellipse cx="1450" cy="480" rx="720" ry="560" fill="url(#glow)" filter="url(#soft)"/><rect x="760" width="1160" height="1080" fill="url(#rays)"/>
-<path d="M0 820Q450 690 920 835T1920 790V1080H0Z" fill="#020c16" opacity=".88"/><path d="M0 900Q470 770 960 900T1920 850M0 950Q520 830 1000 950T1920 900" fill="none" stroke="#13a8bd" stroke-opacity=".25" stroke-width="3"/>
-<g transform="translate(690 105)">
-<path d="M210 470C330 350 520 275 770 260C980 248 1170 300 1320 400L1500 330L1450 455L1570 515L1435 555C1270 690 1060 750 820 735C560 720 350 635 210 545L70 590L130 505Z" fill="url(#skin)" stroke="#75f7f7" stroke-width="6"/>
-<path d="M210 470C330 350 520 275 770 260C980 248 1170 300 1320 400L1500 330L1450 455L1570 515L1435 555C1270 690 1060 750 820 735C560 720 350 635 210 545L70 590L130 505Z" fill="url(#tiger)" opacity=".9"/>
-<path d="M620 286L805 75L930 278Z" fill="#0d7590" stroke="#5beaf2" stroke-width="6"/><path d="M830 670L1010 850L1100 680Z" fill="#07536d" stroke="#48d9e8" stroke-width="5"/><path d="M1050 610L1320 760L1210 590Z" fill="#0b6680" stroke="#5beaf2" stroke-width="5"/><path d="M1280 390L1395 265L1375 435Z" fill="#0a607a" stroke="#51e2ec" stroke-width="5"/>
-<path d="M220 465Q130 470 55 520Q145 545 245 550" fill="#0a5c76" stroke="#6af0f5" stroke-width="5"/><path d="M185 535Q265 570 360 555Q310 610 230 575Z" fill="#031b2a" stroke="#52dfe9" stroke-width="4"/><path d="M225 555L248 570L263 558L280 575L296 562L314 575L331 560" fill="none" stroke="#b7fbff" stroke-width="5"/>
-<circle cx="255" cy="475" r="13" fill="#03131e"/><circle cx="259" cy="471" r="4" fill="#c7ffff"/>
-<path d="M385 395Q360 470 382 530M425 365Q400 455 425 540M468 340Q445 445 470 550M512 320Q490 430 515 565" fill="none" stroke="#062b3c" stroke-width="13" stroke-linecap="round" opacity=".9"/>
-<path d="M335 390Q500 310 680 300M400 610Q700 710 990 680" fill="none" stroke="#d5ffff" stroke-opacity=".32" stroke-width="8"/>
-</g>
-<g fill="#3ee8f0" opacity=".25"><circle cx="1100" cy="240" r="5"/><circle cx="1240" cy="180" r="4"/><circle cx="1600" cy="250" r="6"/><circle cx="990" cy="620" r="4"/></g>
-<path d="M90 95H620" stroke="#35e6f0" stroke-width="5" opacity=".85"/><path d="M90 108H410" stroke="#35e6f0" stroke-width="2" opacity=".35"/>
-</svg>
-KIKIOS_GRUB_BG
-rsvg-convert -w 1920 -h 1080 "${GRUB_THEME_DIR}/tiger-shark-cyan.svg" -o "${GRUB_THEME_DIR}/background.png"
+CUSTOM_GRUB_BG="${GRUB_THEME_DIR}/Hiu Neon di Lautan Digital.png"
+if [[ ! -s "$CUSTOM_GRUB_BG" ]]; then
+  log ERROR "Background GRUB KikiOS yang diunggah tidak ditemukan: $CUSTOM_GRUB_BG"
+  exit 1
+fi
+
+# Pakai file PNG yang diunggah maintainer sebagai background aktual GRUB.
+install -m 0644 "$CUSTOM_GRUB_BG" "${GRUB_THEME_DIR}/background.png"
 
 cat > "${GRUB_THEME_DIR}/theme.txt" <<'KIKIOS_GRUB_THEME'
+# KikiOS Tiger Shark Cyan — menu kiri, artwork kanan
 desktop-image: "background.png"
 desktop-color: "#071521"
 title-text: "KikiOS"
@@ -281,17 +261,17 @@ message-color: "#A8DDE5"
 terminal-font: "unicode"
 
 + label {
-  left = 96
-  top = 365
-  width = 650
+  left = 92
+  top = 112
+  width = 620
   height = 42
-  text = "TIGER SHARK CYAN"
+  text = "KIKIOS  •  TIGER SHARK"
   font = "unicode"
   color = "#55EAF2"
 }
 
 + boot_menu {
-  left = 96
+  left = 92
   top = 430
   width = 650
   height = 330
@@ -315,13 +295,19 @@ for required_file in "${GRUB_THEME_DIR}/theme.txt" "${GRUB_THEME_DIR}/background
   fi
   log INFO "GRUB theme asset OK: $required_file"
 done
-if [[ ! -s "${GRUB_THEME_DIR}/tiger-shark-cyan.svg" ]]; then
-  log ERROR "Sumber SVG tema GRUB tidak tersedia."
+
+PNG_SIGNATURE="$(od -An -tx1 -N8 "${GRUB_THEME_DIR}/background.png" | tr -d ' \\n')"
+if [[ "$PNG_SIGNATURE" != "89504e470d0a1a0a" ]]; then
+  log ERROR "Background GRUB bukan PNG valid."
   exit 1
 fi
-log INFO "GRUB Tiger Shark Cyan background PNG berhasil dirender."
-
+if ! cmp -s "$CUSTOM_GRUB_BG" "${GRUB_THEME_DIR}/background.png"; then
+  log ERROR "Background GRUB hasil staging tidak identik dengan PNG yang diunggah."
+  exit 1
+fi
+log INFO "Background GRUB KikiOS terverifikasi identik dengan artwork PNG unggahan."
 log INFO "Tema GRUB KikiOS Tiger Shark Cyan siap digunakan."
+
 log INFO "Memasang wallpaper KikiOS ke filesystem ISO..."
 WALLPAPER_SOURCE="${SCRIPT_DIR}/branding/wallpaper"
 WALLPAPER_TARGET="${SCRIPT_DIR}/config/includes.chroot/usr/share/backgrounds/kikios"

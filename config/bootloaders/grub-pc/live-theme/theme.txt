@@ -1,5 +1,5 @@
 # KikiOS Tiger Shark Cyan GRUB theme
-# The background is rendered from the Tiger Shark Cyan SVG during the build.
+# Uses the maintainer-uploaded PNG artwork as the actual GRUB background.
 # No separate logo is placed over the boot menu.
 
 desktop-image: "background.png"
@@ -15,14 +15,14 @@ terminal-font: "unicode"
   left = 92
   top = 112
   width = 620
-  height = 40
+  height = 42
   text = "KIKIOS  •  TIGER SHARK"
   font = "unicode"
   color = "#55EAF2"
 }
 
 + boot_menu {
-  left = 96
+  left = 92
   top = 430
   width = 650
   height = 330
