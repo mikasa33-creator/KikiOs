@@ -46,10 +46,13 @@ def build_game_plan(
         actions.append(f"Game identity selected explicitly: {game_name}.")
     else:
         warnings.append("Game identity is unknown. Select a matching profile before relying on game-specific advice.")
-    if tools.get("wine"):
-        actions.append("Wine is available. A dedicated per-game prefix can be used for isolation.")
-    else:
+    wine_supported = not profile or "wine" in runners
+    if tools.get("wine") and wine_supported:
+        actions.append("Wine is available and supported by this profile. A dedicated per-game prefix can be used for isolation.")
+    elif not tools.get("wine"):
         warnings.append("Wine is not installed; SharkPlay will not install it automatically.")
+    else:
+        warnings.append("This profile does not list Wine as a supported runner; SharkPlay will not force it.")
     if tools.get("gamemode"):
         actions.append("GameMode is available and can be requested for this launch.")
     else:
@@ -76,7 +79,7 @@ def build_game_plan(
         "profile_id": profile.get("id") if profile else None,
         "identity_confirmed": profile is not None,
         "confidence": profile.get("confidence", "unknown") if profile else "manual",
-        "runner": "wine" if tools.get("wine") else None,
+        "runner": "wine" if tools.get("wine") and wine_supported else None,
         "prefix_policy": "new-dedicated-prefix-per-game",
         "gamemode_available": bool(tools.get("gamemode")),
         "mangohud_available": bool(tools.get("mangohud")),
