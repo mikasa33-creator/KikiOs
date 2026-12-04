@@ -17,15 +17,17 @@ command -v update-initramfs >/dev/null 2>&1 || {
     echo "initramfs-tools is required to embed the KikiOS boot animation." >&2
     exit 1
 }
+command -v lsinitramfs >/dev/null 2>&1 || {
+    echo "lsinitramfs is required to verify the embedded KikiOS boot theme." >&2
+    exit 1
+}
 
-[ -s "${THEME_DIR}/kikios.plymouth" ] || {
-    echo "KikiOS Plymouth theme descriptor is missing." >&2
-    exit 1
-}
-[ -s "${THEME_DIR}/kikios.script" ] || {
-    echo "KikiOS Plymouth animation script is missing." >&2
-    exit 1
-}
+for required in kikios.plymouth kikios.script background.svg shark.svg fin-left.svg fin-right.svg; do
+    [ -s "${THEME_DIR}/${required}" ] || {
+        echo "KikiOS Plymouth asset is missing: ${required}" >&2
+        exit 1
+    }
+done
 
 for svg in "${THEME_DIR}"/*.svg; do
     [ -s "$svg" ] || {
@@ -35,7 +37,7 @@ for svg in "${THEME_DIR}"/*.svg; do
     rsvg-convert "$svg" -o "${svg%.svg}.png"
 done
 
-for asset in background.png fin-left.png fin-right.png; do
+for asset in background.png shark.png fin-left.png fin-right.png; do
     [ -s "${THEME_DIR}/${asset}" ] || {
         echo "KikiOS Plymouth animation asset was not generated: ${asset}" >&2
         exit 1
@@ -50,7 +52,6 @@ ShowDelay=0
 DeviceScale=1
 EOF
 
-# Select the custom theme explicitly and embed it in the initramfs.
 plymouth-set-default-theme kikios
 SELECTED_THEME="$(plymouth-set-default-theme)"
 [ "$SELECTED_THEME" = "kikios" ] || {
@@ -60,9 +61,19 @@ SELECTED_THEME="$(plymouth-set-default-theme)"
 
 update-initramfs -u -k all
 
-if ! find /boot -maxdepth 1 -type f -name 'initrd.img-*' -size +0c | grep -q .; then
-    echo "No generated initramfs found after applying the KikiOS Plymouth theme." >&2
+embedded=0
+for initrd in /boot/initrd.img-*; do
+    [ -s "$initrd" ] || continue
+    if lsinitramfs "$initrd" | grep -Fq "usr/share/plymouth/themes/kikios/kikios.script"; then
+        if lsinitramfs "$initrd" | grep -Fq "usr/share/plymouth/themes/kikios/shark.png"; then
+            embedded=1
+            break
+        fi
+    fi
+done
+[ "$embedded" -eq 1 ] || {
+    echo "KikiOS Plymouth script/shark artwork was not found inside any generated initramfs." >&2
     exit 1
-fi
+}
 
-echo "KikiOS Plymouth theme selected and embedded into initramfs."
+echo "KikiOS Tiger Shark Plymouth animation selected and verified inside initramfs."
