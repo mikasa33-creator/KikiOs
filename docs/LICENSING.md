@@ -20,7 +20,7 @@ Every successful local or Actions ISO build now runs `scripts/generate-iso-packa
 
 Before any public release:
 
-1. Review the generated inventory for the exact candidate ISO. It records installed package names, versions, source package names, architectures, and whether the package copyright file exists.
+1. Review the generated inventory for the exact candidate ISO. It records installed package names, versions, source package names, architectures, whether the package copyright file exists, and the license declarations found in its `License:` fields.
 2. Preserve the generated `packages.tsv`, `copyright-notices.tar.gz`, and `INVENTORY-README.txt` alongside the ISO checksum and build metadata.
 3. Treat the inventory as evidence, **not** as an automated license verdict: read each Debian copyright file and identify the applicable license and obligations.
 4. Review redistribution conditions for non-free firmware, codecs, fonts, icon themes, and other non-software assets separately.
