@@ -23,7 +23,7 @@ class InventoryTest(unittest.TestCase):
                 "Source: demo-source (4.5-1)\n\n",
                 encoding="utf-8",
             )
-            notice.write_text("Copyright notice fixture\n", encoding="utf-8")
+            notice.write_text("Format: fixture\nLicense: MIT\n", encoding="utf-8")
             subprocess.run([sys.executable, str(SCRIPT), str(root), str(out)], check=True)
             with (out / "packages.tsv").open(encoding="utf-8", newline="") as handle:
                 row = next(csv.DictReader(handle, delimiter="\t"))
