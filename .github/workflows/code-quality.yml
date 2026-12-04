@@ -122,7 +122,7 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/fastfetch
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
           sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
-      - name: Validate SharkPlay ISO staging
+      - name: Validate SharkPlay redistribution guard
         run: sh scripts/test-sharkplay-staging.sh
       - name: Check executable file modes
         run: |
