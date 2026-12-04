@@ -287,8 +287,8 @@ terminal-box: "terminal_box_*.png"
   width = 650
   height = 330
   item_font = "unicode"
-  item_color = "#D7EAF0"
-  selected_item_color = "#061923"
+  item_color = "#FF5A65"
+  selected_item_color = "#FF5A65"
   selected_item_pixmap_style = "select_*.png"
   item_height = 48
   item_padding = 10
