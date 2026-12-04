@@ -15,7 +15,7 @@ BUILD_TOKEN="$(printf '%s' "$BUILD_ID" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-
 }
 BUILD_TAIL="$(printf '%s' "$BUILD_TOKEN" | tail -c 8)"
 VERSION_PREFIX="$(printf '%.8s' "$VERSION_TOKEN")"
-IDENTITY_HASH="$(printf '%s' "$VERSION_TOKEN|$BUILD_TOKEN" | sha256sum | cut -c1-6)"
+IDENTITY_HASH="$(printf '%s' "$VERSION_TOKEN|$BUILD_TOKEN" | sha256sum | cut -c1-6 | tr '[:lower:]' '[:upper:]')"
 LABEL="KIKIOS_${VERSION_PREFIX}_B${BUILD_TAIL}_${IDENTITY_HASH}"
 if [ "${#LABEL}" -gt 32 ]; then
   echo "Internal error: generated ISO volume ID exceeds 32 characters." >&2
