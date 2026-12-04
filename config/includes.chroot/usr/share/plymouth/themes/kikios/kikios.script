@@ -1,29 +1,23 @@
 Window.SetBackgroundTopColor(0.0, 0.02, 0.08);
 Window.SetBackgroundBottomColor(0.0, 0.02, 0.08);
-
 screen_w = Window.GetWidth();
 screen_h = Window.GetHeight();
-
 background = Sprite(Image("background.png").Scale(screen_w, screen_h));
 background.SetPosition(0, 0, 0);
-
 left_fin = Sprite(Image("fin-left.png"));
 right_fin = Sprite(Image("fin-right.png"));
 left_fin.SetZ(10);
 right_fin.SetZ(10);
-
-bar_width = Math.Min(screen_w * 0.34, 520);
+bar_width = screen_w * 0.34;
+if (bar_width > 520) bar_width = 520;
 bar_height = 10;
 bar_x = (screen_w - bar_width) / 2;
 bar_y = screen_h * 0.72;
-
 track = Sprite(Image("progress-track.png").Scale(bar_width, bar_height));
 track.SetPosition(bar_x, bar_y, 20);
-
 fill_width = 1;
 fill = Sprite(Image("progress-fill.png").Scale(fill_width, bar_height));
 fill.SetPosition(bar_x, bar_y, 21);
-
 fun refresh_callback ()
 {
     t = Plymouth.GetTime();
@@ -34,17 +28,16 @@ fun refresh_callback ()
     left_fin.SetPosition(screen_w * 0.015 + drift_left, screen_h * 0.34 + bob_left, 10);
     right_fin.SetPosition(screen_w - 260 - screen_w * 0.015 - drift_right, screen_h * 0.34 + bob_right, 10);
 }
-
 fun boot_progress_callback (duration, progress)
 {
     if (progress < 0) progress = 0;
     if (progress > 1) progress = progress / 100;
     if (progress > 1) progress = 1;
-    fill_width = Math.Max(1, bar_width * progress);
+    fill_width = bar_width * progress;
+    if (fill_width < 1) fill_width = 1;
     fill.SetImage(Image("progress-fill.png").Scale(fill_width, bar_height));
     fill.SetPosition(bar_x, bar_y, 21);
 }
-
 Plymouth.SetRefreshFunction(refresh_callback);
 Plymouth.SetBootProgressFunction(boot_progress_callback);
 refresh_callback();
