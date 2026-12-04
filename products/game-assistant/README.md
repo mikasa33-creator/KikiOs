@@ -1,16 +1,18 @@
 # KikiOS SharkPlay
 
-A lightweight GTK4 gaming companion for KikiOS, branded around the Tiger Shark Cyan identity.
+A proprietary GTK4 gaming companion for KikiOS, branded around the Tiger Shark Cyan identity.
 
-## MVP scope
-- Select a Windows executable or game folder and scan for .exe files.
-- Browse a bundled, offline JSON compatibility catalog.
-- Keep verified Winetricks verbs separate from unverified candidates.
-- Report CPU, memory, GPU, graphics driver, Vulkan, Wine, and Lutris availability.
-- Keep scanning and profile browsing local and read-only. This MVP does not install packages, download components, or change Lutris/Wine settings.
+## Current automation foundation
+- Discover Windows executable candidates with bounded, read-only scans.
+- Let the user explicitly choose a game profile; executable names are never treated as proof of identity.
+- Build a deterministic compatibility plan from the selected profile and read-only hardware/tool detection.
+- Launch a user-selected Windows executable through Wine using a dedicated per-game prefix under the user's data directory.
+- Optionally request GameMode for that launch when `gamemoderun` is installed.
+- Keep MangoHud optional and off by default.
+- Never install packages, download runners, install Winetricks verbs, force DXVK/VKD3D, edit system settings, or alter existing Wine prefixes.
 
-## Game compatibility catalog
-The starter catalog is stored at `data/game-profiles/profiles.json`. It includes 10 initial game entries:
+## Compatibility catalog
+The starter catalog is stored at `data/game-profiles/profiles.json`. It contains 10 initial entries:
 - Bayonetta
 - The Elder Scrolls V: Skyrim (2011)
 - The Elder Scrolls V: Skyrim Special Edition
@@ -22,20 +24,28 @@ The starter catalog is stored at `data/game-profiles/profiles.json`. It includes
 - Portal 2
 - Left 4 Dead 2
 
-**Important:** these are catalog entries, not claims that every game has been tested. No game-specific Winetricks verb is marked verified in this starter database. Bayonetta lists `wmp11` and `quartz` only as user-reported candidates that still require independent validation. SharkPlay must never auto-install candidate verbs.
+These entries are not claims that the games have been tested. The catalog currently has no game-specific Winetricks verbs marked verified. Bayonetta lists `wmp11` and `quartz` only as user-reported candidates; SharkPlay never installs candidate verbs. Add a verified verb only after documenting the exact game build, runner/version, prefix architecture, and tested environment, with evidence in `sources` and `tested_environment`.
 
-Each profile records runner support, Winetricks verification status, graphics guidance, confidence, notes, and sources. Add a verb to `verified` only after testing it against a documented game build, runner/version, prefix architecture, and environment. Record evidence in `sources` and `tested_environment`.
+## Automation boundaries
+- All SharkPlay first-party application code, automation logic, and first-party profile data stay inside this proprietary product directory.
+- SharkPlay calls external tools as separate processes through their documented command interfaces; it does not copy or embed their source code.
+- Wine launch is an explicit user action. It creates or reuses only the matching SharkPlay prefix under `$XDG_DATA_HOME/kikios/sharkplay/prefixes/` (or `~/.local/share` when unset).
+- No root privileges, package installation, network downloads, system-wide tuning, CPU/GPU overclocking, or automatic changes to Lutris configuration.
+- GameMode is requested with its supported `gamemoderun` wrapper when available. It is not required; the game can launch without it.
+- Vulkan detection is informational. Vulkan availability alone is not proof that a game should use DXVK or VKD3D.
+- MangoHud is detected but not enabled automatically.
+- Game identity must be selected explicitly until reliable metadata-based identification exists.
+- Folder scans are bounded and do not follow symbolic links. Symbolic-link executable files are rejected.
+- A game executable is user-selected input; SharkPlay invokes it without a shell and without elevated privileges.
 
 ## Development
-On Debian 13, install python3, python3-gi, gir1.2-gtk-4.0, pciutils, mesa-utils, and vulkan-tools.
+On Debian 13, install the GTK4/Python runtime dependencies described in the KikiOS package list.
 Run from this directory with: `PYTHONPATH=src python3 -m kiki_game_assistant`
 
-## Safety and design
-- No root privileges, automatic downloads, package installation, or prefix modifications.
-- Folder scans do not follow symbolic links and are capped.
-- An .exe candidate is not proof of game identity; profiles must be selected or matched explicitly.
-- The profile manager uses exact normalized names, IDs, and aliases; it does not guess fuzzy game matches.
-- Verified verbs and unverified candidates are displayed separately.
+Run tests with:
+```sh
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
 
 ## Licensing
-This is a separate proprietary product prototype, not part of the GPL-3.0-only KikiOS core. See LICENSE for evaluation terms.
+SharkPlay is a separate proprietary product prototype, not part of the GPL-3.0-only KikiOS core. Its current `LICENSE` is an evaluation license, not a public redistribution or commercial release license. Keep this product and its first-party automation code in this directory; do not relicense it as GPL or copy GPL-covered code into it. Third-party tools and libraries retain their own licenses. See the repository's `OPEN_CORE.md` and this directory's `LICENSE`.
