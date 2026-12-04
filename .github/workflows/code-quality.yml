@@ -49,7 +49,7 @@ jobs:
                   raise SystemExit(f"Missing KikiOS wallpaper: {name}")
               source_bytes = source.read_bytes()
               installed_bytes = installed.read_bytes()
-              if source_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+              if source_bytes[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10]):
                   raise SystemExit(f"Invalid PNG signature: {source}")
               if len(source_bytes) < 24:
                   raise SystemExit(f"Truncated PNG: {source}")
