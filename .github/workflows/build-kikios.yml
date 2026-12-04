@@ -1,5 +1,5 @@
 name: Build KikiOS ISO
-run-name: Build KikiOS run #${{ github.run_number }} (attempt ${{ github.run_attempt }})
+run-name: "Build KikiOS run #${{ github.run_number }} (attempt ${{ github.run_attempt }})"
 
 on:
   workflow_dispatch:
@@ -157,8 +157,8 @@ jobs:
         with:
           name: KikiOS-ISO-${{ env.KIKIOS_VERSION }}-Build${{ github.run_number }}-A${{ github.run_attempt }}
           path: |
-            ${{ env.ISO_FILE }}
-            ${{ env.ISO_FILE }}.sha256
+            output/KikiOS-${{ env.KIKIOS_VERSION }}-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso
+            output/KikiOS-${{ env.KIKIOS_VERSION }}-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso.sha256
             kikios-build.log
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
