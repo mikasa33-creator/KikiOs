@@ -1,12 +1,47 @@
 #!/bin/sh
+# Build and select the KikiOS animated Plymouth theme before initramfs creation.
 set -eu
+
 THEME_DIR="/usr/share/plymouth/themes/kikios"
 CONF_DIR="/etc/plymouth"
-command -v rsvg-convert >/dev/null 2>&1 || { echo "librsvg2-bin is required." >&2; exit 1; }
+
+command -v rsvg-convert >/dev/null 2>&1 || {
+    echo "librsvg2-bin is required to render the KikiOS Plymouth theme." >&2
+    exit 1
+}
+command -v plymouth-set-default-theme >/dev/null 2>&1 || {
+    echo "The Plymouth theme selector is missing; install the plymouth package." >&2
+    exit 1
+}
+command -v update-initramfs >/dev/null 2>&1 || {
+    echo "initramfs-tools is required to embed the KikiOS boot animation." >&2
+    exit 1
+}
+
+[ -s "${THEME_DIR}/kikios.plymouth" ] || {
+    echo "KikiOS Plymouth theme descriptor is missing." >&2
+    exit 1
+}
+[ -s "${THEME_DIR}/kikios.script" ] || {
+    echo "KikiOS Plymouth animation script is missing." >&2
+    exit 1
+}
+
 for svg in "${THEME_DIR}"/*.svg; do
-    [ -f "$svg" ] || continue
+    [ -s "$svg" ] || {
+        echo "A KikiOS Plymouth SVG asset is missing or empty: $svg" >&2
+        exit 1
+    }
     rsvg-convert "$svg" -o "${svg%.svg}.png"
 done
+
+for asset in background.png fin-left.png fin-right.png; do
+    [ -s "${THEME_DIR}/${asset}" ] || {
+        echo "KikiOS Plymouth animation asset was not generated: ${asset}" >&2
+        exit 1
+    }
+done
+
 install -d "${CONF_DIR}"
 cat > "${CONF_DIR}/plymouthd.conf" <<'EOF'
 [Daemon]
@@ -14,4 +49,20 @@ Theme=kikios
 ShowDelay=0
 DeviceScale=1
 EOF
+
+# Select the custom theme explicitly and embed it in the initramfs.
+plymouth-set-default-theme kikios
+SELECTED_THEME="$(plymouth-set-default-theme)"
+[ "$SELECTED_THEME" = "kikios" ] || {
+    echo "Plymouth did not select the KikiOS theme (selected: $SELECTED_THEME)." >&2
+    exit 1
+}
+
 update-initramfs -u -k all
+
+if ! find /boot -maxdepth 1 -type f -name 'initrd.img-*' -size +0c | grep -q .; then
+    echo "No generated initramfs found after applying the KikiOS Plymouth theme." >&2
+    exit 1
+fi
+
+echo "KikiOS Plymouth theme selected and embedded into initramfs."
