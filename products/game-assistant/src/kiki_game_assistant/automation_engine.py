@@ -80,7 +80,7 @@ def build_game_plan(
         "identity_confirmed": profile is not None,
         "confidence": profile.get("confidence", "unknown") if profile else "manual",
         "runner": "wine" if tools.get("wine") and wine_supported else None,
-        "prefix_policy": "new-dedicated-prefix-per-game",
+        "prefix_policy": "dedicated-prefix-per-game",
         "gamemode_available": bool(tools.get("gamemode")),
         "mangohud_available": bool(tools.get("mangohud")),
         "vulkan_available": bool(hardware.get("vulkan_available", tools.get("vulkan", False))),
