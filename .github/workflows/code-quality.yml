@@ -125,6 +125,7 @@ jobs:
         run: |
           bash -n build-kikios.sh
           sh -n scripts/stage-sharkplay.sh
+          sh -n scripts/unstage-sharkplay.sh
           sh -n scripts/test-sharkplay-staging.sh
           sh -n scripts/test-iso.sh
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
