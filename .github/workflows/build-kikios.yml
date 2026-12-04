@@ -1,4 +1,5 @@
 name: Build KikiOS ISO
+run-name: Build KikiOS run #${{ github.run_number }} (attempt ${{ github.run_attempt }})
 
 on:
   workflow_dispatch:
