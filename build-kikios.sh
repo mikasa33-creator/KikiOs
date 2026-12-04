@@ -22,7 +22,7 @@ if [[ -z "${KIKIOS_BUILD_ID:-}" ]]; then
   if [[ -n "${GITHUB_RUN_NUMBER:-}" ]]; then
     KIKIOS_BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT:-1}"
   else
-    KIKIOS_BUILD_ID="local-$(date -u +%Y%m%d-%H%M%S)-$"
+    KIKIOS_BUILD_ID="local-$(date -u +%Y%m%d-%H%M%S)-$$"
   fi
 fi
 if ! [[ "$KIKIOS_BUILD_ID" =~ ^[A-Za-z0-9._-]+$ ]]; then
@@ -353,7 +353,7 @@ for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
     log ERROR "Wallpaper hasil staging tidak identik dengan sumber KikiOS: ${wallpaper}"
     exit 1
   fi
-  PNG_SIGNATURE="$(od -An -tx1 -N8 "${WALLPAPER_TARGET}/${wallpaper}" | tr -d ' \\n')"
+  PNG_SIGNATURE="$(od -An -tx1 -N8 "${WALLPAPER_TARGET}/${wallpaper}" | tr -d ' \n')"
   if [[ "$PNG_SIGNATURE" != "89504e470d0a1a0a" ]]; then
     log ERROR "Wallpaper bukan file PNG yang valid: ${wallpaper}"
     exit 1
@@ -444,12 +444,12 @@ log INFO "Generating package and copyright inventory from output/${ISO_NAME}"
 sh "$SCRIPT_DIR/scripts/generate-iso-package-inventory.sh" "$output_iso" "$OUTPUT_DIR/licensing-report"
 iso_sha256="$(sha256sum "$output_iso" | awk '{print $1}')"
 {
-  printf 'KikiOS version: %s\\n' "$KIKIOS_VERSION"
-  printf 'Build ID: %s\\n' "$KIKIOS_BUILD_ID"
-  printf 'UTC build date: %s\\n' "$BUILD_DATE_UTC"
-  printf 'ISO file: %s\\n' "$ISO_NAME"
-  printf 'ISO size bytes: %s\\n' "$(stat -c '%s' "$output_iso")"
-  printf 'SHA-256: %s\\n' "$iso_sha256"
+  printf 'KikiOS version: %s\n' "$KIKIOS_VERSION"
+  printf 'Build ID: %s\n' "$KIKIOS_BUILD_ID"
+  printf 'UTC build date: %s\n' "$BUILD_DATE_UTC"
+  printf 'ISO file: %s\n' "$ISO_NAME"
+  printf 'ISO size bytes: %s\n' "$(stat -c '%s' "$output_iso")"
+  printf 'SHA-256: %s\n' "$iso_sha256"
 } > "$OUTPUT_DIR/${ISO_NAME}.build-info.txt"
 log INFO "Build metadata saved: output/${ISO_NAME}.build-info.txt"
 
