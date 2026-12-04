@@ -20,8 +20,8 @@ fun refresh_callback ()
     t = Plymouth.GetTime();
 
     // A clearly visible swimming cycle: forward/back drift plus a gentle body bob.
-    swim = Math.Sin(t * 0.82) * w * 0.055;
-    bob = Math.Sin(t * 2.15) * h * 0.025;
+    swim = Math.Sin(t * 0.82) * w * 0.09;
+    bob = Math.Sin(t * 2.15) * h * 0.04;
     shark_x = w * 0.30 + swim;
     shark_y = h * 0.39 + bob;
     shark.SetPosition(shark_x, shark_y, 20);
