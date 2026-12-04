@@ -14,6 +14,8 @@ network-manager-gnome
 xorg
 xfce4
 xfce4-goodies
+xfce4-panel
+xfce4-pulseaudio-plugin
 lightdm
 lightdm-gtk-greeter
 # Installer
