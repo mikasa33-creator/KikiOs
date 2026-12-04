@@ -148,6 +148,19 @@ Planned capabilities:
 
 The application is planned to use a lightweight native Linux GUI and Lutris as its game-management backend. Scanning an executable alone cannot reliably reveal every game requirement, so automatic setup will combine executable detection, known game profiles, and hardware checks. Unknown games should receive a safe baseline configuration rather than guessed dependencies.
 
+### Open Canvas desktop prototype
+
+The first KikiOS Open Canvas prototype is now included in the XFCE session. It replaces the conventional always-visible desktop workflow with an information-first canvas:
+
+- **Identity Marker** — KikiOS identity and Open Canvas mode in the upper-left.
+- **Time Signal** — live date and time in the upper-right.
+- **System Signal** — on-demand session readings for CPU, memory, thermal sensor, and network throughput.
+- **Quick Access** — direct routes to Files, Terminal, Web, Gaming, and Settings.
+- **Canvas Area** — a spacious, low-distraction workspace.
+- **Command Hub** — contextual routes to display, appearance, keyboard, and power settings.
+
+The prototype uses GTK4 on the existing XFCE/X11 session, applies Arc Dark and Papirus Dark defaults, and keeps the XFCE panel auto-hidden rather than adding a separate dock or background service. System readings refresh only while the canvas is open. This is an initial implementation and still requires live ISO testing across different screen sizes and hardware.
+
 ### KikiOS Prism Edition
 
 **KikiOS Prism Edition** is the planned desktop experience and control ecosystem for KikiOS — not a Minecraft launcher. Its identity is built around the idea:
