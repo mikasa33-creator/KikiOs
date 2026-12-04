@@ -131,6 +131,7 @@ jobs:
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
+          bash -n auto/config
           sh -n scripts/stage-sharkplay.sh
           sh -n scripts/unstage-sharkplay.sh
           sh -n scripts/iso-volume-id.sh

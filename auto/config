@@ -3,7 +3,7 @@ set -euo pipefail
 
 KIKIOS_VERSION_LABEL="${KIKIOS_VERSION:-1.0.0}"
 KIKIOS_BUILD_LABEL="${KIKIOS_BUILD_ID:-local}"
-KIKIOS_ISO_VOLUME="$(sh scripts/iso-volume-id.sh "$KIKIOS_VERSION_LABEL" "$KIKIOS_BUILD_LABEL)")
+KIKIOS_ISO_VOLUME="$(sh scripts/iso-volume-id.sh "$KIKIOS_VERSION_LABEL" "$KIKIOS_BUILD_LABEL")"
 
 lb config noauto \
   --mode debian \
