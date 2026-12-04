@@ -128,6 +128,13 @@ jobs:
           grep -Fq 'prerelease: true' .github/workflows/build-kikios.yml
           grep -Fq 'inputs.publish_release && inputs.publish_sourceforge' .github/workflows/build-kikios.yml
           grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' scripts/stage-sharkplay.sh
+          grep -Fqx 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
+          test -s config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
+          grep -Fq 'TIGER SHARK' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'xfconf-query -c xfce4-desktop -l' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          ! grep -Fq 'file = "kikios-logo.png"' config/bootloaders/grub-pc/live-theme/theme.txt
+          ! grep -Fq 'file = "kikios-logo.png"' build-kikios.sh
+          grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' products/game-assistant/LICENSE
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
