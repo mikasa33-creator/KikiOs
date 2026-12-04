@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install KikiOS
+GenericName=KikiOS System Installer
+Comment=Install KikiOS to your computer
+Exec=pkexec /usr/bin/calamares
+Icon=system-software-install
+Terminal=false
+Categories=System;
+Keywords=install;installer;KikiOS;Calamares;
+StartupNotify=true
