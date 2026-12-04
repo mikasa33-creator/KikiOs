@@ -31,6 +31,7 @@ class InventoryTest(unittest.TestCase):
             self.assertEqual(row["version"], "2:4.5-1")
             self.assertEqual(row["source"], "demo-source")
             self.assertEqual(row["copyright_notice"], "present")
+            self.assertEqual(row["license_declarations"], "MIT")
             self.assertTrue((out / "copyright-notices.tar.gz").is_file())
 
     def test_empty_status_is_rejected(self):
