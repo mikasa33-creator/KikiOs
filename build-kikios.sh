@@ -254,44 +254,52 @@ rsvg-convert -w 1920 -h 1080 "${GRUB_THEME_DIR}/tiger-shark-cyan.svg" -o "${GRUB
 
 cat > "${GRUB_THEME_DIR}/theme.txt" <<'KIKIOS_GRUB_THEME'
 desktop-image: "background.png"
-desktop-color: "#071521"
-title-text: "KikiOS"
+desktop-color: "#061521"
+title-text: "KikiOS • TIGER SHARK"
 title-font: "unicode"
-title-color: "#EAFBFF"
+title-color: "#FFFFFF"
 message-font: "unicode"
-message-color: "#A8DDE5"
+message-color: "#BDEFF5"
 terminal-font: "unicode"
 terminal-box: "terminal_box_*.png"
 
 + image {
   left = 96
-  top = 245
-  width = 112
-  height = 112
+  top = 190
+  width = 150
+  height = 150
   file = "kikios-logo.png"
 }
 
 + label {
-  left = 96
-  top = 365
-  width = 650
-  height = 42
-  text = "TIGER SHARK CYAN"
+  left = 270
+  top = 238
+  width = 760
+  height = 54
+  text = "KIKIOS  /  TIGER SHARK CYAN"
   font = "unicode"
-  color = "#55EAF2"
+  color = "#75F5FA"
+}
+
++ box {
+  left = 76
+  top = 390
+  width = 900
+  height = 470
+  color = "#061521"
 }
 
 + boot_menu {
-  left = 96
+  left = 112
   top = 430
-  width = 650
-  height = 330
+  width = 820
+  height = 390
   item_font = "unicode"
-  item_color = "#D7EAF0"
-  selected_item_color = "#061923"
+  item_color = "#FFFFFF"
+  selected_item_color = "#071521"
   selected_item_pixmap_style = "select_*.png"
-  item_height = 48
-  item_padding = 10
+  item_height = 58
+  item_padding = 14
   icon_width = 0
   icon_height = 0
   item_icon_space = 0
