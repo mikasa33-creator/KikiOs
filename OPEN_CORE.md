@@ -10,9 +10,9 @@ This document describes the intended direction. It does not retroactively change
 | --- | --- |
 | KikiOS base, build scripts, system configuration | GPL-3.0-only |
 | KikiFetch and KikiMonitor | Keep under their existing file-level license; do not assume a license change |
-| KikiOS Game Assistant (future standalone application) | Proprietary, under a separate EULA |
-| Game Assistant compatibility profiles/database (first-party content) | Proprietary terms, with third-party data and attribution handled separately |
-| Game Assistant advanced automation or recommendation engine | Proprietary, if implemented as a separately licensed component |
+| KikiOS SharkPlay (future standalone application) | Proprietary, under a separate EULA |
+| SharkPlay compatibility profiles/database (first-party content) | Proprietary terms, with third-party data and attribution handled separately |
+| SharkPlay advanced automation or recommendation engine | Proprietary, if implemented as a separately licensed component |
 | KikiOS Prism desktop experience and Kiki Control Center (future components) | May be proprietary, under separate component-specific terms |
 | Original decorative artwork and wallpapers | CC BY 4.0 as described in [BRANDING.md](BRANDING.md) |
 | KikiOS name and official logo | Governed by [BRANDING.md](BRANDING.md), not by software licenses |
@@ -29,7 +29,7 @@ To preserve the open-source licensing of KikiOS Core:
 - Review dependencies, plugins, linked libraries, generated code, and bundled assets before distribution. A separate process is not an automatic guarantee that every combination is legally independent.
 - Keep notices and source-offer obligations for GPL components intact when distributing them.
 
-For Game Assistant, the intended design is a proprietary user interface and first-party orchestration layer that invokes compatible tools such as Lutris and Wine through their supported interfaces. Those upstream tools remain under their own licenses.
+For SharkPlay, the intended design is a proprietary user interface and first-party orchestration layer that invokes compatible tools such as Lutris and Wine through their supported interfaces. Those upstream tools remain under their own licenses.
 
 ## 3. Proprietary component release requirements
 
