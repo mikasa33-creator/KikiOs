@@ -1,0 +1,7 @@
+KikiOS uses the Debian Trixie calamares-settings-debian package for the maintained
+installer module configuration, including the installation sequence, target filesystem
+mounting, live filesystem unpacking, user setup, and bootloader integration.
+
+The package installs the active settings at /etc/calamares/settings.conf and module
+configuration under /etc/calamares/modules. Keep this file as a documentation marker:
+the authoritative settings are supplied by calamares-settings-debian.
