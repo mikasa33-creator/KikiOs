@@ -187,6 +187,80 @@ for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
 done
 
 log INFO "Local override aktif: config/bootloaders/isolinux"
+
+log INFO "Menyiapkan tema GRUB KikiOS Tiger Shark Cyan..."
+GRUB_TEMPLATE_DIR="/usr/share/live/build/bootloaders/grub-pc"
+LOCAL_GRUB_DIR="${SCRIPT_DIR}/config/bootloaders/grub-pc"
+GRUB_THEME_DIR="${LOCAL_GRUB_DIR}/live-theme"
+KIKIOS_LOGO="${SCRIPT_DIR}/branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png"
+
+if [[ ! -d "$GRUB_TEMPLATE_DIR" ]]; then
+  log ERROR "Template GRUB live-build tidak ditemukan: $GRUB_TEMPLATE_DIR"
+  exit 1
+fi
+
+if [[ ! -f "${GRUB_TEMPLATE_DIR}/live-theme/theme.txt" ]]; then
+  log ERROR "Template theme.txt GRUB tidak ditemukan."
+  exit 1
+fi
+
+if [[ ! -f "$KIKIOS_LOGO" ]]; then
+  log ERROR "Logo KikiOS tidak ditemukan: $KIKIOS_LOGO"
+  exit 1
+fi
+
+# Salin template GRUB resmi live-build, lalu ganti hanya tampilan temanya.
+# Struktur menu dan konfigurasi boot bawaan tetap dipertahankan.
+rm -rf -- "$LOCAL_GRUB_DIR"
+install -d "$LOCAL_GRUB_DIR"
+cp -aL "${GRUB_TEMPLATE_DIR}/." "$LOCAL_GRUB_DIR/"
+install -m 0644 "$KIKIOS_LOGO" "${GRUB_THEME_DIR}/kikios-logo.png"
+
+cat > "${GRUB_THEME_DIR}/theme.txt" <<'KIKIOS_GRUB_THEME'
+desktop-color: "#071521"
+title-text: "KikiOS"
+title-font: "unicode"
+title-color: "#EAFBFF"
+message-font: "unicode"
+message-color: "#A8DDE5"
+terminal-font: "unicode"
+terminal-box: "terminal_box_*.png"
+
++ image {
+  left = 310
+  top = 52
+  width = 180
+  height = 180
+  file = "kikios-logo.png"
+}
+
++ boot_menu {
+  left = 180
+  top = 285
+  width = 440
+  height = 230
+  item_font = "unicode"
+  item_color = "#D7EAF0"
+  selected_item_color = "#071521"
+  selected_item_pixmap_style = "selected_*.png"
+  item_height = 38
+  item_padding = 8
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  scrollbar = false
+}
+KIKIOS_GRUB_THEME
+
+for required_file in "${GRUB_THEME_DIR}/theme.txt" "${GRUB_THEME_DIR}/kikios-logo.png"; do
+  if [[ ! -s "$required_file" ]]; then
+    log ERROR "Aset tema GRUB tidak valid: $required_file"
+    exit 1
+  fi
+  log INFO "GRUB theme asset OK: $required_file"
+done
+
+log INFO "Tema GRUB KikiOS Tiger Shark Cyan siap digunakan."
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
 # Sumber lokal di config/bootloaders/isolinux dipilih lebih dahulu oleh
 # lb_binary_syslinux, sehingga proses tidak bergantung pada LIVE_BUILD/HOME.
