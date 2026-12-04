@@ -17,7 +17,7 @@
 
 KikiOS is an independent, community-built live Linux distribution based on **Debian 13 (Trixie)**. It brings together the XFCE desktop, a dark visual style, system monitoring, and a collection of gaming-related utilities in an amd64 image.
 
-> **Project status:** KikiOS is under active development. The repository contains the build configuration and scripts; check the Actions page for the latest ISO build result.
+> **Project status:** KikiOS is under active development and is not approved for a public stable release. ISO builds are evaluation artifacts only. Do not publish a stable release, stable tag, or public mirror until the maintainer explicitly approves it.
 
 ## Contents
 
@@ -100,7 +100,7 @@ The generated ISO and SHA-256 checksum are copied into `output/`. The filename i
 1. Open the repository's **Actions** tab.
 2. Select **Build KikiOS ISO**.
 3. Choose **Run workflow**.
-4. After completion, download the `KikiOS-ISO` artifact. If the build fails, inspect the `KikiOS-Build-Log` artifact.
+4. After completion, download the run-specific ISO artifact and inspect its checksum and `licensing-report`. Public beta prerelease creation and SourceForge mirroring are separate opt-in actions; stable releases are not created by this workflow.
 
 The workflow badge at the top reflects the latest workflow status.
 
