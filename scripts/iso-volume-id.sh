@@ -13,7 +13,7 @@ BUILD_TOKEN="$(printf '%s' "$BUILD_ID" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-
   echo "Version and build ID must contain alphanumeric characters." >&2
   exit 2
 }
-BUILD_TAIL="$(printf '%s' "$BUILD_TOKEN" | tail -c 9)"
+BUILD_TAIL="$(printf '%s' "$BUILD_TOKEN" | tail -c 8)"
 VERSION_PREFIX="$(printf '%.8s' "$VERSION_TOKEN")"
 IDENTITY_HASH="$(printf '%s' "$VERSION_TOKEN|$BUILD_TOKEN" | sha256sum | cut -c1-6)"
 LABEL="KIKIOS_${VERSION_PREFIX}_B${BUILD_TAIL}_${IDENTITY_HASH}"
