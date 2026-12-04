@@ -1,32 +1,27 @@
 #!/bin/sh
-# Apply KikiOS appearance defaults and keep the standard XFCE desktop usable.
+# Apply KikiOS XFCE appearance and stable desktop defaults.
 set -eu
-
 command -v xfconf-query >/dev/null 2>&1 || exit 0
-
 set_channel() {
-    channel="$1"; property="$2"; type="$3"; value="$4"
-    xfconf-query -c "$channel" -p "$property" --create -t "$type" -s "$value" >/dev/null 2>&1 || true
+  channel="$1"; property="$2"; type="$3"; value="$4"
+  xfconf-query -c "$channel" -p "$property" --create -t "$type" -s "$value" >/dev/null 2>&1 || true
 }
-
 set_channel xsettings /Net/ThemeName string Arc-Dark
 set_channel xsettings /Net/IconThemeName string Papirus-Dark
 set_channel xsettings /Gtk/FontName string "Noto Sans 10"
 set_channel xfwm4 /general/theme string Arc-Dark
 set_channel xfwm4 /general/title_alignment string left
-
-# Use the normal XFCE desktop with its existing KikiOS wallpaper and icons.
-# 0 = no icons; 2 = show file/launcher icons.
 set_channel xfce4-desktop /desktop-icons/style int 2
-
-# Never auto-hide the panel: it is the primary desktop navigation.
-set_channel xfce4-panel /panels/panel-1/autohide-behavior int 0
-
-# Ensure the standard XFCE panel process is running after session startup.
+set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string /usr/share/backgrounds/kikios/kikios-default.png
+set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
+set_channel xfce4-panel /panels/panel-1/autohide-behavior uint 0
+set_channel xfce4-panel /panels/panel-1/position string "p=10;x=0;y=0"
+set_channel xfce4-panel /panels/panel-1/length uint 58
+set_channel xfce4-panel /panels/panel-1/length-adjust bool true
+set_channel xfce4-panel /panels/panel-1/size uint 52
+set_channel xfce4-panel /panels/panel-1/icon-size uint 32
 if command -v xfce4-panel >/dev/null 2>&1; then
-    if xfce4-panel --restart >/dev/null 2>&1; then
-        :
-    else
-        xfce4-panel >/dev/null 2>&1 &
-    fi
+  if ! xfce4-panel --restart >/dev/null 2>&1; then
+    xfce4-panel >/dev/null 2>&1 &
+  fi
 fi
