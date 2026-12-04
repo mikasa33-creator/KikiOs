@@ -7,7 +7,7 @@ import subprocess
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk  # noqa: E402
+from gi.repository import Gtk  # noqa: E402
 
 
 def read_os_release():
@@ -99,7 +99,8 @@ class AboutSystem(Gtk.Window):
         self.add(outer)
 
         heading = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-        logo = Gtk.Image.new_from_icon_name("computer", Gtk.IconSize.DIALOG)
+        logo_path = "/usr/share/pixmaps/kikios-logo.png"
+        logo = Gtk.Image.new_from_file(logo_path) if os.path.isfile(logo_path) else Gtk.Image.new_from_icon_name("computer", Gtk.IconSize.DIALOG)
         logo.set_pixel_size(64)
         heading.pack_start(logo, False, False, 0)
 
