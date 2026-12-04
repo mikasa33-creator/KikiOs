@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+KIKIOS_VERSION_LABEL="${KIKIOS_VERSION:-1.0.0}"
+KIKIOS_VERSION_LABEL="${KIKIOS_VERSION_LABEL//./_}"
+KIKIOS_BUILD_LABEL="${KIKIOS_BUILD_ID:-local}"
+KIKIOS_BUILD_LABEL="${KIKIOS_BUILD_LABEL//[^A-Za-z0-9]/_}"
+KIKIOS_ISO_VOLUME="KIKIOS_${KIKIOS_VERSION_LABEL}_B${KIKIOS_BUILD_LABEL}"
+KIKIOS_ISO_VOLUME="${KIKIOS_ISO_VOLUME:0:32}"
+
 lb config noauto \
   --mode debian \
   --distribution trixie \
@@ -17,6 +24,6 @@ lb config noauto \
   --firmware-chroot false \
   --iso-application "KikiOS Live" \
   --iso-publisher "KikiOS Project" \
-  --iso-volume "KIKIOS_1_0" \
+  --iso-volume "$KIKIOS_ISO_VOLUME" \
   --bootappend-live "boot=live components hostname=kikios username=kiki quiet splash" \
   "${@}"
