@@ -22,6 +22,23 @@ jobs:
           python -m unittest discover -s products/game-assistant/tests -v
       - name: Validate JSON catalog
         run: python -m json.tool products/game-assistant/data/game-profiles/profiles.json >/dev/null
+      - name: Validate XFCE XML and wallpaper defaults
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path("config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml")
+          for path in sorted(root.glob("*.xml")):
+              ET.parse(path)
+              print(f"Valid XML: {path}")
+
+          desktop = ET.parse(root / "xfce4-desktop.xml").getroot()
+          wallpaper = desktop.find(".//property[@name='last-image']")
+          expected = "/usr/share/backgrounds/kikios/kikios-default.png"
+          if wallpaper is None or wallpaper.get("value") != expected:
+              raise SystemExit(f"XFCE default wallpaper must be {expected}")
+          PY
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
