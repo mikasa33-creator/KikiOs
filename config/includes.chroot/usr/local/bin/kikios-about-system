@@ -1,0 +1,158 @@
+#!/usr/bin/python3
+"""KikiOS About System - lightweight GTK3 system information viewer."""
+import os
+import platform
+import shutil
+import subprocess
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk  # noqa: E402
+
+
+def read_os_release():
+    values = {}
+    try:
+        with open("/etc/os-release", encoding="utf-8") as stream:
+            for line in stream:
+                if "=" in line:
+                    key, value = line.rstrip().split("=", 1)
+                    values[key] = value.strip().strip('"')
+    except OSError:
+        pass
+    return values
+
+
+def read_cpu():
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as stream:
+            for line in stream:
+                if line.lower().startswith(("model name", "hardware")):
+                    return line.split(":", 1)[-1].strip()
+    except OSError:
+        pass
+    return platform.processor() or "Tidak diketahui"
+
+
+def read_memory():
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as stream:
+            for line in stream:
+                if line.startswith("MemTotal:"):
+                    kib = int(line.split()[1])
+                    return f"{kib / 1024 / 1024:.1f} GB"
+    except (OSError, ValueError, IndexError):
+        pass
+    return "Tidak diketahui"
+
+
+def read_gpu():
+    try:
+        result = subprocess.run(
+            ["lspci"], check=False, capture_output=True, text=True, timeout=3
+        )
+        for line in result.stdout.splitlines():
+            if any(token in line.lower() for token in ("vga compatible", "3d controller", "display controller")):
+                return line.split(": ", 1)[-1].strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return "Tidak terdeteksi"
+
+
+def format_storage():
+    try:
+        usage = shutil.disk_usage("/")
+        return f"{usage.free / 1024**3:.1f} GB tersedia dari {usage.total / 1024**3:.1f} GB"
+    except OSError:
+        return "Tidak diketahui"
+
+
+def collect_info():
+    release = read_os_release()
+    efi = "UEFI" if os.path.isdir("/sys/firmware/efi") else "Legacy BIOS"
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP") or os.environ.get("DESKTOP_SESSION") or "XFCE"
+    return [
+        ("Sistem operasi", release.get("PRETTY_NAME", "KikiOS")),
+        ("Versi", release.get("VERSION_ID", "1.0")),
+        ("Basis", "Debian GNU/Linux (Trixie)"),
+        ("Desktop", desktop),
+        ("Kernel", platform.release()),
+        ("Arsitektur", platform.machine()),
+        ("Prosesor", read_cpu()),
+        ("Memori", read_memory()),
+        ("Grafis", read_gpu()),
+        ("Penyimpanan root", format_storage()),
+        ("Mode firmware", efi),
+        ("Hostname", platform.node()),
+    ]
+
+
+class AboutSystem(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="About KikiOS")
+        self.set_default_size(620, 560)
+        self.set_border_width(20)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_icon_name("computer")
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        self.add(outer)
+
+        heading = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        logo = Gtk.Image.new_from_icon_name("computer", Gtk.IconSize.DIALOG)
+        logo.set_pixel_size(64)
+        heading.pack_start(logo, False, False, 0)
+
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        name = Gtk.Label()
+        name.set_markup("<span size='xx-large' weight='bold'>KikiOS</span>")
+        name.set_xalign(0)
+        subtitle = Gtk.Label(label="Tiger Shark Cyan • System Information")
+        subtitle.set_xalign(0)
+        subtitle.get_style_context().add_class("dim-label")
+        titles.pack_start(name, False, False, 0)
+        titles.pack_start(subtitle, False, False, 0)
+        heading.pack_start(titles, True, True, 0)
+        outer.pack_start(heading, False, False, 0)
+
+        separator = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
+        outer.pack_start(separator, False, False, 0)
+
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        outer.pack_start(scroller, True, True, 0)
+
+        grid = Gtk.Grid(column_spacing=18, row_spacing=10)
+        grid.set_border_width(6)
+        scroller.add(grid)
+        for index, (label, value) in enumerate(collect_info()):
+            key = Gtk.Label(label=label)
+            key.set_xalign(0)
+            key.set_valign(Gtk.Align.START)
+            key.get_style_context().add_class("dim-label")
+            val = Gtk.Label(label=value)
+            val.set_xalign(0)
+            val.set_selectable(True)
+            val.set_line_wrap(True)
+            val.set_max_width_chars(52)
+            val.set_valign(Gtk.Align.START)
+            grid.attach(key, 0, index, 1, 1)
+            grid.attach(val, 1, index, 1, 1)
+
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        footer.set_halign(Gtk.Align.END)
+        close_button = Gtk.Button.new_with_label("Tutup")
+        close_button.connect("clicked", lambda *_: self.close())
+        footer.pack_end(close_button, False, False, 0)
+        outer.pack_start(footer, False, False, 0)
+
+
+def main():
+    window = AboutSystem()
+    window.connect("destroy", Gtk.main_quit)
+    window.show_all()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()
