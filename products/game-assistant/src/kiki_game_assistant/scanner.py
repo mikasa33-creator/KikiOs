@@ -5,11 +5,13 @@ import os
 MAX_EXECUTABLES = 500
 MAX_VISITED_DIRECTORIES = 10000
 
+
 def scan_file(path: str | Path) -> list[Path]:
     candidate = Path(path).expanduser()
-    if candidate.is_file() and candidate.suffix.lower() == ".exe":
-        return [candidate.resolve()]
-    return []
+    if candidate.is_symlink() or not candidate.is_file() or candidate.suffix.lower() != ".exe":
+        return []
+    return [candidate.resolve()]
+
 
 def scan_folder(path: str | Path) -> list[Path]:
     root = Path(path).expanduser()
@@ -21,8 +23,9 @@ def scan_folder(path: str | Path) -> list[Path]:
         visited += 1
         dirs[:] = [name for name in dirs if not (Path(current) / name).is_symlink()]
         for name in files:
-            if name.lower().endswith(".exe"):
-                found.append(Path(current) / name)
+            candidate = Path(current) / name
+            if name.lower().endswith(".exe") and not candidate.is_symlink() and candidate.is_file():
+                found.append(candidate)
                 if len(found) >= MAX_EXECUTABLES:
                     return sorted(found, key=lambda item: str(item).lower())
         if visited >= MAX_VISITED_DIRECTORIES:
