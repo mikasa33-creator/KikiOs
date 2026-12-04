@@ -366,6 +366,7 @@ if grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' "$SCRIPT_DIR/products/game-assi
   bash "$SCRIPT_DIR/scripts/stage-sharkplay.sh" "$SCRIPT_DIR" "$SCRIPT_DIR/config/includes.chroot"
 else
   log WARN "SharkPlay excluded from ISO: current evaluation license does not permit redistribution."
+  sh "$SCRIPT_DIR/scripts/unstage-sharkplay.sh" "$SCRIPT_DIR/config/includes.chroot"
 fi
 log INFO "Menyiapkan branding Calamares KikiOS..."
 CALAMARES_BRANDING_DIR="${SCRIPT_DIR}/config/includes.chroot/usr/share/kikios/calamares/etc/calamares/branding/kikios"
