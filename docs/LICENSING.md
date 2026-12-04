@@ -16,9 +16,11 @@ This register describes the current project boundaries. It is not a substitute f
 
 KikiOS uses Debian packages and upstream tools such as XFCE, Calamares, Wine, Lutris, GameMode, MangoHud, Mesa, Fastfetch, Conky, and related libraries. Their licenses remain independent of the KikiOS GPL license.
 
-Before each public release:
+Every successful local or Actions ISO build now runs `scripts/generate-iso-package-inventory.sh` against the exact output ISO and writes `output/licensing-report/`. To regenerate it manually, run the same script with the ISO path and a destination directory.
 
-1. Run `scripts/generate-iso-package-inventory.sh FINAL.iso output/licensing-report` against the exact candidate ISO. It records installed package names, versions, source package names, architectures, and whether the package copyright file exists.
+Before any public release:
+
+1. Review the generated inventory for the exact candidate ISO. It records installed package names, versions, source package names, architectures, and whether the package copyright file exists.
 2. Preserve the generated `packages.tsv`, `copyright-notices.tar.gz`, and `INVENTORY-README.txt` alongside the ISO checksum and build metadata.
 3. Treat the inventory as evidence, **not** as an automated license verdict: read each Debian copyright file and identify the applicable license and obligations.
 4. Review redistribution conditions for non-free firmware, codecs, fonts, icon themes, and other non-software assets separately.
