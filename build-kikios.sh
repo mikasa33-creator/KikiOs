@@ -12,7 +12,7 @@ if [[ ! -s "$VERSION_FILE" ]]; then
   echo "[ERROR] VERSION file not found: $VERSION_FILE" >&2
   exit 1
 fi
-KIKIOS_VERSION="${KIKIOS_VERSION:-$(tr -d '\r\n' < "$VERSION_FILE")}" 
+KIKIOS_VERSION="${KIKIOS_VERSION:-$(tr -d '\r\n' < "$VERSION_FILE")}"
 if ! [[ "$KIKIOS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
   echo "[ERROR] Invalid KikiOS version: $KIKIOS_VERSION" >&2
   exit 1
@@ -422,7 +422,7 @@ mapfile -t BUILT_ISOS < <(find "$SCRIPT_DIR" -maxdepth 1 -type f -name "*.iso" -
 
 if [[ "${#BUILT_ISOS[@]}" -ne 1 ]]; then
   log ERROR "Expected exactly one ISO from live-build, found ${#BUILT_ISOS[@]}."
-  printf '%s\\n' "${BUILT_ISOS[@]}" | tee -a "$LOG_FILE"
+  printf '%s\n' "${BUILT_ISOS[@]}" | tee -a "$LOG_FILE"
   exit 1
 fi
 
