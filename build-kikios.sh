@@ -240,7 +240,6 @@ fi
 rm -rf -- "$LOCAL_GRUB_DIR"
 install -d "$LOCAL_GRUB_DIR"
 cp -aL "${GRUB_TEMPLATE_DIR}/." "$LOCAL_GRUB_DIR/"
-install -m 0644 "$KIKIOS_LOGO" "${GRUB_THEME_DIR}/kikios-logo.png"
 
 # Latar GRUB dibuat khusus (bukan aset Plymouth): siluet hiu macan,
 # pola garis cyan, dan ruang gelap di kiri agar teks menu tetap terbaca.
@@ -287,15 +286,6 @@ title-color: "#EAFBFF"
 message-font: "unicode"
 message-color: "#A8DDE5"
 terminal-font: "unicode"
-terminal-box: "terminal_box_*.png"
-
-+ image {
-  left = 96
-  top = 245
-  width = 112
-  height = 112
-  file = "kikios-logo.png"
-}
 
 + label {
   left = 96
@@ -325,7 +315,7 @@ terminal-box: "terminal_box_*.png"
 }
 KIKIOS_GRUB_THEME
 
-for required_file in "${GRUB_THEME_DIR}/theme.txt" "${GRUB_THEME_DIR}/kikios-logo.png" "${GRUB_THEME_DIR}/background.png"; do
+for required_file in "${GRUB_THEME_DIR}/theme.txt" "${GRUB_THEME_DIR}/background.png"; do
   if [[ ! -s "$required_file" ]]; then
     log ERROR "Aset tema GRUB tidak valid: $required_file"
     exit 1
