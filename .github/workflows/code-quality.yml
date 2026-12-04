@@ -58,7 +58,7 @@ jobs:
           grep -Fq 'selected_item_color = "#FF5A65"' build-kikios.sh
           grep -Fq 'item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
           grep -Fq 'selected_item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
-          grep -Fq 'WALLPAPER_TARGET=.*usr/share/backgrounds/kikios' build-kikios.sh
+          grep -Eq 'WALLPAPER_TARGET=.*usr/share/backgrounds/kikios' build-kikios.sh
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
