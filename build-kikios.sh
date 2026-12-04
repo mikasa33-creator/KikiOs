@@ -329,7 +329,7 @@ done
 log INFO "Menyiapkan KikiOS SharkPlay ke dalam filesystem ISO..."
 bash "$SCRIPT_DIR/scripts/stage-sharkplay.sh" "$SCRIPT_DIR" "$SCRIPT_DIR/config/includes.chroot"
 log INFO "Menyiapkan branding Calamares KikiOS..."
-CALAMARES_BRANDING_DIR="${SCRIPT_DIR}/config/includes.chroot/etc/calamares/branding/kikios"
+CALAMARES_BRANDING_DIR="${SCRIPT_DIR}/config/includes.chroot/usr/share/kikios/calamares/etc/calamares/branding/kikios"
 install -d "${CALAMARES_BRANDING_DIR}"
 install -m 0644 "${KIKIOS_LOGO}" "${CALAMARES_BRANDING_DIR}/logo.png"
 install -d "${SCRIPT_DIR}/config/includes.chroot/usr/share/pixmaps"
