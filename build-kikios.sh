@@ -313,6 +313,19 @@ fi
 log INFO "GRUB Tiger Shark Cyan background PNG berhasil dirender."
 
 log INFO "Tema GRUB KikiOS Tiger Shark Cyan siap digunakan."
+log INFO "Memasang wallpaper KikiOS ke filesystem ISO..."
+WALLPAPER_SOURCE="${SCRIPT_DIR}/branding/wallpaper"
+WALLPAPER_TARGET="${SCRIPT_DIR}/config/includes.chroot/usr/share/backgrounds/kikios"
+install -d "${WALLPAPER_TARGET}"
+for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
+  if [[ ! -s "${WALLPAPER_SOURCE}/${wallpaper}" ]]; then
+    log ERROR "Wallpaper wajib tidak ditemukan: ${WALLPAPER_SOURCE}/${wallpaper}"
+    exit 1
+  fi
+  install -m 0644 "${WALLPAPER_SOURCE}/${wallpaper}" "${WALLPAPER_TARGET}/${wallpaper}"
+  log INFO "Wallpaper siap: /usr/share/backgrounds/kikios/${wallpaper}"
+done
+
 log INFO "Menyiapkan KikiOS SharkPlay ke dalam filesystem ISO..."
 bash "$SCRIPT_DIR/scripts/stage-sharkplay.sh" "$SCRIPT_DIR" "$SCRIPT_DIR/config/includes.chroot"
 log INFO "SharkPlay siap dimasukkan ke image live."
