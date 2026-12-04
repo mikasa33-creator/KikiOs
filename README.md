@@ -201,7 +201,7 @@ Planned design direction:
 
 - **Distinctive desktop layout** — develop an original panel, application launcher, workspace flow, and window arrangement.
 - **KikiOS visual language** — establish consistent colors, typography, icon treatment, wallpaper, and UI details.
-- **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, Game Assistant, and other KikiOS tools into a coherent desktop experience.
+- **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, SharkPlay, and other KikiOS tools into a coherent desktop experience.
 - **Beginner-friendly navigation** — make common tasks easy to discover without hiding advanced XFCE controls.
 - **Lightweight by design** — prefer native XFCE/GTK components and avoid heavyweight shell replacements or unnecessary background services.
 - **User choice** — preserve access to standard XFCE settings and allow users to customize their desktop.
