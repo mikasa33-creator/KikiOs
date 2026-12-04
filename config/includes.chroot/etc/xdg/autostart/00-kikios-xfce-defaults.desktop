@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=KikiOS XFCE Defaults
+Comment=Apply KikiOS desktop appearance settings
+Exec=/bin/sh /usr/local/bin/kikios-xfce-defaults
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
