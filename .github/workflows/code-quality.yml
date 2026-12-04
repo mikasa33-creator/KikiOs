@@ -39,12 +39,9 @@ jobs:
           if wallpaper is None or wallpaper.get("value") != expected:
               raise SystemExit(f"XFCE default wallpaper must be {expected}")
 
-          panel = ET.parse(root / "xfce4-panel.xml").getroot()
-          if panel.find(".//property[@name='panel-1']") is None:
-              raise SystemExit("XFCE panel-1 configuration is missing")
-          autohide = panel.find(".//property[@name='autohide-behavior']")
-          if autohide is None or autohide.get("value") != "0":
-              raise SystemExit("XFCE panel must remain visible")
+          panel_override = root / "xfce4-panel.xml"
+          if panel_override.exists():
+              raise SystemExit("Custom XFCE panel override must be absent; use the packaged XFCE default panel")
           PY
       - name: Validate live desktop assets, packages, and GRUB colors
         run: |
@@ -53,7 +50,7 @@ jobs:
           done
           grep -Fqx 'calamares' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
-          grep -Fqx 'xfce4-pulseaudio-plugin' config/package-lists/kiki-desktop.list.chroot
+          ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
           grep -Fq 'selected_item_color = "#FF5A65"' build-kikios.sh
           grep -Fq 'item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
