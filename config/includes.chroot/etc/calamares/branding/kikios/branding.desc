@@ -1,0 +1,34 @@
+---
+componentName: KikiOS
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,620px
+windowPlacement: center
+
+strings:
+  productName: KikiOS
+  shortProductName: KikiOS
+  version: "1.0"
+  shortVersion: "1.0"
+  versionedName: KikiOS 1.0
+  shortVersionedName: KikiOS 1.0
+  bootloaderEntryName: KikiOS
+  productUrl: https://mikasa33-creator.github.io/KikiOs/
+  supportUrl: https://github.com/mikasa33-creator/KikiOs/issues
+  knownIssuesUrl: https://github.com/mikasa33-creator/KikiOs/issues
+  releaseNotesUrl: https://github.com/mikasa33-creator/KikiOs/releases
+
+sidebar: widget
+navigation: widget
+
+images:
+  productLogo: "logo.png"
+  productIcon: "logo.png"
+  productWelcome: "logo.png"
+
+style:
+  SidebarBackground: "#071521"
+  SidebarText: "#EAFBFF"
+  SidebarTextCurrent: "#FFFFFF"
+  SidebarBackgroundCurrent: "#087E98"

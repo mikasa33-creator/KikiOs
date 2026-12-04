@@ -20,6 +20,10 @@ lightdm
 lightdm-gtk-greeter
 # Installer
 calamares
+calamares-settings-debian
+pkexec
+efibootmgr
+btrfs-progs
 # Everyday applications
 thunar
 mousepad
