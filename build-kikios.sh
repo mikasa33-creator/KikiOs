@@ -328,6 +328,16 @@ done
 
 log INFO "Menyiapkan KikiOS SharkPlay ke dalam filesystem ISO..."
 bash "$SCRIPT_DIR/scripts/stage-sharkplay.sh" "$SCRIPT_DIR" "$SCRIPT_DIR/config/includes.chroot"
+log INFO "Menyiapkan branding Calamares KikiOS..."
+CALAMARES_BRANDING_DIR="${SCRIPT_DIR}/config/includes.chroot/etc/calamares/branding/kikios"
+install -d "${CALAMARES_BRANDING_DIR}"
+install -m 0644 "${KIKIOS_LOGO}" "${CALAMARES_BRANDING_DIR}/logo.png"
+if [[ ! -s "${CALAMARES_BRANDING_DIR}/logo.png" ]]; then
+  log ERROR "Logo branding Calamares tidak tersedia."
+  exit 1
+fi
+log INFO "Branding Calamares KikiOS siap."
+
 log INFO "SharkPlay siap dimasukkan ke image live."
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
 # Sumber lokal di config/bootloaders/isolinux dipilih lebih dahulu oleh
