@@ -20,6 +20,28 @@ class LauncherTests(unittest.TestCase):
             self.assertTrue(str(prefix).startswith(directory))
             self.assertIn("sample-game-", prefix.name)
 
+    def test_confirmed_game_shares_prefix_across_launch_executables(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "launcher.exe"
+            second = Path(directory) / "game.exe"
+            first.touch()
+            second.touch()
+            with patch.dict(os.environ, {"XDG_DATA_HOME": directory}):
+                first_prefix = prefix_path(first, "sample-game")
+                second_prefix = prefix_path(second, "sample-game")
+            self.assertEqual(first_prefix, second_prefix)
+
+    def test_manual_games_keep_separate_prefixes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "first.exe"
+            second = Path(directory) / "second.exe"
+            first.touch()
+            second.touch()
+            with patch.dict(os.environ, {"XDG_DATA_HOME": directory}):
+                first_prefix = prefix_path(first, "manual-game")
+                second_prefix = prefix_path(second, "manual-game")
+            self.assertNotEqual(first_prefix, second_prefix)
+
     def test_rejects_symlink_executable(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "real.exe"
