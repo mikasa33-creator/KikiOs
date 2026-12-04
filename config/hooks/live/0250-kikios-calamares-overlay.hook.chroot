@@ -1,0 +1,33 @@
+#!/bin/sh
+# Apply KikiOS branding and installer configuration after Debian packages install.
+set -eu
+
+SOURCE="/usr/share/kikios/calamares"
+
+[ -d "${SOURCE}/etc/calamares" ] || {
+    echo "KikiOS Calamares overlay is missing: ${SOURCE}/etc/calamares" >&2
+    exit 1
+}
+[ -s "${SOURCE}/usr/lib/os-release" ] || {
+    echo "KikiOS os-release overlay is missing." >&2
+    exit 1
+}
+[ -s "${SOURCE}/usr/share/applications/calamares-install-debian.desktop" ] || {
+    echo "KikiOS Calamares desktop launcher is missing." >&2
+    exit 1
+}
+
+install -d /etc/calamares
+cp -a "${SOURCE}/etc/calamares/." /etc/calamares/
+
+install -d /usr/share/applications
+install -m 0644 "${SOURCE}/usr/share/applications/calamares-install-debian.desktop" \
+    /usr/share/applications/calamares-install-debian.desktop
+
+install -m 0644 "${SOURCE}/usr/lib/os-release" /usr/lib/os-release
+
+test -s /etc/calamares/settings.conf
+test -s /etc/calamares/branding/kikios/branding.desc
+test -s /etc/calamares/modules/welcome.conf
+test -s /etc/calamares/modules/packages.conf
+echo "KikiOS Calamares configuration applied."
