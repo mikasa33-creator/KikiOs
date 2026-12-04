@@ -90,8 +90,8 @@ def collect_info():
 class AboutSystem(Gtk.Window):
     def __init__(self):
         super().__init__(title="About KikiOS")
-        self.set_default_size(620, 560)
-        self.set_border_width(20)
+        self.set_default_size(500, 440)
+        self.set_border_width(16)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("computer")
 
@@ -101,7 +101,7 @@ class AboutSystem(Gtk.Window):
         heading = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         logo_path = "/usr/share/pixmaps/kikios-logo.png"
         logo = Gtk.Image.new_from_file(logo_path) if os.path.isfile(logo_path) else Gtk.Image.new_from_icon_name("computer", Gtk.IconSize.DIALOG)
-        logo.set_pixel_size(64)
+        logo.set_pixel_size(52)
         heading.pack_start(logo, False, False, 0)
 
         titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)

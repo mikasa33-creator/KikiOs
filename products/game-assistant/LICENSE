@@ -1,13 +1,15 @@
-KIKIOS SHARKPLAY — PROPRIETARY EVALUATION LICENSE
+KIKIOS SHARKPLAY — PROPRIETARY LICENSE WITH OFFICIAL KIKIOS ISO REDISTRIBUTION PERMISSION
 
 Copyright (c) 2026 KikiOS Project. All rights reserved.
 
-This prototype and its accompanying source code are proprietary. The copyright holder grants the recipient a limited, non-exclusive, non-transferable license to download, inspect, run, and modify a local copy solely for personal evaluation and testing.
+The SharkPlay application and its first-party game profiles are proprietary. The copyright holder grants KikiOS Project and its authorized distribution mirrors a worldwide, non-exclusive, royalty-free permission to reproduce, package, install, and distribute the unmodified SharkPlay component solely as an integrated part of official KikiOS ISO images. This permission includes distribution of those official ISO images through project-controlled websites, repositories, and mirrors.
 
-You may not redistribute this software or modified copies, sublicense it, sell it, or use it as the basis of a competing product without prior written permission from the copyright holder.
+Recipients of an official KikiOS ISO may install and run the bundled SharkPlay component on their KikiOS system for personal use and evaluation. This license does not grant recipients permission to redistribute SharkPlay separately, publish modified copies, sublicense it, sell it, or use it as the basis of a competing product.
 
-This prototype is provided AS IS, without warranty of any kind, express or implied. The copyright holder is not liable for damages arising from its use.
+The permission above is limited to SharkPlay and first-party content owned by the copyright holder. Third-party software, game data, game files, artwork, trademarks, and compatibility resources remain subject to their respective owners' terms. This license does not grant rights to bundle or redistribute third-party game files or assets.
 
-Third-party dependencies remain under their own licenses. This license does not change or replace those licenses.
+The source code remains proprietary. No rights are granted except those expressly stated in this license.
 
-This evaluation license is interim and may be replaced by a commercial end-user license before public release.
+This component is provided AS IS, without warranty of any kind, express or implied. The copyright holder is not liable for damages arising from its use.
+
+KIKIOS-ISO-REDISTRIBUTION: ALLOWED

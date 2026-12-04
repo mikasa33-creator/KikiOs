@@ -10,7 +10,7 @@ This document describes the intended direction. It does not retroactively change
 | --- | --- |
 | KikiOS base, build scripts, system configuration | GPL-3.0-only |
 | KikiFetch and KikiMonitor | Keep under their existing file-level license; do not assume a license change |
-| KikiOS SharkPlay (future standalone application) | Proprietary, under a separate EULA |
+| KikiOS SharkPlay | Proprietary, with a limited grant allowing inclusion only in official KikiOS ISO images |
 | SharkPlay compatibility profiles/database (first-party content) | Proprietary terms, with third-party data and attribution handled separately |
 | SharkPlay advanced automation or recommendation engine | Proprietary, if implemented as a separately licensed component |
 | KikiOS Prism desktop experience and Kiki Control Center (future components) | May be proprietary, under separate component-specific terms |
@@ -52,17 +52,13 @@ A proprietary license should define permissions for installation, use, copying, 
 - It does not grant exclusive ownership of game titles, game files, trademarks, or third-party compatibility tools.
 - It does not establish a registered trademark for KikiOS.
 
-## 5. Current SharkPlay redistribution restriction
+## 5. Current SharkPlay ISO permission
 
-The current `products/game-assistant/LICENSE` is a **Proprietary Evaluation License**. It permits local personal evaluation and testing, but expressly prohibits redistribution of the application or modified copies without prior written permission. Therefore:
+The current `products/game-assistant/LICENSE` grants KikiOS Project and its authorized distribution mirrors permission to distribute the unmodified SharkPlay component only as an integrated part of official KikiOS ISO images. Recipients may install and run the bundled copy for personal use. The license does not grant standalone redistribution, resale, sublicensing, or redistribution of modified copies.
 
-- Do not bundle SharkPlay source or binaries into public KikiOS ISO images, GitHub Releases, or mirrors under the current license.
-- The standard ISO build skips SharkPlay unless its component license is deliberately replaced with terms that explicitly permit the intended ISO redistribution.
-- The staging script requires the exact marker `KIKIOS-ISO-REDISTRIBUTION: ALLOWED` in the component license. Adding that marker is a maintainer attestation and must only happen after the license text actually grants the required redistribution rights.
-- This marker does not override third-party licenses or authorize bundling external game files, runner downloads, or proprietary assets.
-- Keep SharkPlay available as a separate evaluation product until its redistribution and commercial EULA terms are reviewed.
+The standard ISO build stages SharkPlay only when its license contains the exact marker `KIKIOS-ISO-REDISTRIBUTION: ALLOWED`. The marker is a build-gate attestation and is valid only while the actual license text grants the stated ISO-only permission. It does not override third-party licenses or authorize bundling external game files, runner downloads, or proprietary assets.
 
-The restriction is intentional: a public ISO build must not silently distribute a component whose own license forbids redistribution.
+Keep SharkPlay proprietary and isolated from GPL-licensed KikiOS Core. Review all dependencies and third-party data before each candidate distribution.
 
 ## 6. Legal review
 
