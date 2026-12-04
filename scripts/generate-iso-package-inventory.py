@@ -38,12 +38,18 @@ def main():
         copyright_path = rootfs / "usr/share/doc" / name / "copyright"
         exists = copyright_path.is_file()
         source = pkg.get("source", name).split(" (", 1)[0]
+        license_declarations = ""
+        if exists:
+            notice_text = copyright_path.read_text(encoding="utf-8", errors="replace")
+            declared = sorted(set(re.findall(r"(?m)^License:\\s*(.+?)\\s*$", notice_text)))
+            license_declarations = "; ".join(declared)
         rows.append({
             "package": name,
             "version": pkg["version"],
             "source": source,
             "architecture": pkg.get("architecture", ""),
             "copyright_notice": "present" if exists else "missing",
+            "license_declarations": license_declarations,
             "copyright_path": f"/usr/share/doc/{name}/copyright" if exists else "",
         })
         if exists:
@@ -51,7 +57,7 @@ def main():
     inventory = output / "packages.tsv"
     with inventory.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]) if rows else [
-            "package", "version", "source", "architecture", "copyright_notice", "copyright_path"
+            "package", "version", "source", "architecture", "copyright_notice", "license_declarations", "copyright_path"
         ], delimiter="\t")
         writer.writeheader()
         writer.writerows(rows)
