@@ -241,8 +241,7 @@ terminal-box: "terminal_box_*.png"
   height = 230
   item_font = "unicode"
   item_color = "#D7EAF0"
-  selected_item_color = "#071521"
-  selected_item_pixmap_style = "selected_*.png"
+  selected_item_color = "#48E9F3"
   item_height = 38
   item_padding = 8
   icon_width = 0
