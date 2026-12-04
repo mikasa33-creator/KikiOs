@@ -53,7 +53,15 @@ jobs:
             echo "::error::release_tag harus menggunakan format versi, contoh v0.1.0-beta.1."
             exit 1
           fi
-          echo "Input valid: minimum disk ${MIN_FREE_GB} GB, retensi artifact ${RETENTION_DAYS} hari, release tag ${RELEASE_TAG}."
+          VERSION="$(cat VERSION)"
+          if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "::error::File VERSION tidak menggunakan format versi yang valid."
+            exit 1
+          fi
+          BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT}"
+          echo "KIKIOS_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "KIKIOS_BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
+          echo "Input valid: KikiOS $VERSION build $BUILD_ID, minimum disk ${MIN_FREE_GB} GB, retensi artifact ${RETENTION_DAYS} hari, release tag ${RELEASE_TAG}."
 
       - name: Bebaskan ruang disk runner
         run: |
@@ -77,9 +85,11 @@ jobs:
       - name: Jalankan build KikiOS
         env:
           MIN_FREE_GB: "${{ inputs.min_free_gb }}"
+          KIKIOS_VERSION: "${{ env.KIKIOS_VERSION }}"
+          KIKIOS_BUILD_ID: "${{ env.KIKIOS_BUILD_ID }}"
         run: |
           chmod +x build-kikios.sh
-          sudo MIN_FREE_GB="$MIN_FREE_GB" ./build-kikios.sh
+          sudo env MIN_FREE_GB="$MIN_FREE_GB" KIKIOS_VERSION="$KIKIOS_VERSION" KIKIOS_BUILD_ID="$KIKIOS_BUILD_ID" ./build-kikios.sh
 
       - name: Kembalikan kepemilikan hasil build ke runner
         if: always()
@@ -92,10 +102,11 @@ jobs:
         if: success()
         run: |
           shopt -s nullglob
-          isos=(output/*.iso)
+          iso_pattern="output/KikiOS-${KIKIOS_VERSION}-Build${KIKIOS_BUILD_ID}-*-amd64.iso"
+          isos=( $iso_pattern )
           if [ "${#isos[@]}" -ne 1 ]; then
-            echo "::error::Diharapkan tepat satu file ISO di output/, ditemukan ${#isos[@]}."
-            printf '%s\n' "${isos[@]}"
+            echo "::error::Expected exactly one ISO for this build: ${iso_pattern}; found ${#isos[@]}."
+            printf "%s\n" "${isos[@]}"
             exit 1
           fi
           iso="${isos[0]}"
@@ -144,10 +155,10 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: KikiOS-ISO
+          name: KikiOS-ISO-${{ env.KIKIOS_VERSION }}-Build${{ github.run_number }}-A${{ github.run_attempt }}
           path: |
-            output/*.iso
-            output/*.sha256
+            ${{ env.ISO_FILE }}
+            ${{ env.ISO_FILE }}.sha256
             kikios-build.log
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
