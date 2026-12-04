@@ -277,8 +277,7 @@ terminal-font: "unicode"
   height = 330
   item_font = "unicode"
   item_color = "#FF5A65"
-  selected_item_color = "#FF5A65"
-  selected_item_pixmap_style = "select_*.png"
+  selected_item_color = "#55EAF2"
   item_height = 48
   item_padding = 10
   icon_width = 0
