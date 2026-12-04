@@ -10,6 +10,11 @@ for value in "$one" "$two" "$three"; do
 done
 [ "$one" != "$two" ]
 [ "$one" != "$three" ]
+long="$(sh "$ROOT/scripts/iso-volume-id.sh" 12345678901234567890.0.0 12345678901234567890-attempt-123)"
+long_other="$(sh "$ROOT/scripts/iso-volume-id.sh" 12345678901234567890.0.0 12345678901234567890-attempt-124)"
+[ "${#long}" -eq 32 ]
+[ "${#long_other}" -eq 32 ]
+[ "$long" != "$long_other" ]
 if sh "$ROOT/scripts/iso-volume-id.sh" "" 1 >/dev/null 2>&1; then
   echo "Empty version should fail." >&2
   exit 1
