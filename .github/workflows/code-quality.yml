@@ -18,7 +18,7 @@ jobs:
         env:
           PYTHONPATH: products/game-assistant/src
         run: |
-          python -m compileall -q products/game-assistant/src products/game-assistant/tests config/includes.chroot/usr/local/bin/kikios-about-system
+          python -m compileall -q products/game-assistant/src products/game-assistant/tests
           python -m unittest discover -s products/game-assistant/tests -v
       - name: Validate JSON catalog
         run: python -m json.tool products/game-assistant/data/game-profiles/profiles.json >/dev/null
@@ -52,6 +52,8 @@ jobs:
           grep -Fqx 'calamares-settings-debian' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'pkexec' config/package-lists/kiki-desktop.list.chroot
           test -s config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
+          ruby -e 'require "yaml"; YAML.load_file(ARGV[0]); YAML.load_file(ARGV[1])' config/includes.chroot/etc/calamares/settings.conf config/includes.chroot/etc/calamares/branding/kikios/branding.desc
+          grep -Fq 'CALAMARES_BRANDING_DIR' build-kikios.sh
           test -s config/includes.chroot/usr/local/bin/kikios-about-system
           python -c "import ast; ast.parse(open('config/includes.chroot/usr/local/bin/kikios-about-system', encoding='utf-8').read())"
           grep -Fqx 'Exec=pkexec /usr/bin/calamares' config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
