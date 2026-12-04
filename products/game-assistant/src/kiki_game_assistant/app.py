@@ -1,4 +1,4 @@
-"""GTK4 interface for the KikiOS Game Assistant MVP."""
+"""GTK4 interface for KikiOS SharkPlay."""
 from __future__ import annotations
 import gi
 gi.require_version("Gtk", "4.0")
@@ -18,7 +18,7 @@ class GameAssistant(Gtk.Application):
             self.window.present()
             return
         self.window = Gtk.ApplicationWindow(application=self)
-        self.window.set_title("KikiOS Game Assistant")
+        self.window.set_title("KikiOS SharkPlay")
         self.window.set_default_size(820, 560)
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         root.set_margin_top(18)
@@ -26,7 +26,7 @@ class GameAssistant(Gtk.Application):
         root.set_margin_start(18)
         root.set_margin_end(18)
         self.window.set_child(root)
-        title = Gtk.Label(label="Game Assistant")
+        title = Gtk.Label(label="SharkPlay")
         title.add_css_class("title-1")
         title.set_xalign(0)
         root.append(title)
