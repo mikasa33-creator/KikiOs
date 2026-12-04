@@ -59,7 +59,6 @@ jobs:
             exit 1
           fi
           BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT}"
-          echo "KIKIOS_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "KIKIOS_BUILD_ID=$BUILD_ID" >> "$GITHUB_ENV"
           echo "Input valid: KikiOS $VERSION build $BUILD_ID, minimum disk ${MIN_FREE_GB} GB, retensi artifact ${RETENTION_DAYS} hari, release tag ${RELEASE_TAG}."
 
@@ -85,11 +84,10 @@ jobs:
       - name: Jalankan build KikiOS
         env:
           MIN_FREE_GB: "${{ inputs.min_free_gb }}"
-          KIKIOS_VERSION: "${{ env.KIKIOS_VERSION }}"
           KIKIOS_BUILD_ID: "${{ env.KIKIOS_BUILD_ID }}"
         run: |
           chmod +x build-kikios.sh
-          sudo env MIN_FREE_GB="$MIN_FREE_GB" KIKIOS_VERSION="$KIKIOS_VERSION" KIKIOS_BUILD_ID="$KIKIOS_BUILD_ID" ./build-kikios.sh
+          sudo env MIN_FREE_GB="$MIN_FREE_GB" KIKIOS_BUILD_ID="$KIKIOS_BUILD_ID" ./build-kikios.sh
 
       - name: Kembalikan kepemilikan hasil build ke runner
         if: always()
@@ -102,7 +100,9 @@ jobs:
         if: success()
         run: |
           shopt -s nullglob
-          iso_pattern="output/KikiOS-${KIKIOS_VERSION}-Build${KIKIOS_BUILD_ID}-*-amd64.iso"
+          VERSION="$(cat VERSION)"
+          BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT}"
+          iso_pattern="output/KikiOS-${VERSION}-Build${BUILD_ID}-*-amd64.iso"
           isos=( $iso_pattern )
           if [ "${#isos[@]}" -ne 1 ]; then
             echo "::error::Expected exactly one ISO for this build: ${iso_pattern}; found ${#isos[@]}."
@@ -155,10 +155,10 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: KikiOS-ISO-${{ env.KIKIOS_VERSION }}-Build${{ github.run_number }}-A${{ github.run_attempt }}
+          name: KikiOS-ISO-Build${{ github.run_number }}-A${{ github.run_attempt }}
           path: |
-            output/KikiOS-${{ env.KIKIOS_VERSION }}-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso
-            output/KikiOS-${{ env.KIKIOS_VERSION }}-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso.sha256
+            output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso
+            output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso.sha256
             kikios-build.log
           if-no-files-found: error
           retention-days: ${{ inputs.retention_days }}
