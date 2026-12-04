@@ -1,12 +1,34 @@
 #!/bin/sh
 set -eu
+
 THEME_DIR="/usr/share/plymouth/themes/kikios"
 CONF_DIR="/etc/plymouth"
-command -v rsvg-convert >/dev/null 2>&1 || { echo "librsvg2-bin is required." >&2; exit 1; }
+
+command -v rsvg-convert >/dev/null 2>&1 || {
+    echo "librsvg2-bin is required to render the KikiOS Plymouth assets." >&2
+    exit 1
+}
+[ -s "${THEME_DIR}/kikios.plymouth" ] || {
+    echo "KikiOS Plymouth theme descriptor is missing." >&2
+    exit 1
+}
+[ -s "${THEME_DIR}/kikios.script" ] || {
+    echo "KikiOS Plymouth script is missing." >&2
+    exit 1
+}
+
 for svg in "${THEME_DIR}"/*.svg; do
     [ -f "$svg" ] || continue
     rsvg-convert "$svg" -o "${svg%.svg}.png"
 done
+
+for asset in background.png fin-left.png fin-right.png progress-track.png progress-fill.png; do
+    [ -s "${THEME_DIR}/$asset" ] || {
+        echo "Plymouth asset was not rendered: $asset" >&2
+        exit 1
+    }
+done
+
 install -d "${CONF_DIR}"
 cat > "${CONF_DIR}/plymouthd.conf" <<'EOF'
 [Daemon]
@@ -14,4 +36,12 @@ Theme=kikios
 ShowDelay=0
 DeviceScale=1
 EOF
-update-initramfs -u -k all
+
+# Rebuild every installed initramfs so the selected theme and rendered assets
+# are available before the real root filesystem is mounted.
+if command -v update-initramfs >/dev/null 2>&1; then
+    update-initramfs -u -k all
+else
+    echo "update-initramfs is required to embed the KikiOS splash theme." >&2
+    exit 1
+fi
