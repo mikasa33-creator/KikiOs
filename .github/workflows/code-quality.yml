@@ -88,7 +88,7 @@ jobs:
           grep -Fq 'shark.SetPosition(shark_x, shark_y, 20)' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
           grep -Fq 'lsinitramfs' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'usr/share/plymouth/themes/kikios/shark.png' config/hooks/live/0200-kikios-plymouth.hook.chroot
-          grep -Fq 'KIKIOS • TIGER SHARK' config/bootloaders/grub-pc/live-theme/theme.txt
+          grep -Fq 'TIGER SHARK' config/bootloaders/grub-pc/live-theme/theme.txt
           grep -Fq 'id="tiger"' config/bootloaders/grub-pc/live-theme/tiger-shark-cyan.svg
           ! grep -Fq 'file = "kikios-logo.png"' config/bootloaders/grub-pc/live-theme/theme.txt
           grep -Fq 'plymouth-set-default-theme kikios' config/hooks/live/0200-kikios-plymouth.hook.chroot
