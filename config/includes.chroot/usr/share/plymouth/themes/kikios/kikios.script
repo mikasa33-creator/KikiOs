@@ -1,22 +1,38 @@
 Window.SetBackgroundTopColor(0.0, 0.02, 0.08);
 Window.SetBackgroundBottomColor(0.0, 0.02, 0.08);
+
 w = Window.GetWidth();
 h = Window.GetHeight();
+
 bg = Sprite(Image("background.png").Scale(w, h));
 bg.SetPosition(0, 0, 0);
-left_fin = Sprite(Image("fin-left.png"));
-right_fin = Sprite(Image("fin-right.png"));
+
+shark = Sprite(Image("shark.png").Scale(w * 0.58, h * 0.34));
+shark.SetZ(20);
+
+left_fin = Sprite(Image("fin-left.png").Scale(w * 0.12, h * 0.12));
+right_fin = Sprite(Image("fin-right.png").Scale(w * 0.12, h * 0.12));
 left_fin.SetZ(10);
 right_fin.SetZ(10);
+
 fun refresh_callback ()
 {
     t = Plymouth.GetTime();
-    bob_left = Math.Sin(t * 3.8) * 24;
-    bob_right = Math.Sin(t * 3.8 + 1.4) * 24;
-    drift_left = Math.Sin(t * 1.8) * 16;
-    drift_right = Math.Sin(t * 1.8 + 1.4) * 16;
-    left_fin.SetPosition(w * 0.015 + drift_left, h * 0.34 + bob_left, 10);
-    right_fin.SetPosition(w - 260 - w * 0.015 - drift_right, h * 0.34 + bob_right, 10);
+
+    // A clearly visible swimming cycle: forward/back drift plus a gentle body bob.
+    swim = Math.Sin(t * 0.82) * w * 0.055;
+    bob = Math.Sin(t * 2.15) * h * 0.025;
+    shark_x = w * 0.30 + swim;
+    shark_y = h * 0.39 + bob;
+    shark.SetPosition(shark_x, shark_y, 20);
+
+    // Small fin silhouettes pulse independently to add depth to the motion.
+    fin_left_x = w * 0.035 + Math.Sin(t * 1.35) * w * 0.018;
+    fin_right_x = w * 0.84 + Math.Sin(t * 1.35 + 1.8) * w * 0.018;
+    fin_y = h * 0.73 + Math.Sin(t * 2.7) * h * 0.035;
+    left_fin.SetPosition(fin_left_x, fin_y, 10);
+    right_fin.SetPosition(fin_right_x, fin_y - h * 0.06, 10);
 }
+
 Plymouth.SetRefreshFunction(refresh_callback);
 refresh_callback();
