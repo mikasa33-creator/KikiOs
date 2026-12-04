@@ -111,6 +111,16 @@ jobs:
           grep -Fq 'item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
           grep -Fq 'selected_item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
           grep -Eq 'WALLPAPER_TARGET=.*usr/share/backgrounds/kikios' build-kikios.sh
+      - name: Validate ISO version metadata and packaging policy
+        run: |
+          version="$(cat VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "Invalid VERSION file: $version" >&2
+            exit 1
+          fi
+          grep -Fq 'KikiOS-${KIKIOS_VERSION}-Build${KIKIOS_BUILD_ID}-${BUILD_DATE_UTC}-amd64.iso' build-kikios.sh
+          grep -Fq -- '--iso-volume "$KIKIOS_ISO_VOLUME"' auto/config
+          grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' scripts/stage-sharkplay.sh
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
@@ -122,7 +132,7 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/fastfetch
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
           sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
-      - name: Validate SharkPlay ISO staging
+      - name: Validate SharkPlay redistribution guard
         run: sh scripts/test-sharkplay-staging.sh
       - name: Check executable file modes
         run: |

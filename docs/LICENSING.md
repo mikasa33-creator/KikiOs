@@ -1,0 +1,45 @@
+# KikiOS third-party licensing and distribution checklist
+
+This register describes the current project boundaries. It is not a substitute for the copyright and license notices shipped by upstream projects.
+
+## First-party components
+
+| Component | Current terms | Distribution rule |
+| --- | --- | --- |
+| KikiOS Core, build scripts, and system configuration | GPL-3.0-only | Preserve GPL notices and provide corresponding source when distributing covered binaries. |
+| KikiOS original wallpapers and decorative artwork | CC BY 4.0, subject to per-file notices | Attribution is required; third-party artwork is excluded from this grant. |
+| KikiOS name and official logo | Project identity policy in `BRANDING.md` | Not granted under GPL or CC BY 4.0; do not imply endorsement of derivatives. |
+| SharkPlay application and first-party profiles | Proprietary Evaluation License | Local evaluation only; do not bundle in public ISO or redistribute unless the license is updated to grant that permission. |
+| Prism and future standalone products | Not yet released/licensed | Do not describe planned components as already proprietary or released. |
+
+## Third-party software included in the ISO
+
+KikiOS uses Debian packages and upstream tools such as XFCE, Calamares, Wine, Lutris, GameMode, MangoHud, Mesa, Fastfetch, Conky, and related libraries. Their licenses remain independent of the KikiOS GPL license.
+
+Before each public release:
+
+1. Generate a package inventory from the final ISO/root filesystem (package name, exact version, source package, and license).
+2. Preserve Debian package copyright files under `/usr/share/doc/*/copyright` and upstream NOTICE files.
+3. Review redistribution conditions for non-free firmware, codecs, fonts, icon themes, and other non-software assets separately.
+4. Confirm package-specific source-offer or attribution obligations and document the source corresponding to the exact release.
+5. Check every bundled application, library, plugin, font, icon, wallpaper, and logo; do not infer a license from its file extension or repository location.
+6. Record exceptions and remove any asset whose redistribution terms cannot be established.
+
+## SharkPlay ISO packaging gate
+
+The current SharkPlay evaluation license prohibits redistribution. The standard ISO build therefore skips SharkPlay. Its staging script only proceeds when the component license contains the explicit line:
+
+`KIKIOS-ISO-REDISTRIBUTION: ALLOWED`
+
+That line is a maintainer attestation, not a license by itself. It may only be added after the actual component license grants redistribution in the intended ISO, mirror, and release channels. It does not override third-party dependency licenses.
+
+## Release evidence
+
+For each ISO release, retain:
+
+- ISO SHA-256 checksum and exact build identifier.
+- Debian package inventory and corresponding copyright/NOTICE material.
+- Version of this licensing register used for the release.
+- A record of proprietary components intentionally included and the license permission covering their redistribution.
+
+This document is an engineering compliance checklist, not legal advice. Obtain qualified legal review before commercial distribution or when combining proprietary components with copyleft libraries.

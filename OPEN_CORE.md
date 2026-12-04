@@ -52,6 +52,18 @@ A proprietary license should define permissions for installation, use, copying, 
 - It does not grant exclusive ownership of game titles, game files, trademarks, or third-party compatibility tools.
 - It does not establish a registered trademark for KikiOS.
 
-## 5. Legal review
+## 5. Current SharkPlay redistribution restriction
+
+The current `products/game-assistant/LICENSE` is a **Proprietary Evaluation License**. It permits local personal evaluation and testing, but expressly prohibits redistribution of the application or modified copies without prior written permission. Therefore:
+
+- Do not bundle SharkPlay source or binaries into public KikiOS ISO images, GitHub Releases, or mirrors under the current license.
+- The standard ISO build skips SharkPlay unless its component license is deliberately replaced with terms that explicitly permit the intended ISO redistribution.
+- The staging script requires the exact marker `KIKIOS-ISO-REDISTRIBUTION: ALLOWED` in the component license. Adding that marker is a maintainer attestation and must only happen after the license text actually grants the required redistribution rights.
+- This marker does not override third-party licenses or authorize bundling external game files, runner downloads, or proprietary assets.
+- Keep SharkPlay available as a separate evaluation product until its redistribution and commercial EULA terms are reviewed.
+
+The restriction is intentional: a public ISO build must not silently distribute a component whose own license forbids redistribution.
+
+## 6. Legal review
 
 This is a project-planning document, not legal advice. Before distributing a proprietary component that interacts with or bundles GPL software, review the actual architecture and dependencies with a qualified software-licensing professional.

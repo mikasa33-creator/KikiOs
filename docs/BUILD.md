@@ -27,8 +27,10 @@ Script akan memeriksa ruang disk, membersihkan direktori hasil build yang dikena
 
 Hasil yang diharapkan:
 
-- ISO berada di direktori `output/`.
+- ISO dan checksum SHA-256 berada di direktori `output/`.
 - Log lengkap berada di `kikios-build.log`.
+- Nama ISO mengikuti pola `KikiOS-<VERSION>-Build<run>-A<attempt>-<UTC-date>-amd64.iso`. Versi utama dibaca dari `VERSION`; GitHub Actions memakai nomor run dan attempt, sedangkan build lokal memakai timestamp.
+- ISO versi sebelumnya di `output/` dipertahankan.
 
 Nama ISO mengikuti konfigurasi live-build; jangan mengasumsikan nama file tertentu.
 

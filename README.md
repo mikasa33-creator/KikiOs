@@ -32,6 +32,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 - [KikiFetch and KikiMonitor](#kikifetch-and-kikimonitor)
 - [Support the project](#support-the-project)
 - [Open-core licensing plan](OPEN_CORE.md)
+- [Third-party licensing checklist](docs/LICENSING.md)
 - [License and acknowledgements](#license-and-acknowledgements)
 
 ## Highlights
@@ -90,7 +91,7 @@ cd KikiOs
 sudo ./build-kikios.sh
 ```
 
-The generated ISO file is copied into the `output/` directory. Its exact filename is determined by `live-build`.
+The generated ISO and SHA-256 checksum are copied into `output/`. The filename is generated from `VERSION`, the GitHub Actions run number and rerun attempt, and the UTC build date. Example: `KikiOS-1.0.0-Build38-A1-20261204-amd64.iso`. Previous versioned ISO files are preserved; each Actions run uploads only its own ISO. Local builds use a timestamp-based build ID.
 
 **Important:** `auto/build` is an internal live-build hook. Use `build-kikios.sh` as the project entry point.
 
@@ -297,7 +298,7 @@ The KikiOS project-authored build scripts, configuration, and related source cod
 
 KikiOS includes or builds upon third-party projects and packages. Those components remain under their respective licenses and copyrights; this repository's license does not replace them. KikiOS branding assets are project identity materials and should not be assumed to be third-party software. See [BRANDING.md](BRANDING.md) for the separate artwork and identity-use policy.
 
-KikiOS plans to follow an **open-core** model: the base system and selected utilities remain open source, while future standalone products such as KikiOS SharkPlay and Prism components may use separate proprietary licenses. This plan does not change the license of existing files or grant proprietary status to anything that has not been separately licensed. See [OPEN_CORE.md](OPEN_CORE.md) for the planned boundaries and release requirements.
+KikiOS plans to follow an **open-core** model: the base system and selected utilities remain open source, while future standalone products such as KikiOS SharkPlay and Prism components may use separate proprietary licenses. This plan does not change the license of existing files or grant proprietary status to anything that has not been separately licensed. See [OPEN_CORE.md](OPEN_CORE.md) for the planned boundaries and release requirements, and [docs/LICENSING.md](docs/LICENSING.md) for the third-party distribution checklist.
 
 KikiOS is an independent project and is **not affiliated with or endorsed by the Debian project**. Debian and the Debian logo are trademarks of Software in the Public Interest, Inc.
 
