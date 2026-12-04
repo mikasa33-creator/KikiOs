@@ -51,18 +51,20 @@ jobs:
           grep -Fqx 'calamares' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'calamares-settings-debian' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'pkexec' config/package-lists/kiki-desktop.list.chroot
-          test -s config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
-          ruby -e 'require "yaml"; YAML.load_file(ARGV[0]); YAML.load_file(ARGV[1])' config/includes.chroot/etc/calamares/settings.conf config/includes.chroot/etc/calamares/branding/kikios/branding.desc
+          test -s config/includes.chroot/usr/share/kikios/calamares/usr/share/applications/calamares-install-debian.desktop
+          ruby -e 'require "yaml"; YAML.load_file(ARGV[0]); YAML.load_file(ARGV[1])' config/includes.chroot/usr/share/kikios/calamares/etc/calamares/settings.conf config/includes.chroot/usr/share/kikios/calamares/etc/calamares/branding/kikios/branding.desc
           grep -Fq 'CALAMARES_BRANDING_DIR' build-kikios.sh
+          test -s config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
+          grep -Fq 'cp -a' config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
           test -s config/includes.chroot/usr/local/bin/kikios-about-system
           python -c "import ast; ast.parse(open('config/includes.chroot/usr/local/bin/kikios-about-system', encoding='utf-8').read())"
-          grep -Fqx 'Exec=calamares-install-debian' config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
+          grep -Fqx 'Exec=calamares-install-debian' config/includes.chroot/usr/share/kikios/calamares/usr/share/applications/calamares-install-debian.desktop
           test -s config/includes.chroot/usr/share/applications/kikios-about-system.desktop
-          test -s config/includes.chroot/usr/lib/os-release
-          test -s config/includes.chroot/etc/calamares/modules/welcome.conf
-          test -s config/includes.chroot/etc/calamares/modules/packages.conf
+          test -s config/includes.chroot/usr/share/kikios/calamares/usr/lib/os-release
+          test -s config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/welcome.conf
+          test -s config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
           test -s branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png
-          grep -Fq 'calamares' config/includes.chroot/etc/calamares/modules/packages.conf
+          grep -Fq "- 'calamares'" config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
