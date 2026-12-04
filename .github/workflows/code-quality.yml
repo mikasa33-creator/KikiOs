@@ -54,6 +54,7 @@ jobs:
           test -s config/includes.chroot/usr/share/kikios/calamares/usr/share/applications/calamares-install-debian.desktop
           ruby -e 'require "yaml"; YAML.load_file(ARGV[0]); YAML.load_file(ARGV[1])' config/includes.chroot/usr/share/kikios/calamares/etc/calamares/settings.conf config/includes.chroot/usr/share/kikios/calamares/etc/calamares/branding/kikios/branding.desc
           grep -Fq 'CALAMARES_BRANDING_DIR' build-kikios.sh
+          grep -Fq 'kikios-logo.png' build-kikios.sh
           test -s config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
           grep -Fq 'cp -a' config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
           test -s config/includes.chroot/usr/local/bin/kikios-about-system
@@ -64,7 +65,7 @@ jobs:
           test -s config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/welcome.conf
           test -s config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
           test -s branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png
-          grep -Fq "- 'calamares'" config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
+          grep -Fq -- "- 'calamares'" config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
@@ -81,6 +82,7 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
           sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
           sh -n config/includes.chroot/usr/local/bin/fastfetch
+          sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
       - name: Validate SharkPlay ISO staging
         run: sh scripts/test-sharkplay-staging.sh
       - name: Check executable file modes
