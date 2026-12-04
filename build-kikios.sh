@@ -311,7 +311,6 @@ if [[ ! -s "${GRUB_THEME_DIR}/tiger-shark-cyan.svg" ]]; then
   exit 1
 fi
 log INFO "GRUB Tiger Shark Cyan background PNG berhasil dirender."
-done
 
 log INFO "Tema GRUB KikiOS Tiger Shark Cyan siap digunakan."
 log INFO "Memulai lb build (proses ini dapat memakan waktu lama)..."
