@@ -142,7 +142,6 @@ jobs:
           cp output/licensing-report/copyright-notices.tar.gz "$release_dir/${ISO_FILE_NAME}.copyright-notices.tar.gz"
           cp output/licensing-report/INVENTORY-README.txt "$release_dir/${ISO_FILE_NAME}.licensing-report.txt"
           cp "output/${ISO_FILE_NAME}.build-info.txt" "$release_dir/${ISO_FILE_NAME}.build-info.txt"
-          printf 'Source commit: %s\\n' "$GITHUB_SHA" >> "$release_dir/${ISO_FILE_NAME}.build-info.txt"
           echo "Release parts and audit metadata:"
           ls -lh "$release_dir"
           part_count="$(find "$release_dir" -maxdepth 1 -type f -name '*.part-*' | wc -l)"
