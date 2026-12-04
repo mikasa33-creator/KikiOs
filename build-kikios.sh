@@ -264,42 +264,36 @@ terminal-font: "unicode"
 terminal-box: "terminal_box_*.png"
 
 + image {
-  left = 96
-  top = 190
-  width = 150
-  height = 150
+  left = 8%
+  top = 15%
+  width = 12%
+  height = 18%
   file = "kikios-logo.png"
 }
 
 + label {
-  left = 270
-  top = 238
-  width = 760
-  height = 54
+  left = 23%
+  top = 20%
+  width = 68%
+  height = 8%
   text = "KIKIOS  /  TIGER SHARK CYAN"
   font = "unicode"
   color = "#75F5FA"
 }
 
-+ box {
-  left = 76
-  top = 390
-  width = 900
-  height = 470
-  color = "#061521"
-}
-
 + boot_menu {
-  left = 112
-  top = 430
-  width = 820
-  height = 390
+  left = 8%
+  top = 40%
+  width = 78%
+  height = 50%
+  menu_pixmap_style = "terminal_box_*.png"
   item_font = "unicode"
   item_color = "#FFFFFF"
   selected_item_color = "#071521"
   selected_item_pixmap_style = "select_*.png"
-  item_height = 58
-  item_padding = 14
+  item_height = 48
+  item_padding = 12
+  item_spacing = 6
   icon_width = 0
   icon_height = 0
   item_icon_space = 0
