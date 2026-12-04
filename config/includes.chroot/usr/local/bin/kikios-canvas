@@ -1,6 +1,5 @@
 #!/usr/bin/python3
 """KikiOS Open Canvas — lightweight information-first XFCE desktop surface."""
-import os
 import shutil
 import subprocess
 import time
@@ -10,9 +9,6 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, GLib, Gdk
 
-CYAN = "#42d9e8"
-MUTED = "#91aab4"
-BG = "#09151b"
 
 def read_cpu():
     try:
@@ -42,9 +38,29 @@ def read_memory():
         return None
 
 def read_temperature():
-    for path in Path("/sys/class/thermal").glob("thermal_zone*/temp"):
+    """Prefer a CPU-labelled sensor; never label an arbitrary thermal zone as CPU."""
+    for sensor in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
         try:
-            value = int(path.read_text().strip())
+            name = (sensor / "name").read_text().strip().lower()
+        except OSError:
+            name = ""
+        for input_path in sorted(sensor.glob("temp*_input")):
+            label_path = input_path.with_name(input_path.name.replace("_input", "_label"))
+            try:
+                label = label_path.read_text().strip().lower() if label_path.exists() else ""
+                if not any(token in f"{name} {label}" for token in ("cpu", "package", "core", "tctl", "tdie")):
+                    continue
+                value = int(input_path.read_text().strip())
+                if 1000 <= value <= 150000:
+                    return f"{value / 1000:.0f}°C"
+            except (OSError, ValueError):
+                continue
+    for zone in sorted(Path("/sys/class/thermal").glob("thermal_zone*")):
+        try:
+            zone_type = (zone / "type").read_text().strip().lower()
+            if not any(token in zone_type for token in ("cpu", "package", "x86_pkg", "soc")):
+                continue
+            value = int((zone / "temp").read_text().strip())
             if 1000 <= value <= 150000:
                 return f"{value / 1000:.0f}°C"
         except (OSError, ValueError):
@@ -171,19 +187,6 @@ class OpenCanvas(Gtk.Application):
             quick.attach(button, index, 0, 1, 1)
         root.append(quick)
 
-        spacer = Gtk.Box(vexpand=True)
-        root.append(spacer)
-
-        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        hint = Gtk.Label(label="THE CANVAS STAYS QUIET. TOOLS APPEAR WHEN YOU NEED THEM.")
-        hint.add_css_class("muted"); hint.set_xalign(0)
-        bottom.append(hint); bottom.append(Gtk.Box(hexpand=True))
-        hub_button = Gtk.Button(label="⌘  COMMAND HUB")
-        hub_button.add_css_class("tile")
-        hub_button.connect("clicked", self.toggle_hub)
-        bottom.append(hub_button)
-        root.append(bottom)
-
         self.hub_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.hub_box.add_css_class("hub")
         self.hub_box.set_visible(False)
@@ -202,6 +205,21 @@ class OpenCanvas(Gtk.Application):
             actions.append(button)
         self.hub_box.append(actions)
         root.append(self.hub_box)
+
+        spacer = Gtk.Box(vexpand=True)
+        root.append(spacer)
+
+        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        hint = Gtk.Label(label="THE CANVAS STAYS QUIET. TOOLS APPEAR WHEN YOU NEED THEM.")
+        hint.add_css_class("muted"); hint.set_xalign(0)
+        bottom.append(hint); bottom.append(Gtk.Box(hexpand=True))
+        hub_button = Gtk.Button(label="⌘  COMMAND HUB")
+        hub_button.add_css_class("tile")
+        hub_button.connect("clicked", self.toggle_hub)
+        bottom.append(hub_button)
+        root.append(bottom)
+
+
 
         self.update_signals()
         GLib.timeout_add_seconds(5, self.update_signals)
