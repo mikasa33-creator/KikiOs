@@ -16,9 +16,17 @@ set_channel xsettings /Gtk/FontName string "Noto Sans 10"
 set_channel xfwm4 /general/theme string Arc-Dark
 set_channel xfwm4 /general/title_alignment string left
 set_channel xfce4-desktop /desktop-icons/style int 0
-set_channel xfce4-panel /panels/panel-1/autohide-behavior int 2
+
+# Keep the XFCE panel visible. Value 2 means "always hide" and caused
+# the panel to disappear during the first real-device boot test.
+set_channel xfce4-panel /panels/panel-1/autohide-behavior int 0
 
 # Use the existing official KikiOS shark wallpaper when installed.
 if [ -f /usr/share/backgrounds/kikios/kikios-default.png ]; then
     set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string /usr/share/backgrounds/kikios/kikios-default.png
+fi
+
+# Recover the panel if the session starts without its panel process.
+if command -v xfce4-panel >/dev/null 2>&1; then
+    xfce4-panel --restart >/dev/null 2>&1 || xfce4-panel >/dev/null 2>&1 &
 fi
