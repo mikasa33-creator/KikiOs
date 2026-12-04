@@ -18,7 +18,7 @@ jobs:
         env:
           PYTHONPATH: products/game-assistant/src
         run: |
-          python -m compileall -q products/game-assistant/src products/game-assistant/tests
+          python -m compileall -q products/game-assistant/src products/game-assistant/tests config/includes.chroot/usr/local/bin/kikios-about-system
           python -m unittest discover -s products/game-assistant/tests -v
       - name: Validate JSON catalog
         run: python -m json.tool products/game-assistant/data/game-profiles/profiles.json >/dev/null
@@ -49,6 +49,12 @@ jobs:
             test -s "branding/wallpaper/$wallpaper"
           done
           grep -Fqx 'calamares' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'calamares-settings-debian' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'pkexec' config/package-lists/kiki-desktop.list.chroot
+          test -s config/includes.chroot/etc/calamares/settings.conf
+          test -s config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
+          test -x config/includes.chroot/usr/local/bin/kikios-about-system
+          test -s config/includes.chroot/usr/share/applications/kikios-about-system.desktop
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
