@@ -131,7 +131,7 @@ The image configuration includes Lutris, Wine, Winetricks, GameMode, MangoHud, a
 
 The roadmap below describes planned work. Items are not considered complete until implemented and tested.
 
-### KikiOS Game Assistant
+### KikiOS SharkPlay
 
 A lightweight desktop application with its own beginner-friendly GUI that manages Lutris in the background. The aim is to make Windows game setup feel simple and familiar.
 
@@ -211,7 +211,7 @@ The final layout and artwork will be designed specifically for KikiOS rather tha
 ### Development milestones
 
 1. **Foundation** — complete and validate the first bootable KikiOS ISO.
-2. **Game Assistant prototype** — build the GUI, executable/folder scanner, and hardware detection.
+2. **SharkPlay prototype** — build the GUI, executable/folder scanner, and hardware detection.
 3. **Lutris automation** — add game registration, isolated prefixes, and per-game configuration.
 4. **Compatibility profiles** — introduce a maintainable database of tested game settings.
 5. **Diagnostics and repair** — add clear compatibility reports and guided recovery.
@@ -284,7 +284,7 @@ The KikiOS project-authored build scripts, configuration, and related source cod
 
 KikiOS includes or builds upon third-party projects and packages. Those components remain under their respective licenses and copyrights; this repository's license does not replace them. KikiOS branding assets are project identity materials and should not be assumed to be third-party software. See [BRANDING.md](BRANDING.md) for the separate artwork and identity-use policy.
 
-KikiOS plans to follow an **open-core** model: the base system and selected utilities remain open source, while future standalone products such as KikiOS Game Assistant and Prism components may use separate proprietary licenses. This plan does not change the license of existing files or grant proprietary status to anything that has not been separately licensed. See [OPEN_CORE.md](OPEN_CORE.md) for the planned boundaries and release requirements.
+KikiOS plans to follow an **open-core** model: the base system and selected utilities remain open source, while future standalone products such as KikiOS SharkPlay and Prism components may use separate proprietary licenses. This plan does not change the license of existing files or grant proprietary status to anything that has not been separately licensed. See [OPEN_CORE.md](OPEN_CORE.md) for the planned boundaries and release requirements.
 
 KikiOS is an independent project and is **not affiliated with or endorsed by the Debian project**. Debian and the Debian logo are trademarks of Software in the Public Interest, Inc.
 
