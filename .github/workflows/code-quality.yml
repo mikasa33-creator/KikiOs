@@ -39,6 +39,65 @@ jobs:
           if wallpaper is None or wallpaper.get("value") != expected:
               raise SystemExit(f"XFCE default wallpaper must be {expected}")
           PY
+      - name: Validate live desktop assets and packages
+        run: |
+          for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
+            test -s "branding/wallpaper/$wallpaper"
+          done
+          grep -q 'item_color = "#FF5A65"' build-kikios.sh
+          grep -q 'selected_item_color = "#FF5A65"' build-kikios.sh
+          grep -q '^calamares        run: |
+          bash -n build-kikios.sh
+          sh -n scripts/stage-sharkplay.sh
+          sh -n scripts/test-sharkplay-staging.sh
+          sh -n scripts/test-iso.sh
+          sh -n config/includes.chroot/usr/local/bin/kiki-monitor
+          sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          sh -n config/includes.chroot/usr/local/bin/fastfetch
+      - name: Validate SharkPlay ISO staging
+        run: sh scripts/test-sharkplay-staging.sh
+      - name: Check executable file modes
+        run: |
+          test -x config/includes.chroot/usr/local/bin/kiki-monitor
+          test -x config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          test -x config/includes.chroot/usr/local/bin/fastfetch
+          test -x config/includes.chroot/usr/local/bin/kikifetch
+ config/package-lists/kiki-desktop.list.chroot
+          grep -q '^xfce4-panel        run: |
+          bash -n build-kikios.sh
+          sh -n scripts/stage-sharkplay.sh
+          sh -n scripts/test-sharkplay-staging.sh
+          sh -n scripts/test-iso.sh
+          sh -n config/includes.chroot/usr/local/bin/kiki-monitor
+          sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          sh -n config/includes.chroot/usr/local/bin/fastfetch
+      - name: Validate SharkPlay ISO staging
+        run: sh scripts/test-sharkplay-staging.sh
+      - name: Check executable file modes
+        run: |
+          test -x config/includes.chroot/usr/local/bin/kiki-monitor
+          test -x config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          test -x config/includes.chroot/usr/local/bin/fastfetch
+          test -x config/includes.chroot/usr/local/bin/kikifetch
+ config/package-lists/kiki-desktop.list.chroot
+          grep -q '^xfce4-pulseaudio-plugin        run: |
+          bash -n build-kikios.sh
+          sh -n scripts/stage-sharkplay.sh
+          sh -n scripts/test-sharkplay-staging.sh
+          sh -n scripts/test-iso.sh
+          sh -n config/includes.chroot/usr/local/bin/kiki-monitor
+          sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          sh -n config/includes.chroot/usr/local/bin/fastfetch
+      - name: Validate SharkPlay ISO staging
+        run: sh scripts/test-sharkplay-staging.sh
+      - name: Check executable file modes
+        run: |
+          test -x config/includes.chroot/usr/local/bin/kiki-monitor
+          test -x config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          test -x config/includes.chroot/usr/local/bin/fastfetch
+          test -x config/includes.chroot/usr/local/bin/kikifetch
+ config/package-lists/kiki-desktop.list.chroot
+          grep -q 'WALLPAPER_TARGET=.*usr/share/backgrounds/kikios' build-kikios.sh
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
