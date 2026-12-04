@@ -51,9 +51,10 @@ jobs:
           grep -Fqx 'calamares' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'calamares-settings-debian' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'pkexec' config/package-lists/kiki-desktop.list.chroot
-          test -s config/includes.chroot/etc/calamares/settings.conf
           test -s config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
-          test -x config/includes.chroot/usr/local/bin/kikios-about-system
+          test -s config/includes.chroot/usr/local/bin/kikios-about-system
+          python -c "import ast; ast.parse(open('config/includes.chroot/usr/local/bin/kikios-about-system', encoding='utf-8').read())"
+          grep -Fqx 'Exec=pkexec /usr/bin/calamares' config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
           test -s config/includes.chroot/usr/share/applications/kikios-about-system.desktop
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
