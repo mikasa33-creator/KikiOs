@@ -107,8 +107,9 @@ class OpenCanvas(Gtk.Application):
             return
         self.window = Gtk.ApplicationWindow(application=self)
         self.window.set_title("KikiOS Open Canvas")
-        self.window.fullscreen()
+        # Maximized instead of fullscreen: preserve the XFCE panel/work area.
         self.window.set_decorated(False)
+        self.window.maximize()
 
         css = Gtk.CssProvider()
         css.load_from_data(b"""
@@ -218,8 +219,6 @@ class OpenCanvas(Gtk.Application):
         hub_button.connect("clicked", self.toggle_hub)
         bottom.append(hub_button)
         root.append(bottom)
-
-
 
         self.update_signals()
         GLib.timeout_add_seconds(5, self.update_signals)
