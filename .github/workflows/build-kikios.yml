@@ -123,8 +123,10 @@ jobs:
           chmod +x scripts/test-iso.sh
           ./scripts/test-iso.sh "$iso"
           ( cd output && sha256sum -c "$(basename "$iso").sha256" )
-          chmod +x scripts/generate-iso-package-inventory.sh
-          sh scripts/generate-iso-package-inventory.sh "$iso" output/licensing-report
+          test -s output/licensing-report/packages.tsv
+          test -s output/licensing-report/copyright-notices.tar.gz
+          test -s output/licensing-report/INVENTORY-README.txt
+          test -s "output/$(basename "$iso").build-info.txt"
 
       - name: Siapkan aset release di bawah batas ukuran GitHub
         if: success() && inputs.publish_release
@@ -139,6 +141,7 @@ jobs:
           cp output/licensing-report/packages.tsv "$release_dir/${ISO_FILE_NAME}.packages.tsv"
           cp output/licensing-report/copyright-notices.tar.gz "$release_dir/${ISO_FILE_NAME}.copyright-notices.tar.gz"
           cp output/licensing-report/INVENTORY-README.txt "$release_dir/${ISO_FILE_NAME}.licensing-report.txt"
+          cp "output/${ISO_FILE_NAME}.build-info.txt" "$release_dir/${ISO_FILE_NAME}.build-info.txt"
           {
             echo "KikiOS version: $(cat VERSION)"
             echo "Build ID: ${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT}"
@@ -176,6 +179,7 @@ jobs:
           path: |
             output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso
             output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso.sha256
+            output/KikiOS-*-Build${{ github.run_number }}-A${{ github.run_attempt }}-*-amd64.iso.build-info.txt
             output/licensing-report/**
             kikios-build.log
           if-no-files-found: error
