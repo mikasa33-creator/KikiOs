@@ -18,9 +18,13 @@ def _safe_game_id(value: str) -> str:
 def prefix_path(executable: str | Path, game_id: str) -> Path:
     """Return the stable, user-owned prefix path for one game executable."""
     game = Path(executable).expanduser()
-    digest = hashlib.sha256(str(game.resolve()).encode("utf-8")).hexdigest()[:12]
+    safe_id = _safe_game_id(game_id)
+    # A confirmed profile ID shares one prefix across that game's launch EXEs.
+    # Unknown/manual games are isolated by their full executable path.
+    identity = str(game.resolve()) if safe_id == "manual-game" else safe_id.casefold()
+    digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:12]
     data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return data_home / "kikios" / "sharkplay" / "prefixes" / f"{_safe_game_id(game_id)}-{digest}"
+    return data_home / "kikios" / "sharkplay" / "prefixes" / f"{safe_id}-{digest}"
 
 
 def launch_with_wine(
