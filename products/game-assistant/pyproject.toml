@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kikios-game-assistant"
 version = "0.1.0"
-description = "Beginner-friendly Windows game setup assistant for KikiOS"
+description = "KikiOS SharkPlay — beginner-friendly Windows game setup and compatibility companion"
 requires-python = ">=3.10"
 license = { text = "Proprietary" }
 dependencies = []
