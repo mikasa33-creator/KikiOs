@@ -119,9 +119,11 @@ jobs:
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
-          grep -Fq 'selected_item_color = "#FF5A65"' build-kikios.sh
+          grep -Fq 'selected_item_color = "#55EAF2"' build-kikios.sh
+          ! grep -Fq 'selected_item_pixmap_style = "select_*.png"' build-kikios.sh
           grep -Fq 'item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
-          grep -Fq 'selected_item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
+          grep -Fq 'selected_item_color = "#55EAF2"' config/bootloaders/grub-pc/live-theme/theme.txt
+          ! grep -Fq 'selected_item_pixmap_style = "select_*.png"' config/bootloaders/grub-pc/live-theme/theme.txt
           grep -Eq 'WALLPAPER_TARGET=.*usr/share/backgrounds/kikios' build-kikios.sh
       - name: Validate ISO version metadata and packaging policy
         run: |
@@ -143,7 +145,12 @@ jobs:
           grep -Fqx 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
           test -s config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
           grep -Fq 'TIGER SHARK' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'minimum_width = 248' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'maximum_width = 248' config/includes.chroot/etc/kikios/conky.conf
+          ! grep -Fq 'minimum_width = 310' config/includes.chroot/etc/kikios/conky.conf
           grep -Fq 'xfconf-query -c xfce4-desktop -l' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          grep -Fq 'xfdesktop --reload' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          grep -Fq 'did not retain the KikiOS wallpaper setting' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           ! grep -Fq 'file = "kikios-logo.png"' config/bootloaders/grub-pc/live-theme/theme.txt
           ! grep -Fq 'file = "kikios-logo.png"' build-kikios.sh
           grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' products/game-assistant/LICENSE
