@@ -19,6 +19,6 @@ set_channel xfce4-desktop /desktop-icons/style int 0
 set_channel xfce4-panel /panels/panel-1/autohide-behavior int 2
 
 # Use the existing official KikiOS shark wallpaper when installed.
-if [ -f /usr/share/backgrounds/kikios/kikios-shark.svg ]; then
-    set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string /usr/share/backgrounds/kikios/kikios-shark.svg
+if [ -f /usr/share/backgrounds/kikios/kikios-default.png ]; then
+    set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string /usr/share/backgrounds/kikios/kikios-default.png
 fi
