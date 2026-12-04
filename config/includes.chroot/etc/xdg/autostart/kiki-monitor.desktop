@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=KikiMonitor
+Comment=Tiger Shark Cyan system telemetry overlay
+Exec=/usr/local/bin/kiki-monitor
+Terminal=false
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
