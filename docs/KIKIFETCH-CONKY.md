@@ -1,16 +1,23 @@
-# KikiMonitor — Tiger Shark Cyan HUD
+# KikiFetch and KikiMonitor
+
+## KikiFetch
+- Config: `/etc/kikios/fastfetch.jsonc`
+- ASCII identity: `/usr/share/kikios/fastfetch/kikios.txt` (Sharkbyte shark mark with KikiOS Prism Edition wordmark)
+- Commands: `fastfetch`, `kikifetch`
+- The wrapper invokes `/usr/bin/fastfetch` with the KikiOS config.
+
+## KikiMonitor — Tiger Shark Cyan HUD
 
 KikiMonitor is a lightweight Conky desktop HUD for the KikiOS XFCE session.
 
-## Installed paths
+### Installed paths
 
 - Conky configuration: `/etc/kikios/conky.conf`
 - Launcher: `/usr/local/bin/kiki-monitor`
 - XFCE autostart entry: `/etc/xdg/autostart/kiki-monitor.desktop`
 - Package: `conky-all`
-- Supporting network interface utility: `iproute2`
 
-## Visual design
+### Visual design
 
 The HUD uses a deep-sea navy translucent panel, Tiger Shark Cyan separators,
 compact typography, CPU and memory history graphs, and clear storage usage.
@@ -18,7 +25,7 @@ It is aligned to the upper-right with spacing intended to keep clear of the
 top XFCE panel. The layout avoids external polling commands and vendor-specific
 GPU probes.
 
-## Runtime behavior
+### Runtime behavior
 
 - Refresh interval: 3 seconds.
 - Uses Conky's built-in CPU, memory, filesystem, uptime, and gateway-interface
@@ -28,7 +35,7 @@ GPU probes.
 - Starts only in XFCE through the desktop autostart entry.
 - The launcher exits cleanly when Conky is unavailable or already running.
 
-## Validation on a live ISO
+### Validation on a live ISO
 
 After booting KikiOS and waiting for the desktop session to settle:
 
