@@ -34,7 +34,7 @@ has config/hooks/live/0200-kikios-plymouth.hook.chroot 'usr/share/plymouth/theme
 has config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script 'Plymouth.SetRefreshFunction(refresh_callback)'
 
 echo "[3/4] Calamares launcher and runtime dependencies"
-for pkg in calamares calamares-settings-debian pkexec mate-polkit squashfs-tools grub-efi-amd64-bin grub-pc-bin parted dosfstools efibootmgr btrfs-progs; do
+for pkg in calamares calamares-settings-debian pkexec mate-polkit x11-xserver-utils squashfs-tools grub-efi-amd64-bin grub-pc-bin parted dosfstools efibootmgr btrfs-progs; do
   line config/package-lists/kiki-desktop.list.chroot "$pkg"
 done
 has config/includes.chroot/usr/share/kikios/calamares/usr/share/applications/calamares-install-debian.desktop 'TryExec=calamares-install-debian'
