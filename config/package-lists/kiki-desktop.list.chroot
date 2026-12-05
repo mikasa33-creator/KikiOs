@@ -12,10 +12,12 @@ systemd-sysv
 network-manager
 network-manager-gnome
 # Graphics and desktop
+# Keep XFCE focused: install only the menu and dock plugins used by KikiOS.
 xorg
 xfce4
-xfce4-goodies
 xfce4-panel
+xfce4-whiskermenu-plugin
+xfce4-docklike-plugin
 xfce4-pulseaudio-plugin
 lightdm
 lightdm-gtk-greeter
