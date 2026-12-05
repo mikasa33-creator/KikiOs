@@ -180,8 +180,14 @@ jobs:
           grep -Fqx 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
           test -s config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
           grep -Fq 'TIGER SHARK' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'minimum_width = 248' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'maximum_width = 248' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'minimum_width = 270' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'maximum_width = 270' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'update_interval = 3.0' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'cpugraph 28,238' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'memgraph 24,238' config/includes.chroot/etc/kikios/conky.conf
+          test -s docs/KIKIOS-DESKTOP-STRUCTURE.svg
+          python -c "import xml.etree.ElementTree as ET; ET.parse('docs/KIKIOS-DESKTOP-STRUCTURE.svg')"
+          grep -Fq '/usr/share/pixmaps/kikios-logo.png' docs/KIKIOS-DESKTOP-STRUCTURE.svg
           ! grep -Fq 'minimum_width = 310' config/includes.chroot/etc/kikios/conky.conf
           grep -Fq 'xfconf-query -c xfce4-desktop -l' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'xfdesktop --reload' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
