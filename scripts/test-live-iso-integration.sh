@@ -19,7 +19,7 @@ has build-kikios.sh 'log INFO "Tema GRUB KikiOS Tiger Shark Cyan siap digunakan.
 test -s "config/bootloaders/grub-pc/live-theme/Hiu Neon di Lautan Digital.png" || fail "GRUB artwork missing"
 # BIOS uses Syslinux/ISOLINUX; keep its own template override present and validated.
 has build-kikios.sh 'LOCAL_ISOLINUX_DIR="${SCRIPT_DIR}/config/bootloaders/isolinux"'
-has build-kikios.sh 'cp -aL "${LIVE_ISOLINUX_DIR}/." "${LOCAL_ISOLINUX_DIR}/"'
+has build-kikios.sh 'cp -aL "${LIVE_ISOLINUX_DIR}/." "$LOCAL_ISOLINUX_DIR/"'
 has build-kikios.sh 'log INFO "Local override aktif: config/bootloaders/isolinux"'
 
 echo "[2/4] Plymouth animation is selected and embedded"
