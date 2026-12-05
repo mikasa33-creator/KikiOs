@@ -4,4 +4,4 @@ showPreviews=false
 indicatorColor=rgb(50,230,242)
 inactiveColor=rgb(141,185,196)
 dockSize=48
-pinned=/usr/share/applications/thunar.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/mousepad.desktop;/usr/share/applications/ristretto.desktop;
+pinned=/usr/share/applications/thunar.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/org.xfce.mousepad.desktop;/usr/share/applications/org.xfce.ristretto.desktop;
