@@ -43,7 +43,7 @@ has config/includes.chroot/usr/share/kikios/calamares/etc/calamares/settings.con
 has config/hooks/live/0250-kikios-calamares-overlay.hook.chroot 'cp -a "${SOURCE}/etc/calamares/." /etc/calamares/'
 has config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf "'calamares-settings-debian'"
 
-echo "[4/4] XFCE wallpaper is shipped and applied at session startup"
+echo "[4/5] XFCE wallpaper is shipped and applied at session startup"
 for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
   test -s "config/includes.chroot/usr/share/backgrounds/kikios/$wallpaper" || fail "Installed wallpaper missing: $wallpaper"
 done
@@ -52,6 +52,37 @@ has config/includes.chroot/etc/xdg/autostart/00-kikios-xfce-defaults.desktop 'Ex
 has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'WALLPAPER="/usr/share/backgrounds/kikios/kikios-default.png"'
 has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'xfdesktop --reload'
 has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'did not retain the KikiOS wallpaper setting'
+
+echo "[5/5] XFCE memory-conscious menu, panel, and dock defaults"
+line config/package-lists/kiki-desktop.list.chroot xfce4-whiskermenu-plugin
+line config/package-lists/kiki-desktop.list.chroot xfce4-docklike-plugin
+if grep -Fqx 'xfce4-goodies' config/package-lists/kiki-desktop.list.chroot; then
+  fail "Broad xfce4-goodies metapackage must stay out of the lightweight desktop"
+fi
+PANEL_XML="config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+WHISKER_RC="config/includes.chroot/etc/skel/.config/xfce4/panel/whiskermenu-1.rc"
+DOCK_RC="config/includes.chroot/etc/xdg/xfce4/panel/docklike.rc"
+GTK_CSS="config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css"
+test -s "$PANEL_XML" || fail "KikiOS XFCE panel layout missing"
+test -s "$WHISKER_RC" || fail "KikiOS Whisker Menu settings missing"
+test -s "$DOCK_RC" || fail "KikiOS Docklike defaults missing"
+test -s "$GTK_CSS" || fail "KikiOS Docklike CSS missing"
+has "$PANEL_XML" 'value="whiskermenu"'
+has "$PANEL_XML" 'value="docklike"'
+has "$WHISKER_RC" 'button-title=KikiOS'
+has "$WHISKER_RC" 'button-icon=/usr/share/pixmaps/kikios-logo.png'
+has "$DOCK_RC" 'showPreviews=false'
+has "$DOCK_RC" 'pinned=/usr/share/applications/thunar.desktop'
+has "$DOCK_RC" 'org.xfce.mousepad.desktop'
+has "$DOCK_RC" 'org.xfce.ristretto.desktop'
+has "$DOCK_RC" 'indicatorColor=rgb(50,230,242)'
+has "$GTK_CSS" '#docklike-plugin .active_group'
+has "$GTK_CSS" '#32e6f2'
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+ET.parse("config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml")
+print("Valid KikiOS XFCE panel XML")
+PY
 
 bash -n build-kikios.sh
 bash -n auto/config

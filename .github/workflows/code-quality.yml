@@ -65,8 +65,40 @@ jobs:
               raise SystemExit("XFCE defaults helper does not select the KikiOS wallpaper")
 
           panel_override = root / "xfce4-panel.xml"
-          if panel_override.exists():
-              raise SystemExit("Custom XFCE panel override must be absent; use the packaged XFCE default panel")
+          panel = ET.parse(panel_override).getroot()
+          plugin_map = {
+              item.get("name"): item.get("value")
+              for item in panel.findall("./property[@name='plugins']/property")
+          }
+          if plugin_map.get("plugin-1") != "whiskermenu":
+              raise SystemExit("KikiOS top panel must start with the Whisker Menu")
+          if plugin_map.get("plugin-5") != "docklike":
+              raise SystemExit("KikiOS bottom dock must use Docklike Taskbar")
+          panel_ids = {
+              item.get("value")
+              for item in panel.findall("./property[@name='panels']/property[@name='panel-2']/property[@name='plugin-ids']/value")
+          }
+          if "5" not in panel_ids:
+              raise SystemExit("Docklike plugin is not attached to the bottom panel")
+
+          xfce_home = Path("config/includes.chroot/etc/skel/.config/xfce4")
+          whisker = (xfce_home / "panel/whiskermenu-1.rc").read_text()
+          if "button-title=KikiOS" not in whisker or "button-icon=/usr/share/pixmaps/kikios-logo.png" not in whisker:
+              raise SystemExit("Whisker Menu must use KikiOS branding")
+          dock_defaults = Path("config/includes.chroot/etc/xdg/xfce4/panel/docklike.rc").read_text()
+          if "showPreviews=false" not in dock_defaults:
+              raise SystemExit("Docklike previews must remain disabled for the lightweight default")
+          required_launchers = (
+              "thunar.desktop",
+              "xfce4-terminal.desktop",
+              "org.xfce.mousepad.desktop",
+              "org.xfce.ristretto.desktop",
+          )
+          if not all(item in dock_defaults for item in required_launchers):
+              raise SystemExit("Docklike must include valid Debian desktop-file IDs")
+          gtk_css = Path("config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css").read_text()
+          if "#docklike-plugin .active_group" not in gtk_css or "#32e6f2" not in gtk_css:
+              raise SystemExit("Docklike cyan styling is missing")
           PY
       - name: Validate live desktop assets, packages, and GRUB colors
         run: |
@@ -117,6 +149,9 @@ jobs:
           test -s branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png
           grep -Fq -- "- 'calamares'" config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
           grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'xfce4-whiskermenu-plugin' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'xfce4-docklike-plugin' config/package-lists/kiki-desktop.list.chroot
+          ! grep -Fqx 'xfce4-goodies' config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
           grep -Fq 'selected_item_color = "#55EAF2"' build-kikios.sh
