@@ -1,0 +1,16 @@
+/* KikiOS Tiger Shark Cyan — Docklike Taskbar accents. */
+#docklike-plugin button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 5px;
+}
+#docklike-plugin .active_group {
+  background-color: rgba(50, 230, 242, 0.18);
+  border-bottom: 2px solid #32e6f2;
+}
+#docklike-plugin .open_group {
+  background-color: rgba(50, 230, 242, 0.07);
+}
+#docklike-plugin .hover_group {
+  background-color: rgba(50, 230, 242, 0.22);
+}
