@@ -26,6 +26,10 @@ calamares
 calamares-settings-debian
 pkexec
 efibootmgr
+grub-efi-amd64-bin
+grub-pc-bin
+parted
+squashfs-tools
 btrfs-progs
 # Everyday applications
 thunar
