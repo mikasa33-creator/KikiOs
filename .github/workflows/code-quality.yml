@@ -88,8 +88,14 @@ jobs:
           dock_defaults = Path("config/includes.chroot/etc/xdg/xfce4/panel/docklike.rc").read_text()
           if "showPreviews=false" not in dock_defaults:
               raise SystemExit("Docklike previews must remain disabled for the lightweight default")
-          if "thunar.desktop" not in dock_defaults or "xfce4-terminal.desktop" not in dock_defaults:
-              raise SystemExit("Docklike must include the KikiOS default launchers")
+          required_launchers = (
+              "thunar.desktop",
+              "xfce4-terminal.desktop",
+              "org.xfce.mousepad.desktop",
+              "org.xfce.ristretto.desktop",
+          )
+          if not all(item in dock_defaults for item in required_launchers):
+              raise SystemExit("Docklike must include valid Debian desktop-file IDs")
           gtk_css = Path("config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css").read_text()
           if "#docklike-plugin .active_group" not in gtk_css or "#32e6f2" not in gtk_css:
               raise SystemExit("Docklike cyan styling is missing")
