@@ -1,0 +1,15 @@
+name: KikiOS live ISO integration
+on:
+  push:
+    branches: [main, "fix/**", "feature/**"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  live-iso-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate boot, installer, and desktop integration
+        run: sh scripts/test-live-iso-integration.sh
