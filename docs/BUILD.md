@@ -36,13 +36,13 @@ Nama ISO mengikuti konfigurasi live-build; jangan mengasumsikan nama file terten
 
 ## Pemeriksaan setelah build
 
-Periksa metadata dan struktur ISO:
+Periksa metadata, struktur boot, dan payload root filesystem ISO:
 
 ```bash
 ./scripts/test-iso.sh output/NAMA-FILE.iso
 ```
 
-Pemeriksaan memvalidasi bahwa katalog El Torito ISO memuat entri BIOS (`-b`) dan UEFI (`-e`). Itu **bukan** bukti bahwa ISO benar-benar dapat boot di semua firmware atau installer berhasil.
+Pemeriksaan memvalidasi entri El Torito BIOS (`-b`) dan UEFI (`-e`), kernel Linux, initrd, keterbacaan `filesystem.squashfs`, serta keberadaan file penting KikiOS di dalam root filesystem (wallpaper, logo, XFCE panel/dock, KikiMonitor, Plymouth, Calamares, dan SharkPlay). Itu **bukan** bukti bahwa ISO benar-benar dapat boot di semua firmware, desktop tampil benar, atau installer berhasil.
 
 Sebelum rilis, lakukan pengujian di mesin virtual:
 1. Boot BIOS/Legacy.

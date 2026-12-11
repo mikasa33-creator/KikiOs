@@ -7,7 +7,7 @@ if [ -z "$ISO" ] || [ ! -f "$ISO" ]; then
   exit 2
 fi
 
-for tool in xorriso grub-file; do
+for tool in xorriso grub-file unsquashfs; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "Install $tool first." >&2
     exit 1
@@ -93,5 +93,46 @@ if ! grub-file --is-x86-linux "$KERNEL_FILE"; then
 fi
 
 echo
-echo "PASS: ISO contains BIOS and UEFI boot entries, a valid x86 Linux kernel, and a non-empty initrd."
-echo "Note: this structural check does not replace a real BIOS/UEFI boot test."
+echo "Inspecting the live root filesystem payload..."
+SQUASHFS_PATH="/live/filesystem.squashfs"
+SQUASHFS_FILE="$TMP_DIR/filesystem.squashfs"
+xorriso -osirrox on -indev "$ISO" -extract "$SQUASHFS_PATH" "$SQUASHFS_FILE"
+
+if [ ! -s "$SQUASHFS_FILE" ]; then
+  echo "ERROR: $SQUASHFS_PATH is missing or empty." >&2
+  exit 1
+fi
+
+ROOTFS_LIST="$TMP_DIR/rootfs-files.txt"
+if ! unsquashfs -ll "$SQUASHFS_FILE" > "$ROOTFS_LIST"; then
+  echo "ERROR: The live filesystem.squashfs cannot be read by unsquashfs." >&2
+  exit 1
+fi
+
+require_rootfs_path() {
+  relative_path="$1"
+  if ! grep -Fq "squashfs-root/$relative_path" "$ROOTFS_LIST"; then
+    echo "ERROR: Required KikiOS payload is missing from filesystem.squashfs: /$relative_path" >&2
+    exit 1
+  fi
+  echo "  OK /$relative_path"
+}
+
+echo "Checking essential KikiOS desktop and installer payloads..."
+require_rootfs_path "usr/share/backgrounds/kikios/kikios-default.png"
+require_rootfs_path "usr/share/pixmaps/kikios-logo.png"
+require_rootfs_path "etc/kikios/conky.conf"
+require_rootfs_path "usr/local/bin/kiki-monitor"
+require_rootfs_path "etc/xdg/autostart/kiki-monitor.desktop"
+require_rootfs_path "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
+require_rootfs_path "etc/skel/.config/xfce4/panel/whiskermenu-1.rc"
+require_rootfs_path "etc/xdg/xfce4/panel/docklike.rc"
+require_rootfs_path "usr/share/plymouth/themes/kikios/kikios.script"
+require_rootfs_path "etc/calamares/settings.conf"
+require_rootfs_path "usr/share/applications/calamares-install-debian.desktop"
+require_rootfs_path "usr/local/bin/kiki-game-assistant"
+require_rootfs_path "usr/share/kikios/sharkplay/lib/kiki_game_assistant/__main__.py"
+
+echo
+echo "PASS: ISO has BIOS and UEFI boot entries, a valid Linux kernel, a non-empty initrd, a readable SquashFS root, and the required KikiOS desktop/installer payloads."
+echo "Note: structural checks do not replace real BIOS/UEFI boot, desktop-session, or installer tests."

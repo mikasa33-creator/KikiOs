@@ -195,6 +195,16 @@ jobs:
           ! grep -Fq 'file = "kikios-logo.png"' config/bootloaders/grub-pc/live-theme/theme.txt
           ! grep -Fq 'file = "kikios-logo.png"' build-kikios.sh
           grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' products/game-assistant/LICENSE
+          grep -Fq 'unsquashfs -ll' scripts/test-iso.sh
+          grep -Fq '/live/filesystem.squashfs' scripts/test-iso.sh
+          grep -Fq 'etc/calamares/settings.conf' scripts/test-iso.sh
+          grep -Fq 'usr/share/kikios/sharkplay/lib/kiki_game_assistant/__main__.py' scripts/test-iso.sh
+          ! grep -Fq 'Open Canvas' README.md
+          grep -Fq 'The widget refreshes every 3 seconds' README.md
+          grep -Fq 'official KikiOS ISO images' products/game-assistant/README.md
+          ! grep -Fq 'Open Canvas' website/index.html
+          grep -Fq 'TIGER SHARK CYAN' website/index.html
+          grep -Fq 'Download Beta ISO' website/index.html
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
