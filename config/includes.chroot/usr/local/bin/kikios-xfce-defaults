@@ -21,9 +21,11 @@ if ! pgrep -x xfdesktop >/dev/null 2>&1; then
   exit 1
 fi
 
+# A single failing xfconf-query must not abort the whole script (set -e would
+# otherwise stop it silently because stderr is discarded).
 set_channel() {
   channel="$1"; property="$2"; type="$3"; value="$4"
-  xfconf-query -c "$channel" -p "$property" --create -t "$type" -s "$value" >/dev/null 2>&1
+  xfconf-query -c "$channel" -p "$property" --create -t "$type" -s "$value" >/dev/null 2>&1 || true
 }
 
 set_channel xsettings /Net/ThemeName string Arc-Dark
@@ -47,6 +49,17 @@ while IFS= read -r property; do
 done <<EOF
 $(xfconf-query -c xfce4-desktop -l 2>/dev/null || true)
 EOF
+
+# xfdesktop stores wallpapers per connector name (for example monitorLVDS-1,
+# monitoreDP-1, monitorVGA-1 or monitorVirtual-1), not only monitor0. Create the
+# properties for every connected monitor so the wallpaper applies on real
+# hardware and in virtual machines.
+if command -v xrandr >/dev/null 2>&1; then
+  for mon in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
+    set_channel xfce4-desktop "/backdrop/screen0/monitor${mon}/workspace0/last-image" string "$WALLPAPER"
+    set_channel xfce4-desktop "/backdrop/screen0/monitor${mon}/workspace0/image-style" int 5
+  done
+fi
 
 set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string "$WALLPAPER"
 set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
