@@ -1,4 +1,4 @@
-# KikiOS 1.0
+# KikiOS — Development
 
 <div align="center">
   <img src="branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png" alt="KikiOS logo" width="190">
@@ -134,33 +134,16 @@ The roadmap below describes planned work. Items are not considered complete unti
 
 ### KikiOS SharkPlay
 
-A lightweight desktop application with its own beginner-friendly GUI that manages Lutris in the background. The aim is to make Windows game setup feel simple and familiar.
+SharkPlay is an existing proprietary GTK4 desktop companion in active development. Its current foundation includes bounded, read-only Windows executable discovery, explicit game-profile selection, read-only hardware/tool detection, deterministic launch planning, and per-game Wine prefixes. Users explicitly start games through Wine; GameMode is optional and MangoHud remains off by default.
 
-Planned capabilities:
+The current build does **not** silently install packages, download runners, apply Winetricks verbs, force DXVK/VKD3D, modify system settings, or edit existing Wine prefixes. Its starter compatibility catalog is not a list of verified game tests; game-specific recommendations must remain marked unverified until tested and documented. See [the SharkPlay product notes](products/game-assistant/README.md) for current boundaries and development commands.
 
-- **Game scanner** — select a game folder or scan a Windows `.exe` to identify a game.
-- **Hardware detection** — check the GPU, graphics driver, Vulkan support, and relevant system capabilities.
-- **Automatic game profiles** — select per-game Wine and graphics settings using compatibility profiles and detected hardware.
-- **Dependency management** — identify and install required compatibility components from trusted sources, with user confirmation.
-- **Lutris integration** — create and manage game entries and configurations without requiring users to navigate Lutris settings manually.
-- **Separate game prefixes** — keep each game's Windows environment isolated.
-- **Repair and diagnostics** — explain common launch problems and help restore a working configuration.
-- **Advanced mode** — let experienced users inspect and adjust detailed settings when needed.
+### Current XFCE desktop
 
-The application is planned to use a lightweight native Linux GUI and Lutris as its game-management backend. Scanning an executable alone cannot reliably reveal every game requirement, so automatic setup will combine executable detection, known game profiles, and hardware checks. Unknown games should receive a safe baseline configuration rather than guessed dependencies.
+The current KikiOS desktop is built on XFCE with a compact top panel and a centered Docklike taskbar. Whisker Menu carries KikiOS branding, while the default wallpaper, GTK styling, and KikiMonitor use the Tiger Shark Cyan visual identity. The layout deliberately avoids a separate heavyweight desktop shell or always-running canvas service.
 
-### Open Canvas desktop prototype
+The installed paths and source configuration are documented in [the desktop structure diagram](docs/KIKIOS-DESKTOP-STRUCTURE.svg) and [XFCE desktop notes](docs/XFCE-DESKTOP.md). The layout is part of the build configuration; actual appearance and resource use still require live-ISO testing.
 
-The first KikiOS Open Canvas prototype is now included in the XFCE session. It replaces the conventional always-visible desktop workflow with an information-first canvas:
-
-- **Identity Marker** — KikiOS identity and Open Canvas mode in the upper-left.
-- **Time Signal** — live date and time in the upper-right.
-- **System Signal** — on-demand session readings for CPU, memory, thermal sensor, and network throughput.
-- **Quick Access** — direct routes to Files, Terminal, Web, Gaming, and Settings.
-- **Canvas Area** — a spacious, low-distraction workspace.
-- **Command Hub** — contextual routes to display, appearance, keyboard, and power settings.
-
-The prototype uses GTK4 on the existing XFCE/X11 session, applies Arc Dark and Papirus Dark defaults, and keeps the XFCE panel auto-hidden rather than adding a separate dock or background service. System readings refresh only while the canvas is open. This is an initial implementation and still requires live ISO testing across different screen sizes and hardware.
 
 ### KikiOS Prism Edition
 
@@ -225,9 +208,9 @@ The final layout and artwork will be designed specifically for KikiOS rather tha
 ### Development milestones
 
 1. **Foundation** — complete and validate the first bootable KikiOS ISO.
-2. **SharkPlay prototype** — build the GUI, executable/folder scanner, and hardware detection.
-3. **Lutris automation** — add game registration, isolated prefixes, and per-game configuration.
-4. **Compatibility profiles** — introduce a maintainable database of tested game settings.
+2. **SharkPlay hardening** — improve the existing GTK4 GUI, scanner, hardware reporting, and launch diagnostics.
+3. **Game-management integration** — evaluate optional Lutris integration without copying or embedding third-party source code.
+4. **Compatibility profiles** — validate game settings on documented hardware and runner versions before marking them tested.
 5. **Diagnostics and repair** — add clear compatibility reports and guided recovery.
 6. **KikiOS Prism Beta** — build the Prism visual foundation and initial Kiki Control Center pages.
 7. **Prism validation and RC** — test the desktop experience, hardware tools, settings, and reliability; resolve regressions.
@@ -257,15 +240,15 @@ The KikiOS wrapper loads `/etc/kikios/fastfetch.jsonc`. To run the upstream Fast
 
 ### KikiMonitor
 
-KikiMonitor uses Conky and starts automatically for new XFCE user profiles. It can display:
+KikiMonitor uses Conky and starts automatically in the XFCE session. The Tiger Shark Cyan HUD displays:
 
-- CPU and RAM usage
-- Swap and root filesystem usage
-- Network interface and transfer speeds
-- Kernel and uptime
-- Temperature, when a supported `lm-sensors` reading is available
+- CPU usage and activity history
+- RAM usage and activity history
+- Root filesystem usage
+- Hostname, session date/time, and uptime
+- Default gateway network interface
 
-The widget refreshes every 2 seconds. Hardware-dependent readings may show `N/A`.
+The widget refreshes every 3 seconds. It does not currently display network transfer rates, temperature, or GPU telemetry; those readings are intentionally not polled in the background.
 
 Control it from a terminal:
 
