@@ -15,9 +15,15 @@ right_fin = Sprite(Image("fin-right.png").Scale(w * 0.12, h * 0.12));
 left_fin.SetZ(10);
 right_fin.SetZ(10);
 
+// Plymouth's script engine has no clock function (there is no Plymouth.GetTime),
+// so animation time is derived from a frame counter instead. The refresh
+// callback runs about 50 times per second, so tick / 50 is roughly seconds.
+global.tick = 0;
+
 fun refresh_callback ()
 {
-    t = Plymouth.GetTime();
+    global.tick = global.tick + 1;
+    t = global.tick / 50;
 
     // A clearly visible swimming cycle: forward/back drift plus a gentle body bob.
     swim = Math.Sin(t * 0.82) * w * 0.09;
