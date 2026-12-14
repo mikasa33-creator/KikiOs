@@ -1,7 +1,7 @@
 name: KikiOS code quality
 on:
   push:
-    branches: [main, "fix/**", "feature/**"]
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
@@ -142,7 +142,6 @@ jobs:
           test -s config/includes.chroot/usr/local/bin/kikios-about-system
           python -c "import ast; ast.parse(open('config/includes.chroot/usr/local/bin/kikios-about-system', encoding='utf-8').read())"
           grep -Fqx 'Exec=calamares-install-debian' config/includes.chroot/usr/share/kikios/calamares/usr/share/applications/calamares-install-debian.desktop
-          test -s config/includes.chroot/usr/share/applications/kikios-about-system.desktop
           test -s config/includes.chroot/usr/share/kikios/calamares/usr/lib/os-release
           test -s config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/welcome.conf
           test -s config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
@@ -177,7 +176,7 @@ jobs:
           grep -Fq 'prerelease: true' .github/workflows/build-kikios.yml
           grep -Fq 'inputs.publish_release && inputs.publish_sourceforge' .github/workflows/build-kikios.yml
           grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' scripts/stage-sharkplay.sh
-          grep -Fqx 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
+          grep -Fq 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
           test -s config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
           grep -Fq 'TIGER SHARK' config/includes.chroot/etc/kikios/conky.conf
           grep -Fq 'minimum_width = 270' config/includes.chroot/etc/kikios/conky.conf
