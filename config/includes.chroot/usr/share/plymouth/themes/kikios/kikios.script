@@ -3,6 +3,8 @@ Window.SetBackgroundBottomColor(0.0, 0.02, 0.08);
 
 w = Window.GetWidth();
 h = Window.GetHeight();
+if (w <= 0) w = 1280;
+if (h <= 0) h = 720;
 
 bg = Sprite(Image("background.png").Scale(w, h));
 bg.SetPosition(0, 0, 0);
@@ -15,30 +17,56 @@ right_fin = Sprite(Image("fin-right.png").Scale(w * 0.12, h * 0.12));
 left_fin.SetZ(10);
 right_fin.SetZ(10);
 
-// Plymouth's script engine has no clock function (there is no Plymouth.GetTime),
-// so animation time is derived from a frame counter instead. The refresh
-// callback runs about 50 times per second, so tick / 50 is roughly seconds.
-global.tick = 0;
+// Animated progress bar aligned with the outline in background.svg
+// (x=470, y=455, width=340, height=12 on a 1280x720 canvas).
+bar_x = w * (472 / 1280);
+bar_y = h * (457 / 720);
+bar_max_w = w * (336 / 1280);
+bar_h = h * (8 / 720);
+if (bar_h < 4) bar_h = 4;
 
-fun refresh_callback ()
-{
+bar_fill_base = Image("progress.png");
+progress_bar = Sprite();
+progress_bar.SetPosition(bar_x, bar_y, 30);
+
+global.progress = 0.05;
+fun progress_callback (duration, progress) {
+    if (progress > global.progress) {
+        global.progress = progress;
+    }
+    fill_w = bar_max_w * global.progress;
+    if (fill_w < 8) fill_w = 8;
+    progress_bar.SetImage(bar_fill_base.Scale(fill_w, bar_h));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+// Plymouth's script engine has no clock function (there is no Plymouth.GetTime),
+// so animation time is derived from a frame counter (~50 ticks per second).
+global.tick = 0;
+fun refresh_callback () {
     global.tick = global.tick + 1;
     t = global.tick / 50;
 
-    // A clearly visible swimming cycle: forward/back drift plus a gentle body bob.
     swim = Math.Sin(t * 0.82) * w * 0.09;
     bob = Math.Sin(t * 2.15) * h * 0.04;
     shark_x = w * 0.30 + swim;
     shark_y = h * 0.39 + bob;
     shark.SetPosition(shark_x, shark_y, 20);
 
-    // Small fin silhouettes pulse independently to add depth to the motion.
     fin_left_x = w * 0.035 + Math.Sin(t * 1.35) * w * 0.018;
     fin_right_x = w * 0.84 + Math.Sin(t * 1.35 + 1.8) * w * 0.018;
     fin_y = h * 0.73 + Math.Sin(t * 2.7) * h * 0.035;
     left_fin.SetPosition(fin_left_x, fin_y, 10);
     right_fin.SetPosition(fin_right_x, fin_y - h * 0.06, 10);
+
+    // Subtle animated shimmer so the bar moves even before systemd reports progress.
+    if (global.progress < 0.15) {
+        pulse_w = bar_max_w * (0.08 + 0.07 * (Math.Sin(t * 3.0) + 1) / 2);
+        if (pulse_w < 12) pulse_w = 12;
+        progress_bar.SetImage(bar_fill_base.Scale(pulse_w, bar_h));
+    }
 }
 
 Plymouth.SetRefreshFunction(refresh_callback);
+progress_callback(0, 0.05);
 refresh_callback();

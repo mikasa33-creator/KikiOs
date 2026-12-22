@@ -47,7 +47,18 @@ if [ -s /usr/lib/os-release ]; then
   ln -sfn ../usr/lib/os-release /etc/os-release
 fi
 
-# 5. Refresh icon caches so Papirus-Dark / custom icons resolve immediately.
+# 5. Populate xfwm4 button/border assets for KikiOS-Abyssal while keeping custom themerc.
+ABYSSAL_WM="/usr/share/themes/KikiOS-Abyssal/xfwm4"
+if [ -f "${ABYSSAL_WM}/themerc" ]; then
+  for base_wm in /usr/share/themes/Arc-Dark/xfwm4 /usr/share/themes/Default/xfwm4; do
+    if [ -d "$base_wm" ]; then
+      cp -n "${base_wm}"/* "${ABYSSAL_WM}/" 2>/dev/null || true
+      break
+    fi
+  done
+fi
+
+# 6. Refresh icon caches so Papirus-Dark / custom icons resolve immediately.
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   for theme in /usr/share/icons/Papirus-Dark /usr/share/icons/Papirus /usr/share/icons/kikios; do
     if [ -d "$theme" ] && [ -f "${theme}/index.theme" ]; then

@@ -35,9 +35,14 @@ if [ -d /usr/share/icons/Papirus-Dark ]; then
 fi
 set_channel xsettings /Gtk/FontName string "Noto Sans 10"
 set_channel xsettings /Gtk/MonospaceFontName string "DejaVu Sans Mono 10"
-set_channel xfwm4 /general/theme string Arc-Dark
+if [ "${DESKTOP_SESSION:-}" = "kikios-abyssal" ]; then
+  set_channel xfwm4 /general/theme string KikiOS-Abyssal
+  set_channel xfce4-desktop /desktop-icons/style int 0
+else
+  set_channel xfwm4 /general/theme string Arc-Dark
+  set_channel xfce4-desktop /desktop-icons/style int 2
+fi
 set_channel xfwm4 /general/title_alignment string left
-set_channel xfce4-desktop /desktop-icons/style int 2
 
 # Update every backdrop image property XFCE has created for connected monitors
 # and workspaces, then explicitly create defaults for connected outputs and monitor0.

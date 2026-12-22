@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=KikiOS Abyssal
+Comment=Original deep-sea Corner-Pod and Command Hub desktop environment for KikiOS
+Exec=/usr/local/bin/kikishell-session
+TryExec=/usr/local/bin/kikishell-session
+Type=Application
+DesktopNames=KikiOS;XFCE

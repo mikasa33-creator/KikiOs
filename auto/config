@@ -22,5 +22,5 @@ lb config noauto \
   --iso-application "KikiOS Live" \
   --iso-publisher "KikiOS Project" \
   --iso-volume "$KIKIOS_ISO_VOLUME" \
-  --bootappend-live "boot=live components hostname=kikios username=kiki quiet splash" \
+  --bootappend-live "boot=live components hostname=kikios username=kiki quiet splash loglevel=3 vt.global_cursor_default=0 plymouth.enable=1 plymouth.ignore-serial-consoles" \
   "${@}"

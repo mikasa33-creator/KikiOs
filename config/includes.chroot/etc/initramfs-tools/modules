@@ -1,0 +1,10 @@
+# Early KMS/DRM modules for QEMU, VirtualBox, VMware, and common GPUs
+drm
+drm_kms_helper
+bochs
+qxl
+virtio_gpu
+vmwgfx
+i915
+amdgpu
+nouveau

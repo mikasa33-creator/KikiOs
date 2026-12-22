@@ -59,20 +59,45 @@ SELECTED_THEME="$(plymouth-set-default-theme)"
     exit 1
 }
 
+cat > "${THEME_DIR}/progress.svg" <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="8" viewBox="0 0 32 8">
+  <rect width="32" height="8" rx="4" fill="#32e6f2"/>
+</svg>
+EOF
+rsvg-convert "${THEME_DIR}/progress.svg" -o "${THEME_DIR}/progress.png"
+[ -s "${THEME_DIR}/progress.png" ] || {
+    echo "KikiOS Plymouth progress bar asset was not generated." >&2
+    exit 1
+}
+
 update-initramfs -u -k all
 
 embedded=0
 for initrd in /boot/initrd.img-*; do
     [ -s "$initrd" ] || continue
-    if lsinitramfs "$initrd" | grep -Fq "usr/share/plymouth/themes/kikios/kikios.script"; then
-        if lsinitramfs "$initrd" | grep -Fq "usr/share/plymouth/themes/kikios/shark.png"; then
-            embedded=1
-            break
+    INITRD_LIST="$(lsinitramfs "$initrd")"
+    all_ok=1
+    for entry in \
+        "usr/share/plymouth/themes/kikios/kikios.plymouth" \
+        "usr/share/plymouth/themes/kikios/kikios.script" \
+        "usr/share/plymouth/themes/kikios/background.png" \
+        "usr/share/plymouth/themes/kikios/shark.png" \
+        "usr/share/plymouth/themes/kikios/fin-left.png" \
+        "usr/share/plymouth/themes/kikios/fin-right.png" \
+        "usr/share/plymouth/themes/kikios/progress.png" \
+        "plymouth/script.so"; do
+        if ! printf '%s\n' "$INITRD_LIST" | grep -Fq "$entry"; then
+            echo "Missing inside $initrd: $entry" >&2
+            all_ok=0
         fi
+    done
+    if [ "$all_ok" -eq 1 ]; then
+        embedded=1
+        break
     fi
 done
 [ "$embedded" -eq 1 ] || {
-    echo "KikiOS Plymouth script/shark artwork was not found inside any generated initramfs." >&2
+    echo "KikiOS Plymouth script, artwork, or script.so plugin was not found inside any generated initramfs." >&2
     exit 1
 }
 
