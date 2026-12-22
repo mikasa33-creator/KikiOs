@@ -1,16 +1,60 @@
-/* KikiOS Tiger Shark Cyan — Docklike Taskbar accents. */
+/* KikiOS Tiger Shark Cyan — XFCE desktop & Docklike accents. */
+
+.xfce4-panel {
+  background-color: rgba(5, 19, 29, 0.94);
+  color: #eafbff;
+  border-bottom: 1px solid rgba(50, 230, 242, 0.28);
+}
+
+#whiskermenu-button {
+  color: #55eaf2;
+  font-weight: 700;
+  padding: 0 10px;
+}
+
+#whiskermenu-button:hover,
+#whiskermenu-button:checked {
+  background-color: rgba(50, 230, 242, 0.16);
+}
+
+#whiskermenu-window {
+  background-color: #071923;
+  color: #eafbff;
+  border: 1px solid rgba(50, 230, 242, 0.35);
+}
+
+#whiskermenu-window entry {
+  background-color: #0c2633;
+  color: #eafbff;
+  border: 1px solid rgba(50, 230, 242, 0.32);
+}
+
+#whiskermenu-window treeview:selected,
+#whiskermenu-window iconview:selected {
+  background-color: rgba(50, 230, 242, 0.24);
+  color: #ffffff;
+}
+
+.xfce4-panel.background button:hover {
+  background-color: rgba(50, 230, 242, 0.14);
+}
+
 #docklike-plugin button {
   min-height: 44px;
   min-width: 44px;
   padding: 5px;
+  border-radius: 6px;
 }
+
 #docklike-plugin .active_group {
   background-color: rgba(50, 230, 242, 0.18);
   border-bottom: 2px solid #32e6f2;
 }
+
 #docklike-plugin .open_group {
   background-color: rgba(50, 230, 242, 0.07);
 }
+
 #docklike-plugin .hover_group {
   background-color: rgba(50, 230, 242, 0.22);
 }

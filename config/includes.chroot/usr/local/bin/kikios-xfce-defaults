@@ -16,6 +16,7 @@ while ! pgrep -x xfdesktop >/dev/null 2>&1 && [ "$attempt" -lt 30 ]; do
   sleep 1
   attempt=$((attempt + 1))
 done
+
 if ! pgrep -x xfdesktop >/dev/null 2>&1; then
   echo "xfdesktop did not start; cannot apply KikiOS wallpaper." >&2
   exit 1
@@ -29,14 +30,17 @@ set_channel() {
 }
 
 set_channel xsettings /Net/ThemeName string Arc-Dark
-# Keep the currently packaged icon theme; do not silently force a different one.
+if [ -d /usr/share/icons/Papirus-Dark ]; then
+  set_channel xsettings /Net/IconThemeName string Papirus-Dark
+fi
 set_channel xsettings /Gtk/FontName string "Noto Sans 10"
+set_channel xsettings /Gtk/MonospaceFontName string "DejaVu Sans Mono 10"
 set_channel xfwm4 /general/theme string Arc-Dark
 set_channel xfwm4 /general/title_alignment string left
 set_channel xfce4-desktop /desktop-icons/style int 2
 
 # Update every backdrop image property XFCE has created for connected monitors
-# and workspaces, then explicitly create the primary monitor's default.
+# and workspaces, then explicitly create defaults for connected outputs and monitor0.
 while IFS= read -r property; do
   case "$property" in
     /backdrop/*/last-image)
@@ -54,20 +58,38 @@ EOF
 # monitoreDP-1, monitorVGA-1 or monitorVirtual-1), not only monitor0. Create the
 # properties for every connected monitor so the wallpaper applies on real
 # hardware and in virtual machines.
+MONITORS="0"
 if command -v xrandr >/dev/null 2>&1; then
-  for mon in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
-    set_channel xfce4-desktop "/backdrop/screen0/monitor${mon}/workspace0/last-image" string "$WALLPAPER"
-    set_channel xfce4-desktop "/backdrop/screen0/monitor${mon}/workspace0/image-style" int 5
-  done
+  CONNECTED="$(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}' || true)"
+  if [ -n "$CONNECTED" ]; then
+    for mon in $CONNECTED; do
+      MONITORS="$MONITORS $mon"
+      for ws in workspace0 workspace1; do
+        set_channel xfce4-desktop "/backdrop/screen0/monitor${mon}/${ws}/last-image" string "$WALLPAPER"
+        set_channel xfce4-desktop "/backdrop/screen0/monitor${mon}/${ws}/image-style" int 5
+      done
+    done
+  fi
 fi
 
-set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/last-image string "$WALLPAPER"
-set_channel xfce4-desktop /backdrop/screen0/monitor0/workspace0/image-style int 5
+for ws in workspace0 workspace1; do
+  set_channel xfce4-desktop "/backdrop/screen0/monitor0/${ws}/last-image" string "$WALLPAPER"
+  set_channel xfce4-desktop "/backdrop/screen0/monitor0/${ws}/image-style" int 5
+done
 
 # Force xfdesktop to reload the updated xfconf properties immediately.
 xfdesktop --reload >/dev/null 2>&1 || true
 sleep 1
-xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image 2>/dev/null | grep -Fqx "$WALLPAPER" || {
+
+retained=0
+for mon in $MONITORS; do
+  if xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor${mon}/workspace0/last-image" 2>/dev/null | grep -Fqx "$WALLPAPER"; then
+    retained=1
+    break
+  fi
+done
+
+if [ "$retained" -ne 1 ]; then
   echo "XFCE did not retain the KikiOS wallpaper setting." >&2
   exit 1
-}
+fi

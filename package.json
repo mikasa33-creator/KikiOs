@@ -1,0 +1,15 @@
+{
+  "name": "kikios-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node -e \"import('node:fs').then(fs => { for (const f of ['website/index.html', 'website/styles.css', 'website/script.js', 'branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png']) { if (!fs.existsSync(f)) throw new Error('Missing ' + f); } fs.rmSync('_site', { recursive: true, force: true }); fs.mkdirSync('_site/branding/logo', { recursive: true }); fs.cpSync('website', '_site', { recursive: true }); fs.copyFileSync('branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png', '_site/branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png'); console.log('Built static KikiOS website into _site/'); })\"",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check website/script.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

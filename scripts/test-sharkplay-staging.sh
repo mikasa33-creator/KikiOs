@@ -9,7 +9,7 @@ if grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' "$LICENSE"; then
   test -x "$TMP/includes/usr/local/bin/kiki-game-assistant"
   test -s "$TMP/includes/usr/share/kikios/sharkplay/game-profiles/profiles.json"
   test -s "$TMP/includes/usr/share/applications/kiki-game-assistant.desktop"
-  for module in __init__.py __main__.py app.py hardware.py profile_manager.py scanner.py; do
+  for module in __init__.py __main__.py app.py automation_engine.py hardware.py launcher.py library.py profile_manager.py scanner.py; do
     test -s "$TMP/includes/usr/share/kikios/sharkplay/lib/kiki_game_assistant/$module"
   done
   python3 -m py_compile "$TMP/includes/usr/share/kikios/sharkplay/lib/kiki_game_assistant/"*.py

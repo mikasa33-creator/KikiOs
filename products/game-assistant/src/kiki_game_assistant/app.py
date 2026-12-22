@@ -1,32 +1,131 @@
 """GTK4 interface for KikiOS SharkPlay."""
 from __future__ import annotations
 
+import threading
+from pathlib import Path
+
 import gi
+
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gio
+from gi.repository import Gdk, Gio, GLib, Gtk
 
 from .automation_engine import build_game_plan
-from .hardware import collect_hardware, collect_hardware_snapshot
-from .launcher import launch_with_wine
-from .profile_manager import load_profiles
+from .hardware import collect_hardware_snapshot, format_diagnostics_report
+from .launcher import (
+    VALID_BACKENDS,
+    launch_with_wine,
+    log_path,
+    prefix_info,
+    reset_prefix,
+)
+from .library import load_library, record_launch, remove_entry, upsert_entry
+from .profile_manager import load_profiles, winetricks_recommendations
 from .scanner import scan_file, scan_folder
+
+TIGER_SHARK_CSS = """
+window {
+    background-color: #071923;
+    color: #eafbff;
+}
+headerbar {
+    background-color: #05131d;
+    border-bottom: 1px solid rgba(50, 230, 242, 0.28);
+}
+.sharkplay-title {
+    color: #55eaf2;
+    font-weight: 800;
+}
+.sharkplay-badge {
+    background-color: rgba(50, 230, 242, 0.14);
+    color: #55eaf2;
+    border: 1px solid rgba(50, 230, 242, 0.35);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.sharkplay-card {
+    background-color: #0b2431;
+    border: 1px solid rgba(50, 230, 242, 0.22);
+    border-radius: 8px;
+    padding: 12px;
+}
+listbox.boxed-list {
+    background-color: #0b2431;
+    border: 1px solid rgba(50, 230, 242, 0.22);
+    border-radius: 8px;
+}
+listbox.boxed-list row:selected {
+    background-color: rgba(50, 230, 242, 0.22);
+}
+button.suggested-action {
+    background-color: #32e6f2;
+    color: #051a22;
+    font-weight: 700;
+}
+button.suggested-action:hover {
+    background-color: #7df2f9;
+}
+"""
+
+BACKEND_LABELS = (
+    "Auto (detect per GPU)",
+    "WineD3D (OpenGL fallback)",
+    "DXVK (Vulkan override)",
+)
+
+
+def _format_size(size_bytes: int) -> str:
+    if size_bytes < 1024:
+        return f"{size_bytes} B"
+    if size_bytes < 1024 * 1024:
+        return f"{size_bytes / 1024:.1f} KiB"
+    if size_bytes < 1024 * 1024 * 1024:
+        return f"{size_bytes / (1024 * 1024):.1f} MiB"
+    return f"{size_bytes / (1024 * 1024 * 1024):.2f} GiB"
+
+
+def _copy_to_clipboard(widget: Gtk.Widget, text: str) -> None:
+    clipboard = widget.get_display().get_clipboard()
+    clipboard.set(text)
 
 
 class GameAssistant(Gtk.Application):
     def __init__(self) -> None:
-        super().__init__(application_id="id.kikios.GameAssistant", flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        super().__init__(
+            application_id="id.kikios.GameAssistant",
+            flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
+        )
         self.window = None
         self.game_list = None
+        self.search_entry = None
+        self.ignore_utils_toggle = None
         self.status = None
-        self.detected_paths = []
+        self.library_entries: list[dict] = []
+        self.visible_entries: list[dict] = []
+
+    def _install_css(self) -> None:
+        provider = Gtk.CssProvider()
+        provider.load_from_data(TIGER_SHARK_CSS.encode("utf-8"))
+        display = Gdk.Display.get_default()
+        if display is not None:
+            Gtk.StyleContext.add_provider_for_display(
+                display,
+                provider,
+                Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+            )
 
     def do_activate(self) -> None:
         if self.window:
             self.window.present()
             return
+        self._install_css()
+        self.library_entries = load_library()
+
         self.window = Gtk.ApplicationWindow(application=self)
         self.window.set_title("KikiOS SharkPlay")
-        self.window.set_default_size(900, 620)
+        self.window.set_default_size(980, 680)
+
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         root.set_margin_top(18)
         root.set_margin_bottom(18)
@@ -34,35 +133,65 @@ class GameAssistant(Gtk.Application):
         root.set_margin_end(18)
         self.window.set_child(root)
 
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        title_box.set_hexpand(True)
         title = Gtk.Label(label="SharkPlay")
         title.add_css_class("title-1")
+        title.add_css_class("sharkplay-title")
         title.set_xalign(0)
-        root.append(title)
+        title_box.append(title)
         intro = Gtk.Label(
-            label="Find Windows games, inspect compatibility, and build a safe per-game launch plan."
+            label="Manage your Windows game library with isolated Wine prefixes, MangoHud, GameMode, and safe diagnostics."
         )
         intro.set_wrap(True)
         intro.set_xalign(0)
         intro.add_css_class("dim-label")
-        root.append(intro)
+        title_box.append(intro)
+        header.append(title_box)
+
+        badge = Gtk.Label(label="TIGER SHARK EDITION")
+        badge.add_css_class("sharkplay-badge")
+        badge.set_valign(Gtk.Align.START)
+        header.append(badge)
+        root.append(header)
 
         actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        for label, callback in (
-            ("Scan EXE", self._choose_file),
-            ("Scan Game Folder", self._choose_folder),
-            ("Analyze selected game", self._analyze_selected),
-            ("Game Profiles", self._show_profiles),
-            ("Check Hardware", self._show_hardware),
+        for label, callback, css_class in (
+            ("Scan EXE", self._choose_file, None),
+            ("Scan Folder", self._choose_folder, None),
+            ("Configure & Launch", self._analyze_selected, "suggested-action"),
+            ("Quick Launch", self._quick_launch_selected, None),
+            ("Remove", self._remove_selected, None),
+            ("Profiles", self._show_profiles, None),
+            ("Hardware", self._show_hardware, None),
         ):
             button = Gtk.Button(label=label)
+            if css_class:
+                button.add_css_class(css_class)
             button.connect("clicked", callback)
             actions.append(button)
         root.append(actions)
 
-        section = Gtk.Label(label="Detected executable candidates — select one to analyze")
+        filter_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.search_entry = Gtk.SearchEntry()
+        self.search_entry.set_placeholder_text("Filter saved games by name or folder...")
+        self.search_entry.set_hexpand(True)
+        self.search_entry.connect("search-changed", lambda _entry: self._render_library())
+        filter_row.append(self.search_entry)
+
+        self.ignore_utils_toggle = Gtk.CheckButton(
+            label="Skip installers & crash handlers when scanning folders"
+        )
+        self.ignore_utils_toggle.set_active(True)
+        filter_row.append(self.ignore_utils_toggle)
+        root.append(filter_row)
+
+        section = Gtk.Label(label="Game Library")
         section.set_xalign(0)
         section.add_css_class("title-2")
         root.append(section)
+
         scroll = Gtk.ScrolledWindow()
         scroll.set_vexpand(True)
         self.game_list = Gtk.ListBox()
@@ -71,12 +200,89 @@ class GameAssistant(Gtk.Application):
         scroll.set_child(self.game_list)
         root.append(scroll)
 
-        self.status = Gtk.Label(label="Choose an EXE or a game folder to begin.")
+        self.status = Gtk.Label(label="Ready.")
         self.status.set_xalign(0)
         self.status.set_wrap(True)
         self.status.add_css_class("dim-label")
         root.append(self.status)
+
+        self._render_library()
+        if self.library_entries:
+            self.status.set_text(
+                f"Loaded {len(self.library_entries)} saved game(s) from your SharkPlay library."
+            )
+        else:
+            self.status.set_text("Choose an EXE or scan a game folder to build your library.")
         self.window.present()
+
+    def _render_library(self) -> None:
+        while (child := self.game_list.get_first_child()) is not None:
+            self.game_list.remove(child)
+        query = (self.search_entry.get_text() if self.search_entry else "").strip().casefold()
+        self.visible_entries = []
+        profiles_by_id = {item["id"]: item.get("name", item["id"]) for item in load_profiles()}
+
+        for entry in self.library_entries:
+            haystack = f"{entry.get('name', '')} {entry.get('path', '')}".casefold()
+            if query and query not in haystack:
+                continue
+            self.visible_entries.append(entry)
+            exe = Path(entry["path"])
+            profile_id = entry.get("profile_id")
+            profile_label = profiles_by_id.get(profile_id, "Manual / custom") if profile_id else "Manual / custom"
+            flags = [f"Backend: {entry.get('graphics_backend', 'auto')}"]
+            if entry.get("use_gamemode", True):
+                flags.append("GameMode")
+            if entry.get("use_mangohud", False):
+                flags.append("MangoHud")
+            if not exe.exists():
+                flags.append("Missing file")
+            launches = entry.get("launch_count", 0)
+            row_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            row_box.set_margin_top(10)
+            row_box.set_margin_bottom(10)
+            row_box.set_margin_start(12)
+            row_box.set_margin_end(12)
+
+            top_line = Gtk.Label(label=f"{exe.name}  —  {profile_label}")
+            top_line.set_xalign(0)
+            top_line.set_wrap(True)
+            row_box.append(top_line)
+
+            meta_line = Gtk.Label(
+                label=f"{exe.parent}   •   {' · '.join(flags)}   •   Launches: {launches}"
+            )
+            meta_line.set_xalign(0)
+            meta_line.set_wrap(True)
+            meta_line.add_css_class("dim-label")
+            row_box.append(meta_line)
+
+            row = Gtk.ListBoxRow()
+            row.set_child(row_box)
+            self.game_list.append(row)
+
+        if not self.visible_entries:
+            empty = Gtk.Label(
+                label="No games match your filter." if query else "Your library is empty. Click Scan EXE or Scan Folder to start."
+            )
+            empty.set_margin_top(24)
+            empty.set_margin_bottom(24)
+            empty.add_css_class("dim-label")
+            row = Gtk.ListBoxRow()
+            row.set_selectable(False)
+            row.set_child(empty)
+            self.game_list.append(row)
+
+    def _selected_entry(self) -> dict | None:
+        row = self.game_list.get_selected_row()
+        if row is None:
+            self.status.set_text("Select a game from the library first.")
+            return None
+        index = row.get_index()
+        if index < 0 or index >= len(self.visible_entries):
+            self.status.set_text("The selected item is not a valid game entry.")
+            return None
+        return self.visible_entries[index]
 
     def _chooser(self, title: str, action: Gtk.FileChooserAction, callback) -> None:
         dialog = Gtk.FileChooserNative.new(title, self.window, action, "_Open", "_Cancel")
@@ -100,99 +306,180 @@ class GameAssistant(Gtk.Application):
         if response == Gtk.ResponseType.ACCEPT:
             selected = dialog.get_file()
             if selected and selected.get_path():
+                ignore_utils = bool(self.ignore_utils_toggle and self.ignore_utils_toggle.get_active())
                 try:
-                    self._add_paths(scan_folder(selected.get_path()))
+                    self._add_paths(scan_folder(selected.get_path(), ignore_utilities=ignore_utils))
                 except OSError as error:
                     self.status.set_text(f"Could not scan folder: {error}")
         dialog.hide()
 
     def _add_paths(self, paths) -> None:
+        existing_paths = {item["path"] for item in self.library_entries}
         added = 0
         for path in paths:
-            resolved = path.resolve()
-            if resolved in self.detected_paths:
+            resolved = str(path.resolve())
+            if resolved in existing_paths:
                 continue
-            self.detected_paths.append(resolved)
-            row = Gtk.ListBoxRow()
-            label = Gtk.Label(label=f"{resolved.name}\n{resolved.parent}")
-            label.set_xalign(0)
-            label.set_wrap(True)
-            label.set_margin_top(8)
-            label.set_margin_bottom(8)
-            label.set_margin_start(10)
-            label.set_margin_end(10)
-            row.set_child(label)
-            self.game_list.append(row)
+            self.library_entries = upsert_entry(resolved)
+            existing_paths.add(resolved)
             added += 1
+        self._render_library()
         if not added:
             self.status.set_text("No new Windows .exe candidates found.")
         else:
             self.status.set_text(
-                f"Added {added} executable candidate(s). Select a row and analyze it; filenames alone do not confirm identity."
+                f"Added {added} executable(s) to your saved library. Select one to configure or launch."
             )
 
+    def _remove_selected(self, _button) -> None:
+        entry = self._selected_entry()
+        if entry is None:
+            return
+        self.library_entries = remove_entry(entry["path"])
+        self._render_library()
+        self.status.set_text(f"Removed {entry.get('name', 'game')} from the library (files and prefix kept intact).")
+
+    def _quick_launch_selected(self, _button) -> None:
+        entry = self._selected_entry()
+        if entry is None:
+            return
+        executable = Path(entry["path"])
+        game_id = entry.get("profile_id") or "manual-game"
+        target_log = log_path(executable, game_id)
+        try:
+            launch_with_wine(
+                executable,
+                game_id,
+                use_gamemode=bool(entry.get("use_gamemode", True)),
+                use_mangohud=bool(entry.get("use_mangohud", False)),
+                graphics_backend=str(entry.get("graphics_backend", "auto")),
+                launch_args=str(entry.get("launch_args", "")),
+                log_file=target_log,
+            )
+        except (OSError, ValueError) as error:
+            self.status.set_text(f"Could not launch {executable.name}: {error}")
+            return
+        self.library_entries = record_launch(executable)
+        self._render_library()
+        self.status.set_text(f"Started {executable.name}. Log: {target_log}")
+
     def _analyze_selected(self, _button) -> None:
-        row = self.game_list.get_selected_row()
-        if row is None:
-            self.status.set_text("Select a detected executable first.")
+        entry = self._selected_entry()
+        if entry is None:
             return
-        index = row.get_index()
-        if index < 0 or index >= len(self.detected_paths):
-            self.status.set_text("The selected executable is no longer available.")
-            return
-        executable = self.detected_paths[index]
+        executable = Path(entry["path"])
         profiles = load_profiles()
         choices = ["Manual / unknown game"] + [item.get("name", item.get("id", "Unknown")) for item in profiles]
 
-        dialog = Gtk.Window(title=f"SharkPlay plan — {executable.name}")
+        dialog = Gtk.Window(title=f"SharkPlay — {executable.name}")
         dialog.set_transient_for(self.window)
         dialog.set_modal(True)
-        dialog.set_default_size(680, 520)
+        dialog.set_default_size(740, 640)
+
+        scroll = Gtk.ScrolledWindow()
+        dialog.set_child(scroll)
+
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         content.set_margin_top(18)
         content.set_margin_bottom(18)
         content.set_margin_start(18)
         content.set_margin_end(18)
-        dialog.set_child(content)
+        scroll.set_child(content)
 
-        heading = Gtk.Label(label="Choose the game identity")
+        heading = Gtk.Label(label=f"Game Configuration — {executable.name}")
         heading.add_css_class("title-2")
+        heading.add_css_class("sharkplay-title")
         heading.set_xalign(0)
         content.append(heading)
+
         note = Gtk.Label(
-            label="SharkPlay will not guess a game's identity from its filename. Choose a known profile or keep it as an unknown game."
+            label="SharkPlay will not guess a game's identity from its filename. Choose a profile or keep it manual."
         )
         note.set_wrap(True)
         note.set_xalign(0)
         note.add_css_class("dim-label")
         content.append(note)
-        profile_picker = Gtk.DropDown.new_from_strings(choices)
-        content.append(profile_picker)
-        gamemode_toggle = Gtk.CheckButton(label="Use GameMode when available")
-        gamemode_toggle.set_active(True)
-        content.append(gamemode_toggle)
 
-        plan_label = Gtk.Label(label="Build a plan to inspect the detected hardware and available tools.")
+        profile_picker = Gtk.DropDown.new_from_strings(choices)
+        current_profile_id = entry.get("profile_id")
+        if current_profile_id:
+            for idx, profile in enumerate(profiles):
+                if profile.get("id") == current_profile_id:
+                    profile_picker.set_selected(idx + 1)
+                    break
+        content.append(profile_picker)
+
+        options_grid = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        gamemode_toggle = Gtk.CheckButton(label="Use GameMode when available")
+        gamemode_toggle.set_active(bool(entry.get("use_gamemode", True)))
+        options_grid.append(gamemode_toggle)
+
+        mangohud_toggle = Gtk.CheckButton(label="Enable MangoHud overlay")
+        mangohud_toggle.set_active(bool(entry.get("use_mangohud", False)))
+        options_grid.append(mangohud_toggle)
+        content.append(options_grid)
+
+        backend_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        backend_label = Gtk.Label(label="Graphics backend:")
+        backend_row.append(backend_label)
+        backend_picker = Gtk.DropDown.new_from_strings(list(BACKEND_LABELS))
+        current_backend = str(entry.get("graphics_backend", "auto"))
+        if current_backend in VALID_BACKENDS:
+            backend_picker.set_selected(VALID_BACKENDS.index(current_backend))
+        backend_picker.set_hexpand(True)
+        backend_row.append(backend_picker)
+        content.append(backend_row)
+
+        args_entry = Gtk.Entry()
+        args_entry.set_placeholder_text("Optional launch arguments (e.g. -windowed -skipintro)")
+        args_entry.set_text(str(entry.get("launch_args", "")))
+        content.append(args_entry)
+
+        prefix_label = Gtk.Label(label="Checking prefix status...")
+        prefix_label.set_xalign(0)
+        prefix_label.set_wrap(True)
+        prefix_label.add_css_class("sharkplay-card")
+        content.append(prefix_label)
+
+        plan_label = Gtk.Label(label="Analyzing hardware and available gaming tools...")
         plan_label.set_xalign(0)
         plan_label.set_yalign(0)
         plan_label.set_wrap(True)
         plan_label.set_selectable(True)
+        plan_label.add_css_class("sharkplay-card")
         content.append(plan_label)
 
-        plan_state = {"profile": None, "built": False}
-        build_button = Gtk.Button(label="Build compatibility plan")
-        content.append(build_button)
-        launch_button = Gtk.Button(label="Launch with isolated Wine prefix")
-        launch_button.set_sensitive(False)
-        content.append(launch_button)
-        close_button = Gtk.Button(label="Close")
-        close_button.connect("clicked", lambda _button: dialog.close())
-        content.append(close_button)
+        snapshot_holder: dict[str, dict | None] = {"data": None}
 
-        def build_plan(_button) -> None:
-            selected = profile_picker.get_selected()
-            profile = profiles[selected - 1] if selected > 0 and selected - 1 < len(profiles) else None
-            snapshot = collect_hardware_snapshot()
+        def selected_profile() -> dict | None:
+            idx = profile_picker.get_selected()
+            return profiles[idx - 1] if 0 < idx <= len(profiles) else None
+
+        def selected_game_id() -> str:
+            profile = selected_profile()
+            return profile["id"] if profile else "manual-game"
+
+        def selected_backend() -> str:
+            idx = backend_picker.get_selected()
+            return VALID_BACKENDS[idx] if 0 <= idx < len(VALID_BACKENDS) else "auto"
+
+        def refresh_prefix_status() -> None:
+            game_id = selected_game_id()
+            info = prefix_info(executable, game_id)
+            state = "Initialized" if info["initialized"] else ("Folder created" if info["exists"] else "Not created yet")
+            log_state = str(info["log_path"]) if info["log_exists"] else "No log yet"
+            prefix_label.set_text(
+                f"Prefix status: {state} ({_format_size(int(info['size_bytes']))})\n"
+                f"Path: {info['path']}\n"
+                f"Last log: {log_state}"
+            )
+
+        def render_plan() -> None:
+            snapshot = snapshot_holder["data"]
+            if snapshot is None:
+                return
+            mangohud_toggle.set_sensitive(bool(snapshot.get("mangohud_available")))
+            profile = selected_profile()
             tools = {
                 "wine": bool(snapshot.get("wine_available")),
                 "lutris": bool(snapshot.get("lutris_available")),
@@ -201,14 +488,12 @@ class GameAssistant(Gtk.Application):
                 "vulkan": bool(snapshot.get("vulkan_available")),
             }
             plan = build_game_plan(executable, profile, snapshot, tools)
-            plan_state["profile"] = profile
-            plan_state["built"] = True
             lines = [
                 f"Game: {plan['game_name']}",
-                f"Identity confirmed: {'Yes' if plan['identity_confirmed'] else 'No — manual profile needed'}",
-                f"Profile confidence: {plan['confidence']}",
+                f"Identity confirmed: {'Yes' if plan['identity_confirmed'] else 'No — manual profile'}",
+                f"Confidence: {plan['confidence']}",
                 f"Runner: {plan['runner'] or 'Unavailable'}",
-                "Prefix: dedicated per-game prefix; existing prefixes are not modified",
+                f"Vulkan detected: {'Yes' if plan['vulkan_available'] else 'No'}",
                 "",
                 "Plan:",
             ]
@@ -216,37 +501,194 @@ class GameAssistant(Gtk.Application):
             if plan["warnings"]:
                 lines.extend(["", "Warnings:"])
                 lines.extend(f"• {item}" for item in plan["warnings"])
-            lines.extend(["", "No system settings or packages will be changed."])
+            if profile:
+                recs = winetricks_recommendations(profile)
+                if recs["verified"]:
+                    lines.append(f"\nVerified Winetricks: {', '.join(recs['verified'])}")
+                if recs["candidates"]:
+                    lines.append(f"Unverified candidates (manual review only): {', '.join(recs['candidates'])}")
             plan_label.set_text("\n".join(lines))
             launch_button.set_sensitive(bool(plan["runner"]))
+            refresh_prefix_status()
 
-        def launch(_button) -> None:
-            profile = plan_state["profile"]
-            game_id = profile.get("id") if profile else "manual-game"
+        def save_current_settings() -> None:
+            profile = selected_profile()
+            self.library_entries = upsert_entry(
+                executable,
+                profile_id=profile["id"] if profile else "",
+                use_gamemode=gamemode_toggle.get_active(),
+                use_mangohud=mangohud_toggle.get_active(),
+                graphics_backend=selected_backend(),
+                launch_args=args_entry.get_text().strip(),
+            )
+            self._render_library()
+
+        button_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        save_button = Gtk.Button(label="Save Settings")
+        launch_button = Gtk.Button(label="Launch Game")
+        launch_button.add_css_class("suggested-action")
+        launch_button.set_sensitive(False)
+        open_prefix_btn = Gtk.Button(label="Open Prefix")
+        view_log_btn = Gtk.Button(label="View Last Log")
+        reset_prefix_btn = Gtk.Button(label="Reset Prefix")
+        copy_wt_btn = Gtk.Button(label="Copy Winetricks Cmd")
+        close_button = Gtk.Button(label="Close")
+
+        for btn in (save_button, launch_button, open_prefix_btn, view_log_btn, reset_prefix_btn, copy_wt_btn, close_button):
+            button_row.append(btn)
+        content.append(button_row)
+
+        def on_save(_btn) -> None:
+            save_current_settings()
+            self.status.set_text(f"Saved launch settings for {executable.name}.")
+
+        def on_launch(_btn) -> None:
+            save_current_settings()
+            game_id = selected_game_id()
+            target_log = log_path(executable, game_id)
             try:
                 launch_with_wine(
                     executable,
                     game_id,
                     use_gamemode=gamemode_toggle.get_active(),
+                    use_mangohud=mangohud_toggle.get_active(),
+                    graphics_backend=selected_backend(),
+                    launch_args=args_entry.get_text().strip(),
+                    log_file=target_log,
                 )
             except (OSError, ValueError) as error:
                 plan_label.set_text(f"Could not launch game: {error}")
                 return
-            self.status.set_text(
-                f"Started {executable.name} with an isolated SharkPlay Wine prefix."
-            )
+            self.library_entries = record_launch(executable)
+            self._render_library()
+            self.status.set_text(f"Started {executable.name}. Log: {target_log}")
             dialog.close()
 
-        build_button.connect("clicked", build_plan)
-        launch_button.connect("clicked", launch)
+        def on_open_prefix(_btn) -> None:
+            info = prefix_info(executable, selected_game_id())
+            target = Path(info["path"])
+            target.mkdir(parents=True, exist_ok=True)
+            Gio.AppInfo.launch_default_for_uri(target.as_uri(), None)
+
+        def on_view_log(_btn) -> None:
+            info = prefix_info(executable, selected_game_id())
+            log_file = Path(info["log_path"])
+            log_win = Gtk.Window(title=f"Launch Log — {executable.name}")
+            log_win.set_transient_for(dialog)
+            log_win.set_default_size(680, 440)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            box.set_margin_top(12)
+            box.set_margin_bottom(12)
+            box.set_margin_start(12)
+            box.set_margin_end(12)
+            log_win.set_child(box)
+            scroller = Gtk.ScrolledWindow()
+            scroller.set_vexpand(True)
+            text_view = Gtk.TextView()
+            text_view.set_editable(False)
+            text_view.set_monospace(True)
+            try:
+                body = log_file.read_text(encoding="utf-8", errors="replace") if log_file.is_file() else "No launch log recorded yet."
+            except OSError as error:
+                body = f"Could not read log: {error}"
+            text_view.get_buffer().set_text(body)
+            scroller.set_child(text_view)
+            box.append(scroller)
+            btn_close = Gtk.Button(label="Close")
+            btn_close.connect("clicked", lambda _b: log_win.close())
+            box.append(btn_close)
+            log_win.present()
+
+        def on_reset_prefix(_btn) -> None:
+            confirm = Gtk.Window(title="Confirm Prefix Reset")
+            confirm.set_transient_for(dialog)
+            confirm.set_modal(True)
+            confirm.set_default_size(420, 160)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+            box.set_margin_top(16)
+            box.set_margin_bottom(16)
+            box.set_margin_start(16)
+            box.set_margin_end(16)
+            confirm.set_child(box)
+            msg = Gtk.Label(
+                label=f"Delete the isolated Wine prefix for {executable.name}? Game files will NOT be touched."
+            )
+            msg.set_wrap(True)
+            msg.set_xalign(0)
+            box.append(msg)
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            cancel_btn = Gtk.Button(label="Cancel")
+            do_reset_btn = Gtk.Button(label="Delete Prefix")
+            do_reset_btn.add_css_class("destructive-action")
+            cancel_btn.connect("clicked", lambda _b: confirm.close())
+
+            def confirm_delete(_b) -> None:
+                try:
+                    removed = reset_prefix(executable, selected_game_id())
+                except (OSError, ValueError) as error:
+                    plan_label.set_text(f"Could not reset prefix: {error}")
+                else:
+                    plan_label.set_text(
+                        "Prefix deleted. It will be recreated cleanly on next launch."
+                        if removed else "No existing prefix folder to delete."
+                    )
+                    refresh_prefix_status()
+                confirm.close()
+
+            do_reset_btn.connect("clicked", confirm_delete)
+            row.append(cancel_btn)
+            row.append(do_reset_btn)
+            box.append(row)
+            confirm.present()
+
+        def on_copy_winetricks(_btn) -> None:
+            profile = selected_profile()
+            if not profile:
+                plan_label.set_text("Select a matching game profile to build a Winetricks command.")
+                return
+            recs = winetricks_recommendations(profile)
+            verbs = recs["verified"] or recs["candidates"]
+            if not verbs:
+                plan_label.set_text(f"No Winetricks verbs listed for {profile.get('name', 'this profile')}.")
+                return
+            prefix = prefix_info(executable, profile["id"])["path"]
+            cmd = f'WINEPREFIX="{prefix}" winetricks {" ".join(verbs)}'
+            _copy_to_clipboard(dialog, cmd)
+            plan_label.set_text(
+                f"Copied command to clipboard (review carefully before running):\n{cmd}"
+            )
+
+        save_button.connect("clicked", on_save)
+        launch_button.connect("clicked", on_launch)
+        open_prefix_btn.connect("clicked", on_open_prefix)
+        view_log_btn.connect("clicked", on_view_log)
+        reset_prefix_btn.connect("clicked", on_reset_prefix)
+        copy_wt_btn.connect("clicked", on_copy_winetricks)
+        close_button.connect("clicked", lambda _b: dialog.close())
+        profile_picker.connect("notify::selected", lambda *_args: render_plan())
+
+        refresh_prefix_status()
         dialog.present()
+
+        def worker() -> None:
+            snapshot = collect_hardware_snapshot()
+
+            def apply_snapshot() -> bool:
+                snapshot_holder["data"] = snapshot
+                render_plan()
+                return False
+
+            GLib.idle_add(apply_snapshot)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def _show_profiles(self, _button) -> None:
         profiles = load_profiles()
         dialog = Gtk.Window(title="SharkPlay Game Profiles")
         dialog.set_transient_for(self.window)
         dialog.set_modal(True)
-        dialog.set_default_size(680, 520)
+        dialog.set_default_size(700, 560)
+
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         content.set_margin_top(16)
         content.set_margin_bottom(16)
@@ -256,8 +698,14 @@ class GameAssistant(Gtk.Application):
 
         heading = Gtk.Label(label=f"Compatibility catalog · {len(profiles)} profiles")
         heading.add_css_class("title-2")
+        heading.add_css_class("sharkplay-title")
         heading.set_xalign(0)
         content.append(heading)
+
+        search = Gtk.SearchEntry()
+        search.set_placeholder_text("Search game name, alias, or genre...")
+        content.append(search)
+
         note = Gtk.Label(
             label="Verified verbs and unverified candidates are displayed separately. No Winetricks verbs are installed automatically."
         )
@@ -271,68 +719,128 @@ class GameAssistant(Gtk.Application):
         listing = Gtk.ListBox()
         listing.set_selection_mode(Gtk.SelectionMode.NONE)
         listing.add_css_class("boxed-list")
-        for profile in profiles:
-            config = profile.get("winetricks", {})
-            verified = config.get("verified", []) if isinstance(config, dict) else []
-            candidates = config.get("candidates", []) if isinstance(config, dict) else []
-            verified_text = ", ".join(verified) if verified else "None verified"
-            candidate_text = ", ".join(
-                item.get("verb", "") for item in candidates if isinstance(item, dict)
-            ) or "None listed"
-            detail = (
-                f"{profile.get('name', 'Unknown game')}\n"
-                f"Status: {profile.get('status', 'unknown')} · Confidence: {profile.get('confidence', 'unknown')}\n"
-                f"Winetricks verified: {verified_text}\n"
-                f"Unverified candidates: {candidate_text}\n"
-                f"Runners: {', '.join(profile.get('runners', []))}\n"
-                f"{profile.get('notes', '')}"
-            )
-            label = Gtk.Label(label=detail)
-            label.set_xalign(0)
-            label.set_wrap(True)
-            label.set_margin_top(10)
-            label.set_margin_bottom(10)
-            label.set_margin_start(10)
-            label.set_margin_end(10)
-            row = Gtk.ListBoxRow()
-            row.set_child(label)
-            listing.append(row)
-        if not profiles:
-            empty = Gtk.Label(label="No profile catalog found. Reinstall SharkPlay data files.")
-            empty.set_margin_top(20)
-            listing.append(empty)
         scroll.set_child(listing)
         content.append(scroll)
+
+        def populate() -> None:
+            while (child := listing.get_first_child()) is not None:
+                listing.remove(child)
+            needle = search.get_text().strip().casefold()
+            shown = 0
+            for profile in profiles:
+                aliases = " ".join(str(a) for a in profile.get("aliases", []))
+                blob = f"{profile.get('name', '')} {profile.get('id', '')} {aliases} {profile.get('genre', '')}".casefold()
+                if needle and needle not in blob:
+                    continue
+                shown += 1
+                config = profile.get("winetricks", {})
+                verified = config.get("verified", []) if isinstance(config, dict) else []
+                candidates = config.get("candidates", []) if isinstance(config, dict) else []
+                verified_text = ", ".join(verified) if verified else "None verified"
+                candidate_text = ", ".join(
+                    item.get("verb", "") for item in candidates if isinstance(item, dict)
+                ) or "None listed"
+                detail = (
+                    f"{profile.get('name', 'Unknown game')}  ({profile.get('genre', 'Game')})\n"
+                    f"Status: {profile.get('status', 'unknown')} · Confidence: {profile.get('confidence', 'unknown')}\n"
+                    f"Winetricks verified: {verified_text}\n"
+                    f"Unverified candidates: {candidate_text}\n"
+                    f"Runners: {', '.join(profile.get('runners', []))}\n"
+                    f"{profile.get('notes', '')}"
+                )
+                label = Gtk.Label(label=detail)
+                label.set_xalign(0)
+                label.set_wrap(True)
+                label.set_margin_top(10)
+                label.set_margin_bottom(10)
+                label.set_margin_start(10)
+                label.set_margin_end(10)
+                row = Gtk.ListBoxRow()
+                row.set_child(label)
+                listing.append(row)
+            if shown == 0:
+                empty = Gtk.Label(label="No matching profiles found.")
+                empty.set_margin_top(20)
+                empty.set_margin_bottom(20)
+                listing.append(empty)
+
+        search.connect("search-changed", lambda _e: populate())
+        populate()
+
         close = Gtk.Button(label="Close")
         close.connect("clicked", lambda _button: dialog.close())
         content.append(close)
         dialog.present()
 
     def _show_hardware(self, _button) -> None:
-        details = collect_hardware()
         dialog = Gtk.Window(title="Hardware and gaming tools")
         dialog.set_transient_for(self.window)
         dialog.set_modal(True)
-        dialog.set_default_size(620, 420)
+        dialog.set_default_size(680, 480)
+
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         content.set_margin_top(16)
         content.set_margin_bottom(16)
         content.set_margin_start(16)
         content.set_margin_end(16)
         dialog.set_child(content)
-        heading = Gtk.Label(label="System check")
+
+        heading = Gtk.Label(label="System Diagnostics")
         heading.add_css_class("title-2")
+        heading.add_css_class("sharkplay-title")
         heading.set_xalign(0)
         content.append(heading)
-        for name, value in details.items():
-            line = Gtk.Label(label=f"{name}: {value}")
-            line.set_xalign(0)
-            line.set_wrap(True)
-            content.append(line)
-        close = Gtk.Button(label="Close")
-        close.connect("clicked", lambda _button: dialog.close())
-        content.append(close)
+
+        report_box = Gtk.ScrolledWindow()
+        report_box.set_vexpand(True)
+        report_view = Gtk.TextView()
+        report_view.set_editable(False)
+        report_view.set_monospace(True)
+        report_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        report_view.get_buffer().set_text("Scanning hardware and gaming tools in background...")
+        report_box.set_child(report_view)
+        content.append(report_box)
+
+        latest_report = {"text": ""}
+
+        button_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        copy_button = Gtk.Button(label="Copy Report")
+        copy_button.add_css_class("suggested-action")
+        copy_button.set_sensitive(False)
+        refresh_button = Gtk.Button(label="Refresh")
+        close_button = Gtk.Button(label="Close")
+        button_row.append(copy_button)
+        button_row.append(refresh_button)
+        button_row.append(close_button)
+        content.append(button_row)
+
+        def load_async() -> None:
+            copy_button.set_sensitive(False)
+            report_view.get_buffer().set_text("Scanning hardware and gaming tools in background...")
+
+            def worker() -> None:
+                snapshot = collect_hardware_snapshot()
+                report = format_diagnostics_report(snapshot)
+
+                def apply_report() -> bool:
+                    latest_report["text"] = report
+                    report_view.get_buffer().set_text(report)
+                    copy_button.set_sensitive(True)
+                    return False
+
+                GLib.idle_add(apply_report)
+
+            threading.Thread(target=worker, daemon=True).start()
+
+        copy_button.connect(
+            "clicked",
+            lambda _b: _copy_to_clipboard(dialog, latest_report["text"]),
+        )
+        refresh_button.connect("clicked", lambda _b: load_async())
+        close_button.connect("clicked", lambda _b: dialog.close())
+
         dialog.present()
+        load_async()
 
 
 def main() -> None:

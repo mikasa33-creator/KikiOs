@@ -1,0 +1,15 @@
+[Configuration]
+ColorForeground=#eafbff
+ColorBackground=#071923
+ColorCursor=#32e6f2
+ColorSelection=#0e4b60
+ColorSelectionUseDefault=FALSE
+ColorBold=#ffffff
+ColorBoldUseDefault=FALSE
+ColorPalette=#071923;#ff5a65;#3de6b0;#f5c96b;#35a6ff;#a57dff;#32e6f2;#cfe9f0;#24414f;#ff8089;#6ef2c7;#ffdf8f;#6ec2ff;#c6a8ff;#7df2f9;#ffffff
+BackgroundMode=TERMINAL_BACKGROUND_TRANSPARENT
+BackgroundDarkness=0.92
+FontName=DejaVu Sans Mono 10
+MiscMenubarDefault=FALSE
+MiscBordersDefault=FALSE
+ScrollingBar=TERMINAL_SCROLLBAR_NONE

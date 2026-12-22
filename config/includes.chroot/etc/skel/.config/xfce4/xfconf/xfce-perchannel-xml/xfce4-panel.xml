@@ -4,8 +4,6 @@
   <property name="panels" type="array">
     <value type="int" value="1"/>
     <value type="int" value="2"/>
-  </property>
-  <property name="panels" type="empty">
     <property name="panel-1" type="empty">
       <property name="position" type="string" value="p=6;x=0;y=0"/>
       <property name="length" type="int" value="100"/>
@@ -53,17 +51,15 @@
   </property>
   <property name="plugins" type="empty">
     <property name="plugin-1" type="string" value="whiskermenu"/>
-    <property name="plugin-2" type="string" value="tasklist"/>
+    <property name="plugin-2" type="string" value="tasklist">
+      <property name="expand" type="bool" value="true"/>
+      <property name="sort-order" type="uint" value="0"/>
+    </property>
     <property name="plugin-3" type="string" value="systray"/>
-    <property name="plugin-4" type="string" value="clock"/>
+    <property name="plugin-4" type="string" value="clock">
+      <property name="digital-format" type="string" value="%H:%M"/>
+      <property name="show-seconds" type="bool" value="false"/>
+    </property>
     <property name="plugin-5" type="string" value="docklike"/>
-  </property>
-  <property name="plugin-2" type="empty">
-    <property name="expand" type="bool" value="true"/>
-    <property name="sort-order" type="uint" value="0"/>
-  </property>
-  <property name="plugin-4" type="empty">
-    <property name="digital-format" type="string" value="%H:%M"/>
-    <property name="show-seconds" type="bool" value="false"/>
   </property>
 </channel>

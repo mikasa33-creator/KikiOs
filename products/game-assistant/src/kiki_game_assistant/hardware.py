@@ -112,3 +112,19 @@ def collect_hardware_snapshot() -> dict[str, object]:
 def collect_hardware() -> dict[str, str]:
     """Backward-compatible display-only hardware summary."""
     return collect_hardware_snapshot()["display"]
+
+
+def format_diagnostics_report(snapshot: dict[str, object] | None = None) -> str:
+    """Format a copyable plain-text hardware and gaming-tool report."""
+    data = snapshot if snapshot is not None else collect_hardware_snapshot()
+    display = data.get("display", {})
+    lines = ["KikiOS SharkPlay — System Diagnostics Report", "=" * 46]
+    if isinstance(display, dict):
+        for key, value in display.items():
+            lines.append(f"{key}: {value}")
+    else:
+        lines.append(f"Operating system: {data.get('operating_system', 'Unknown')}")
+        lines.append(f"Architecture: {data.get('architecture', 'Unknown')}")
+        lines.append(f"Processor: {data.get('processor', 'Unknown')}")
+        lines.append(f"Memory: {data.get('memory', 'Unknown')}")
+    return "\n".join(lines)

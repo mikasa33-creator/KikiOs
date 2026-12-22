@@ -102,6 +102,10 @@ for auto_script in auto/config auto/build auto/clean; do
   fi
 done
 
+if [[ -d "${SCRIPT_DIR}/config/includes.chroot/usr/local/bin" ]]; then
+  find "${SCRIPT_DIR}/config/includes.chroot/usr/local/bin" -type f -exec chmod 0755 {} +
+fi
+
 log INFO "Membersihkan hasil build lama secara langsung (tanpa lb clean --purge)..."
 # Hindari pemanggilan auto/clean melalui lb_clean. Penghapusan dibatasi ke
 # direktori/file hasil build di root repo; folder output dan source tetap aman.
@@ -204,6 +208,24 @@ fi
   printf '' | cpio --create --format=newc > bootlogo
 )
 
+# Apply KikiOS Tiger Shark Cyan title and menu colors for BIOS ISOLINUX boot menu.
+if [[ -f "${LOCAL_ISOLINUX_DIR}/menu.cfg" ]]; then
+  sed -i 's/^menu title .*/menu title KikiOS — Tiger Shark Cyan/' "${LOCAL_ISOLINUX_DIR}/menu.cfg"
+fi
+if [[ -f "${LOCAL_ISOLINUX_DIR}/stdmenu.cfg" ]]; then
+  cat >> "${LOCAL_ISOLINUX_DIR}/stdmenu.cfg" <<'KIKIOS_SYSLINUX_COLORS'
+
+menu color title   * #FF55EAF2 #00000000 std
+menu color border  * #FF087E98 #00000000 std
+menu color sel     * #FF071923 #FF55EAF2 none
+menu color unsel   * #FFEAFBFF #00000000 std
+menu color hotkey  * #FF55EAF2 #00000000 std
+menu color hotsel  * #FF071923 #FF55EAF2 std
+menu color help    * #FFA8DDE5 #00000000 std
+menu color timeout * #FF55EAF2 #00000000 std
+KIKIOS_SYSLINUX_COLORS
+fi
+
 for required_file in isolinux.bin isolinux.cfg vesamenu.c32; do
   if [[ ! -f "${LOCAL_ISOLINUX_DIR}/${required_file}" ]]; then
     log ERROR "Local bootloader override tidak lengkap: ${LOCAL_ISOLINUX_DIR}/${required_file}"
@@ -305,6 +327,17 @@ if ! cmp -s "$CUSTOM_GRUB_BG" "${GRUB_THEME_DIR}/background.png"; then
   exit 1
 fi
 log INFO "Background GRUB KikiOS terverifikasi identik dengan artwork PNG unggahan."
+
+GRUB_EFI_TEMPLATE_DIR="/usr/share/live/build/bootloaders/grub-efi"
+LOCAL_GRUB_EFI_DIR="${SCRIPT_DIR}/config/bootloaders/grub-efi"
+if [[ -d "$GRUB_EFI_TEMPLATE_DIR" ]]; then
+  install -d "${LOCAL_GRUB_EFI_DIR}/live-theme"
+  cp -aL "${GRUB_EFI_TEMPLATE_DIR}/." "$LOCAL_GRUB_EFI_DIR/"
+  cp -f "${GRUB_THEME_DIR}/theme.txt" "${LOCAL_GRUB_EFI_DIR}/live-theme/theme.txt"
+  cp -f "${GRUB_THEME_DIR}/background.png" "${LOCAL_GRUB_EFI_DIR}/live-theme/background.png"
+  log INFO "Tema GRUB EFI KikiOS ikut disiapkan: config/bootloaders/grub-efi"
+fi
+
 log INFO "Tema GRUB KikiOS Tiger Shark Cyan siap digunakan."
 
 log INFO "Memasang wallpaper KikiOS ke filesystem ISO..."
@@ -328,6 +361,15 @@ for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
   fi
   log INFO "Wallpaper KikiOS terverifikasi: /usr/share/backgrounds/kikios/${wallpaper}"
 done
+
+ICON_SOURCE="${SCRIPT_DIR}/branding/icons"
+ICON_TARGET="${SCRIPT_DIR}/config/includes.chroot/usr/share/icons/kikios"
+if [[ -d "$ICON_SOURCE" ]]; then
+  install -d "$ICON_TARGET"
+  find "$ICON_SOURCE" -maxdepth 1 -type f -name '*.png' -exec install -m 0644 {} "$ICON_TARGET/" \;
+  ICON_COUNT="$(find "$ICON_TARGET" -maxdepth 1 -type f -name '*.png' | wc -l)"
+  log INFO "Aset ikon kustom KikiOS disalin ke /usr/share/icons/kikios (${ICON_COUNT} file)."
+fi
 
 if grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' "$SCRIPT_DIR/products/game-assistant/LICENSE"; then
   log INFO "SharkPlay license permits ISO redistribution; staging application..."
