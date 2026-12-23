@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs><radialGradient id="o"><stop stop-color="#123c68"/><stop offset="1" stop-color="#020817"/></radialGradient><linearGradient id="r" x2="0" y2="1"><stop stop-color="#00bfff" stop-opacity=".2"/><stop offset="1" stop-color="#00bfff" stop-opacity="0"/></linearGradient></defs><rect width="1280" height="720" fill="url(#o)"/><path d="M470 0L620 0 760 720 610 720Z M670 0L750 0 900 720 820 720Z M300 0L360 0 560 720 500 720Z" fill="url(#r)"/><g fill="none" stroke="#078bd0" opacity=".32"><path d="M0 640 Q320 560 640 640T1280 640"/><path d="M0 665 Q320 585 640 665T1280 665"/></g><g text-anchor="middle" font-family="DejaVu Sans,sans-serif"><text x="640" y="365" font-size="92" font-weight="bold" fill="#00cfff" stroke="#087dbb">KikiOS</text><text x="640" y="405" font-size="17" letter-spacing="6" fill="#9bdfff">SWIMMING BEYOND LIMITS</text><rect x="470" y="455" width="340" height="12" rx="6" fill="none" stroke="#078bff" stroke-width="2"/><text x="640" y="505" font-size="18" letter-spacing="2" fill="#65dfff">Starting system...</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <radialGradient id="abyss" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#0b2a3a"/>
+      <stop offset="55%" stop-color="#05141e"/>
+      <stop offset="100%" stop-color="#02080d"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#32e6f2" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#32e6f2" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#abyss)"/>
+  <polygon points="520,0 760,0 900,720 380,720" fill="url(#beam)"/>
+  <!-- Subtle concentric sonar rings centered behind the official KikiOS emblem -->
+  <g fill="none" stroke="#32e6f2">
+    <circle cx="640" cy="300" r="195" stroke-width="1" opacity="0.10"/>
+    <circle cx="640" cy="300" r="245" stroke-width="1" stroke-dasharray="6 10" opacity="0.14"/>
+    <circle cx="640" cy="300" r="300" stroke-width="1" opacity="0.06"/>
+  </g>
+  <!-- Clean slim progress track below the emblem -->
+  <rect x="460" y="544" width="360" height="8" rx="4" fill="#08202c" stroke="#32e6f2" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="640" y="582" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="13" letter-spacing="4" fill="#7ec9d4" opacity="0.9">TIGER SHARK CYAN</text>
+</svg>

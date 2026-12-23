@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""KikiShell — Original 'Abyssal HUD' desktop shell for KikiOS.
+"""KikiShell — Polished 'Abyssal HUD' desktop shell for KikiOS.
 
-Instead of a Windows bottom taskbar, macOS dock, or Ubuntu left rail,
-KikiShell leaves every screen edge open and places two small floating
-Sonar Corner Pods in the top corners, paired with a centered Command Hub
-(apps + SharkPlay games + workspaces + system controls) and a live Window
-Overview.
+Leaves every screen edge open with two compact floating Sonar Corner Pods
+at the top corners, a centered Command Hub (apps + SharkPlay library +
+system controls + power strip), and a Sonar Window Overview with quick close.
 
 Modes:
   --hud       Start the top-left Fin Pod & top-right Depth Capsule.
@@ -37,74 +35,102 @@ window {
     font-family: "Noto Sans", sans-serif;
 }
 window.kikishell-pod {
-    background-color: rgba(4, 16, 23, 0.92);
-    border: 1px solid rgba(50, 230, 242, 0.50);
+    background-color: rgba(4, 16, 23, 0.90);
+    border: 1px solid rgba(50, 230, 242, 0.42);
     border-radius: 6px;
 }
 window.kikishell-hub {
     background-color: rgba(4, 16, 23, 0.96);
-    border: 1px solid #32e6f2;
-    border-radius: 6px;
+    border: 1px solid rgba(50, 230, 242, 0.72);
+    border-radius: 8px;
 }
 button.fin-trigger {
     background-color: #32e6f2;
     color: #041017;
     font-weight: 800;
+    font-size: 11px;
     border-radius: 4px;
-    padding: 4px 10px;
-    min-height: 26px;
+    padding: 3px 10px;
+    min-height: 24px;
+    letter-spacing: 0.5px;
 }
 button.fin-trigger:hover {
-    background-color: #7df2f9;
+    background-color: #82f4fb;
 }
 button.radar-ws {
-    background-color: rgba(14, 42, 56, 0.72);
-    color: #8db9c4;
-    border: 1px solid rgba(50, 230, 242, 0.18);
+    background-color: rgba(12, 36, 48, 0.70);
+    color: #7ea8b4;
+    border: 1px solid rgba(50, 230, 242, 0.14);
     border-radius: 4px;
-    padding: 3px 8px;
+    padding: 2px 7px;
     min-height: 24px;
     font-family: monospace;
     font-size: 11px;
 }
+button.radar-ws:hover {
+    border-color: rgba(50, 230, 242, 0.45);
+    color: #d7f8fc;
+}
 button.radar-ws.active {
-    background-color: rgba(50, 230, 242, 0.22);
+    background-color: rgba(50, 230, 242, 0.20);
     color: #55eaf2;
-    border: 1px solid #32e6f2;
+    border: 1px solid rgba(50, 230, 242, 0.85);
     font-weight: 700;
 }
 button.depth-btn {
     background-color: transparent;
-    color: #eafbff;
+    color: #dff8fc;
     border: none;
-    padding: 3px 8px;
+    padding: 4px 10px;
     font-family: monospace;
-    font-size: 12px;
+    font-size: 11px;
 }
 button.depth-btn:hover {
-    background-color: rgba(50, 230, 242, 0.16);
+    background-color: rgba(50, 230, 242, 0.14);
     border-radius: 4px;
 }
+separator.pod-sep {
+    background-color: rgba(50, 230, 242, 0.22);
+    min-width: 1px;
+    margin-top: 3px;
+    margin-bottom: 3px;
+}
 button.hub-chip {
-    background-color: #0b2431;
-    color: #eafbff;
-    border: 1px solid rgba(50, 230, 242, 0.28);
-    border-radius: 4px;
+    background-color: #09202c;
+    color: #e4f9fd;
+    border: 1px solid rgba(50, 230, 242, 0.24);
+    border-radius: 5px;
     padding: 6px 10px;
+    font-size: 12px;
 }
 button.hub-chip:hover {
     border-color: #32e6f2;
-    background-color: rgba(50, 230, 242, 0.18);
+    background-color: rgba(50, 230, 242, 0.16);
 }
 button.hub-danger {
-    background-color: rgba(255, 90, 101, 0.16);
-    color: #ff8b93;
-    border: 1px solid rgba(255, 90, 101, 0.45);
-    border-radius: 4px;
-    padding: 6px 10px;
+    background-color: rgba(255, 90, 101, 0.14);
+    color: #ff99a0;
+    border: 1px solid rgba(255, 90, 101, 0.40);
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
 }
 button.hub-danger:hover {
-    background-color: rgba(255, 90, 101, 0.30);
+    background-color: rgba(255, 90, 101, 0.28);
+}
+button.win-close {
+    background-color: rgba(255, 90, 101, 0.14);
+    color: #ff99a0;
+    border: 1px solid rgba(255, 90, 101, 0.35);
+    border-radius: 4px;
+    padding: 2px 8px;
+    min-height: 22px;
+    font-family: monospace;
+    font-size: 11px;
+}
+button.win-close:hover {
+    background-color: rgba(255, 90, 101, 0.34);
+    color: #ffffff;
 }
 label.kicker {
     color: #55eaf2;
@@ -113,26 +139,31 @@ label.kicker {
     font-weight: 700;
     letter-spacing: 1px;
 }
+label.meta-pill {
+    color: #84b4c0;
+    font-family: monospace;
+    font-size: 10px;
+}
 entry.hub-search {
-    background-color: #081e29;
+    background-color: #071b25;
     color: #eafbff;
-    border: 1px solid #32e6f2;
-    border-radius: 4px;
-    padding: 8px 10px;
-    font-size: 14px;
+    border: 1px solid rgba(50, 230, 242, 0.72);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 13px;
 }
 listbox.hub-list {
     background-color: transparent;
 }
 listbox.hub-list row {
     padding: 7px 10px;
-    border-radius: 4px;
+    border-radius: 5px;
     border: 1px solid transparent;
 }
 listbox.hub-list row:hover,
 listbox.hub-list row:selected {
-    background-color: rgba(50, 230, 242, 0.18);
-    border-color: rgba(50, 230, 242, 0.45);
+    background-color: rgba(50, 230, 242, 0.16);
+    border-color: rgba(50, 230, 242, 0.42);
 }
 """
 
@@ -181,7 +212,6 @@ def get_screen_width() -> int:
 
 
 def pin_window_x11(title: str, x: int, y: int) -> None:
-    """Position and pin a floating pod window via wmctrl on X11."""
     if not shutil.which("wmctrl"):
         return
     _run_quiet(["wmctrl", "-r", title, "-e", f"0,{x},{y},-1,-1"])
@@ -206,10 +236,16 @@ def current_workspace() -> int:
 
 
 def list_open_windows() -> list[tuple[str, str, str]]:
-    """Return list of (win_id, workspace_idx, title)."""
     out = _run_quiet(["wmctrl", "-l"])
     items: list[tuple[str, str, str]] = []
-    skip_titles = {"KikiOS Fin Pod", "KikiOS Depth Capsule", "KikiOS Control Drawer", "Desktop"}
+    skip_titles = {
+        "KikiOS Fin Pod",
+        "KikiOS Depth Capsule",
+        "KikiOS Control Drawer",
+        "KikiOS Abyssal Hub",
+        "KikiOS Sonar Overview",
+        "Desktop",
+    }
     for line in out.splitlines():
         parts = line.split(None, 3)
         if len(parts) < 4:
@@ -236,6 +272,17 @@ def read_memory_pct() -> int:
     return max(0, min(100, round(((total - available) / total) * 100)))
 
 
+def read_uptime_short() -> str:
+    try:
+        secs = int(float(Path("/proc/uptime").read_text(encoding="utf-8").split()[0]))
+    except (OSError, ValueError, IndexError):
+        return "--"
+    hours, rem = divmod(secs // 60, 60)
+    if hours > 0:
+        return f"{hours}h {rem}m"
+    return f"{rem}m"
+
+
 def _read_cpu_times() -> tuple[int, int]:
     try:
         line = Path("/proc/stat").read_text(encoding="utf-8").splitlines()[0]
@@ -247,7 +294,6 @@ def _read_cpu_times() -> tuple[int, int]:
 
 
 def discover_desktop_apps() -> list[dict[str, str]]:
-    """Parse standard .desktop launchers for the Abyssal Command Hub."""
     search_dirs = [
         Path.home() / ".local" / "share" / "applications",
         Path("/usr/local/share/applications"),
@@ -354,31 +400,45 @@ class AbyssalHudApp(Gtk.Application):
         win.set_resizable(False)
         win.add_css_class("kikishell-pod")
 
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        box.set_margin_top(6)
-        box.set_margin_bottom(6)
-        box.set_margin_start(8)
-        box.set_margin_end(8)
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
+        box.set_margin_top(5)
+        box.set_margin_bottom(5)
+        box.set_margin_start(7)
+        box.set_margin_end(7)
         win.set_child(box)
 
         fin_btn = Gtk.Button(label="◆ KIKI")
         fin_btn.add_css_class("fin-trigger")
-        fin_btn.set_tooltip_text("Open Abyssal Command Hub")
+        fin_btn.set_tooltip_text("Abyssal Command Hub (Alt+Space / Super+Space)")
         fin_btn.connect("clicked", lambda _b: _spawn(["kikishell-hub"]))
         box.append(fin_btn)
+
+        sep1 = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+        sep1.add_css_class("pod-sep")
+        box.append(sep1)
 
         self.ws_buttons = []
         for idx in range(WORKSPACE_COUNT):
             ws_btn = Gtk.Button(label=f"{idx + 1}")
             ws_btn.add_css_class("radar-ws")
-            ws_btn.set_tooltip_text(f"Switch to Sonar Sector {idx + 1}")
+            ws_btn.set_tooltip_text(f"Sonar Sector {idx + 1}")
             ws_btn.connect("clicked", lambda _b, i=idx: self._on_switch_ws(i))
             box.append(ws_btn)
             self.ws_buttons.append(ws_btn)
 
+        sep2 = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
+        sep2.add_css_class("pod-sep")
+        box.append(sep2)
+
+        overview_btn = Gtk.Button(label="⊞")
+        overview_btn.add_css_class("radar-ws")
+        overview_btn.set_tooltip_text("Sonar Window Overview (Super+Tab)")
+        overview_btn.connect("clicked", lambda _b: _spawn(["kikishell-overview"]))
+        box.append(overview_btn)
+
         sp_btn = Gtk.Button(label="▶")
         sp_btn.add_css_class("radar-ws")
-        sp_btn.set_tooltip_text("Launch SharkPlay")
+        sp_btn.set_tooltip_text("Launch SharkPlay (Super+G)")
         sp_btn.connect("clicked", lambda _b: _spawn(["kiki-game-assistant"]))
         box.append(sp_btn)
 
@@ -394,8 +454,8 @@ class AbyssalHudApp(Gtk.Application):
 
         btn = Gtk.Button()
         btn.add_css_class("depth-btn")
-        btn.set_tooltip_text("Toggle Abyssal Control Drawer")
-        self.depth_label = Gtk.Label(label="CPU --%  |  RAM --%  |  --:--")
+        btn.set_tooltip_text("Open Abyssal Control Deck")
+        self.depth_label = Gtk.Label(label="CPU --%  ·  RAM --%  ·  --:--")
         btn.set_child(self.depth_label)
         btn.connect("clicked", lambda _b: self._toggle_drawer())
         win.set_child(btn)
@@ -413,23 +473,34 @@ class AbyssalHudApp(Gtk.Application):
         win.set_resizable(False)
         win.add_css_class("kikishell-hub")
 
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        key_ctl = Gtk.EventControllerKey()
+        key_ctl.connect("key-pressed", lambda _c, kv, _kc, _st: (win.close(), setattr(self, "drawer_win", None), True)[2] if kv == Gdk.KEY_Escape else False)
+        win.add_controller(key_ctl)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
         box.set_margin_top(12)
         box.set_margin_bottom(12)
         box.set_margin_start(12)
         box.set_margin_end(12)
         win.set_child(box)
 
-        kicker = Gtk.Label(label="ABYSSAL CONTROL DECK")
+        kicker = Gtk.Label(label="◆ CONTROL DECK")
         kicker.add_css_class("kicker")
         kicker.set_xalign(0)
         box.append(kicker)
+
+        meta = Gtk.Label(
+            label=f"Uptime: {read_uptime_short()}  ·  Windows: {len(list_open_windows())}"
+        )
+        meta.add_css_class("meta-pill")
+        meta.set_xalign(0)
+        box.append(meta)
 
         actions = [
             ("Command Hub", lambda: _spawn(["kikishell-hub"])),
             ("Window Overview", lambda: _spawn(["kikishell-overview"])),
             ("SharkPlay Gaming", lambda: _spawn(["kiki-game-assistant"])),
-            ("Toggle KikiMonitor HUD", toggle_conky),
+            ("Mini Monitor On/Off", toggle_conky),
             ("Terminal", lambda: _spawn(["xfce4-terminal"])),
             ("Files (Thunar)", lambda: _spawn(["thunar"])),
             ("Browser (Brave)", lambda: _spawn(["x-www-browser"])),
@@ -438,18 +509,19 @@ class AbyssalHudApp(Gtk.Application):
         for label, cb in actions:
             b = Gtk.Button(label=label)
             b.add_css_class("hub-chip")
-            b.connect("clicked", lambda _btn, fn=cb: (fn(), win.close()))
+            b.connect("clicked", lambda _btn, fn=cb: (fn(), win.close(), setattr(self, "drawer_win", None)))
             box.append(b)
 
         power_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         for label, cmd in (
             ("Logout", ["xfce4-session-logout", "--logout"]),
             ("Reboot", ["systemctl", "reboot"]),
-            ("Power", ["systemctl", "poweroff"]),
+            ("Off", ["systemctl", "poweroff"]),
         ):
             pb = Gtk.Button(label=label)
             pb.add_css_class("hub-danger")
-            pb.connect("clicked", lambda _btn, c=cmd: (win.close(), _spawn(c)))
+            pb.set_hexpand(True)
+            pb.connect("clicked", lambda _btn, c=cmd: (win.close(), setattr(self, "drawer_win", None), _spawn(c)))
             power_row.append(pb)
         box.append(power_row)
 
@@ -460,7 +532,7 @@ class AbyssalHudApp(Gtk.Application):
     def _position_drawer(self) -> bool:
         if self.drawer_win and self.drawer_win.get_visible():
             width = get_screen_width()
-            pin_window_x11("KikiOS Control Drawer", max(16, width - 252), 58)
+            pin_window_x11("KikiOS Control Drawer", max(16, width - 252), 54)
         return False
 
     def _on_switch_ws(self, idx: int) -> None:
@@ -469,8 +541,8 @@ class AbyssalHudApp(Gtk.Application):
 
     def _reposition_pods(self) -> bool:
         width = get_screen_width()
-        pin_window_x11("KikiOS Fin Pod", 16, 14)
-        pin_window_x11("KikiOS Depth Capsule", max(260, width - 285), 14)
+        pin_window_x11("KikiOS Fin Pod", 14, 12)
+        pin_window_x11("KikiOS Depth Capsule", max(320, width - 256), 12)
         return False
 
     def _refresh_stats(self) -> bool:
@@ -483,7 +555,7 @@ class AbyssalHudApp(Gtk.Application):
         mem_pct = read_memory_pct()
         clock = time.strftime("%H:%M")
         if self.depth_label:
-            self.depth_label.set_text(f"CPU {cpu_pct:2d}%  |  RAM {mem_pct:2d}%  |  {clock}")
+            self.depth_label.set_text(f"CPU {cpu_pct:02d}%  ·  RAM {mem_pct:02d}%  ·  {clock}")
 
         active_ws = current_workspace()
         for idx, btn in enumerate(self.ws_buttons):
@@ -492,7 +564,7 @@ class AbyssalHudApp(Gtk.Application):
                 btn.set_label(f"◈ {idx + 1}")
             else:
                 btn.remove_css_class("active")
-                btn.set_label(f"◇ {idx + 1}")
+                btn.set_label(f"{idx + 1}")
         return True
 
 
@@ -514,7 +586,7 @@ class AbyssalHubApp(Gtk.Application):
         win = Gtk.ApplicationWindow(application=self)
         win.set_title("KikiOS Abyssal Hub")
         win.set_decorated(False)
-        win.set_default_size(680, 520)
+        win.set_default_size(690, 540)
         win.add_css_class("kikishell-hub")
 
         key_ctl = Gtk.EventControllerKey()
@@ -523,7 +595,7 @@ class AbyssalHubApp(Gtk.Application):
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         root.set_margin_top(18)
-        root.set_margin_bottom(18)
+        root.set_margin_bottom(16)
         root.set_margin_start(18)
         root.set_margin_end(18)
         win.set_child(root)
@@ -543,7 +615,7 @@ class AbyssalHubApp(Gtk.Application):
 
         self.search = Gtk.Entry()
         self.search.add_css_class("hub-search")
-        self.search.set_placeholder_text("Search apps, tools, or SharkPlay games...")
+        self.search.set_placeholder_text("Type to search apps, tools, or games — Enter to launch...")
         self.search.connect("changed", lambda _e: self._populate())
         self.search.connect("activate", lambda _e: self._launch_first())
         root.append(self.search)
@@ -567,11 +639,12 @@ class AbyssalHubApp(Gtk.Application):
             ("Overview", lambda: _spawn(["kikishell-overview"])),
             ("SharkPlay", lambda: _spawn(["kiki-game-assistant"])),
             ("Terminal", lambda: _spawn(["xfce4-terminal"])),
-            ("HUD On/Off", toggle_conky),
+            ("Monitor", toggle_conky),
             ("About", lambda: _spawn(["kikios-about-system"])),
         ):
             qb = Gtk.Button(label=label)
             qb.add_css_class("hub-chip")
+            qb.set_hexpand(True)
             qb.connect("clicked", lambda _b, fn=cb: (fn(), self.quit()))
             quick.append(qb)
         root.append(quick)
@@ -584,6 +657,24 @@ class AbyssalHubApp(Gtk.Application):
         scroll.set_child(self.listbox)
         root.append(scroll)
 
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        hint = Gtk.Label(label="Alt+Space: Hub  ·  Super+Tab: Overview  ·  Super+G: SharkPlay")
+        hint.add_css_class("meta-pill")
+        hint.set_xalign(0)
+        hint.set_hexpand(True)
+        footer.append(hint)
+
+        for label, cmd in (
+            ("Logout", ["xfce4-session-logout", "--logout"]),
+            ("Reboot", ["systemctl", "reboot"]),
+            ("Off", ["systemctl", "poweroff"]),
+        ):
+            pb = Gtk.Button(label=label)
+            pb.add_css_class("hub-danger")
+            pb.connect("clicked", lambda _b, c=cmd: (_spawn(c), self.quit()))
+            footer.append(pb)
+        root.append(footer)
+
         self._populate()
         self.win = win
         win.present()
@@ -593,6 +684,12 @@ class AbyssalHubApp(Gtk.Application):
         if keyval == Gdk.KEY_Escape:
             self.quit()
             return True
+        if keyval == Gdk.KEY_Down and self.search and self.search.has_focus():
+            first_row = self.listbox.get_row_at_index(0)
+            if first_row is not None:
+                self.listbox.select_row(first_row)
+                first_row.grab_focus()
+                return True
         return False
 
     def _populate(self) -> None:
@@ -608,9 +705,16 @@ class AbyssalHubApp(Gtk.Application):
             if len(self.visible_apps) > 60:
                 break
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            row_top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             title = Gtk.Label(label=app["name"])
             title.set_xalign(0)
-            box.append(title)
+            title.set_hexpand(True)
+            row_top.append(title)
+            tag_text = "GAME" if "game" in app["categories"].casefold() else "APP"
+            tag = Gtk.Label(label=tag_text)
+            tag.add_css_class("meta-pill")
+            row_top.append(tag)
+            box.append(row_top)
             if app["comment"]:
                 sub = Gtk.Label(label=app["comment"])
                 sub.set_xalign(0)
@@ -633,18 +737,21 @@ class AbyssalHubApp(Gtk.Application):
 
 
 class AbyssalOverviewApp(Gtk.Application):
-    """Simple cross-workspace window jump list."""
+    """Cross-workspace window jump list with quick close button."""
 
     def __init__(self) -> None:
         super().__init__(application_id="id.kikios.KikiShellOverview")
+        self.win = None
+        self.lb = None
+        self.kicker = None
+        self.windows: list[tuple[str, str, str]] = []
 
     def do_activate(self) -> None:
         install_css()
-        windows = list_open_windows()
         win = Gtk.ApplicationWindow(application=self)
         win.set_title("KikiOS Sonar Overview")
         win.set_decorated(False)
-        win.set_default_size(520, 380)
+        win.set_default_size(560, 400)
         win.add_css_class("kikishell-hub")
 
         key_ctl = Gtk.EventControllerKey()
@@ -658,44 +765,69 @@ class AbyssalOverviewApp(Gtk.Application):
         box.set_margin_end(16)
         win.set_child(box)
 
-        kicker = Gtk.Label(label=f"◆ SONAR OVERVIEW  •  {len(windows)} OPEN WINDOW(S)")
-        kicker.add_css_class("kicker")
-        kicker.set_xalign(0)
-        box.append(kicker)
+        self.kicker = Gtk.Label(label="◆ SONAR OVERVIEW")
+        self.kicker.add_css_class("kicker")
+        self.kicker.set_xalign(0)
+        box.append(self.kicker)
 
         scroll = Gtk.ScrolledWindow()
         scroll.set_vexpand(True)
-        lb = Gtk.ListBox()
-        lb.add_css_class("hub-list")
-        scroll.set_child(lb)
+        self.lb = Gtk.ListBox()
+        self.lb.add_css_class("hub-list")
+        self.lb.connect("row-activated", self._on_activate)
+        scroll.set_child(self.lb)
         box.append(scroll)
-
-        for win_id, ws, title in windows:
-            lbl = Gtk.Label(label=f"[Sector {int(ws) + 1}]  {title}")
-            lbl.set_xalign(0)
-            lbl.set_wrap(True)
-            row = Gtk.ListBoxRow()
-            row.set_child(lbl)
-            lb.append(row)
-
-        def on_activate(_lb, row: Gtk.ListBoxRow) -> None:
-            idx = row.get_index()
-            if 0 <= idx < len(windows):
-                _run_quiet(["wmctrl", "-i", "-a", windows[idx][0]])
-                self.quit()
-
-        lb.connect("row-activated", on_activate)
-        if not windows:
-            empty = Gtk.Label(label="No active windows yet. Press ◆ KIKI or Alt+Space to open Command Hub.")
-            empty.set_wrap(True)
-            empty.add_css_class("dim-label")
-            box.append(empty)
 
         close_btn = Gtk.Button(label="Close (ESC)")
         close_btn.add_css_class("radar-ws")
         close_btn.connect("clicked", lambda _b: self.quit())
         box.append(close_btn)
+
+        self.win = win
+        self._reload()
         win.present()
+
+    def _reload(self) -> None:
+        while (child := self.lb.get_first_child()) is not None:
+            self.lb.remove(child)
+        self.windows = list_open_windows()
+        self.kicker.set_text(f"◆ SONAR OVERVIEW  •  {len(self.windows)} OPEN WINDOW(S)")
+        for win_id, ws, title in self.windows:
+            row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            lbl = Gtk.Label(label=f"[S{int(ws) + 1}]  {title}")
+            lbl.set_xalign(0)
+            lbl.set_hexpand(True)
+            lbl.set_wrap(True)
+            row_box.append(lbl)
+
+            kill_btn = Gtk.Button(label="×")
+            kill_btn.add_css_class("win-close")
+            kill_btn.set_tooltip_text("Close window")
+            kill_btn.connect("clicked", lambda _b, wid=win_id: self._close_window(wid))
+            row_box.append(kill_btn)
+
+            row = Gtk.ListBoxRow()
+            row.set_child(row_box)
+            self.lb.append(row)
+
+        if not self.windows:
+            empty = Gtk.Label(label="No active windows. Click ◆ KIKI or press Alt+Space.")
+            empty.set_wrap(True)
+            empty.add_css_class("dim-label")
+            row = Gtk.ListBoxRow()
+            row.set_selectable(False)
+            row.set_child(empty)
+            self.lb.append(row)
+
+    def _close_window(self, win_id: str) -> None:
+        _run_quiet(["wmctrl", "-i", "-c", win_id])
+        GLib.timeout_add(180, lambda: (self._reload(), False)[1])
+
+    def _on_activate(self, _lb, row: Gtk.ListBoxRow) -> None:
+        idx = row.get_index()
+        if 0 <= idx < len(self.windows):
+            _run_quiet(["wmctrl", "-i", "-a", self.windows[idx][0]])
+            self.quit()
 
 
 def main() -> int:

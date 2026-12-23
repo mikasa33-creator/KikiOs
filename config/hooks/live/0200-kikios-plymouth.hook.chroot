@@ -37,6 +37,11 @@ for svg in "${THEME_DIR}"/*.svg; do
     rsvg-convert "$svg" -o "${svg%.svg}.png"
 done
 
+# Prefer the crisp official KikiOS Tiger Shark logo PNG for the boot splash emblem.
+if [ -s /usr/share/pixmaps/kikios-logo.png ]; then
+    cp -f /usr/share/pixmaps/kikios-logo.png "${THEME_DIR}/shark.png"
+fi
+
 for asset in background.png shark.png fin-left.png fin-right.png; do
     [ -s "${THEME_DIR}/${asset}" ] || {
         echo "KikiOS Plymouth animation asset was not generated: ${asset}" >&2
