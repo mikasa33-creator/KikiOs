@@ -40,7 +40,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 | Component | Description |
 | --- | --- |
 | **Base system** | Debian 13 (Trixie) |
-| **Desktop** | XFCE with dark XFCE/GTK defaults |
+| **Desktop** | KikiShell Abyssal on an XFCE/X11 foundation |
 | **Display manager** | LightDM |
 | **Installer** | Calamares, when available from configured repositories |
 | **Boot image** | Hybrid ISO target for USB and optical media |
@@ -138,11 +138,11 @@ SharkPlay is an existing proprietary GTK4 desktop companion in active developmen
 
 The current build does **not** silently install packages, download runners, apply Winetricks verbs, force DXVK/VKD3D, modify system settings, or edit existing Wine prefixes. Its starter compatibility catalog is not a list of verified game tests; game-specific recommendations must remain marked unverified until tested and documented. See [the SharkPlay product notes](products/game-assistant/README.md) for current boundaries and development commands.
 
-### Current XFCE desktop
+### Current KikiOS desktop
 
-The current KikiOS desktop is built on XFCE with a compact top panel and a centered Docklike taskbar. Whisker Menu carries KikiOS branding, while the default wallpaper, GTK styling, and KikiMonitor use the Tiger Shark Cyan visual identity. The layout deliberately avoids a separate heavyweight desktop shell or always-running canvas service.
+The default LightDM session is **KikiShell Abyssal**, a lightweight GTK4 shell running on XFCE/X11 components. It provides the Fin Pod launcher, Depth Capsule system readout, searchable Command Hub, Sonar Overview, and KikiMonitor. The Tiger Shark Cyan wallpaper and dark styling remain the desktop identity. The classic XFCE panel and Docklike configuration are retained as a fallback profile, not started by the default Abyssal session.
 
-The installed paths and source configuration are documented in [the desktop structure diagram](docs/KIKIOS-DESKTOP-STRUCTURE.svg) and [XFCE desktop notes](docs/XFCE-DESKTOP.md). The layout is part of the build configuration; actual appearance and resource use still require live-ISO testing.
+The installed paths, startup services, and test checklist are documented in [the desktop structure diagram](docs/KIKIOS-DESKTOP-STRUCTURE.svg) and [desktop notes](docs/XFCE-DESKTOP.md). The configuration is not considered visually verified until the live ISO has been booted and tested on real hardware.
 
 
 ### KikiOS Prism Edition
@@ -240,15 +240,15 @@ The KikiOS wrapper loads `/etc/kikios/fastfetch.jsonc`. To run the upstream Fast
 
 ### KikiMonitor
 
-KikiMonitor uses Conky and starts automatically in the XFCE session. The Tiger Shark Cyan HUD displays:
+KikiMonitor uses Conky and starts once from the default KikiShell Abyssal session. The Tiger Shark Cyan HUD displays:
 
-- CPU usage and activity history
-- RAM usage and activity history
+- CPU usage bar
+- RAM usage bar
 - Root filesystem usage
 - Hostname, session date/time, and uptime
 - Default gateway network interface
 
-The widget refreshes every 3 seconds. It does not currently display network transfer rates, temperature, or GPU telemetry; those readings are intentionally not polled in the background.
+The widget refreshes every 2.5 seconds. It does not currently display network transfer rates, temperature, or GPU telemetry; those readings are intentionally not polled in the background.
 
 Control it from a terminal:
 
@@ -260,7 +260,7 @@ pkill conky
 kiki-monitor
 ```
 
-To disable automatic startup, open **Settings → Session and Startup → Application Autostart** and uncheck **KikiMonitor**.
+To stop it for the current session, run `pkill conky`. The standalone KikiShell session starts it again on the next login.
 
 ## Support the project
 
