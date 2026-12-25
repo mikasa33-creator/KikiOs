@@ -109,7 +109,7 @@ gir1.2-webkit2-4.1
 cabextract
 p7zip-full
 unzip
-# KikiOS identity and desktop monitoring
+# KikiOS identity and system tools
 fastfetch
 lm-sensors
 iproute2
