@@ -201,10 +201,10 @@ Planned design direction:
 
 - **Distinctive desktop layout** — keep the original Waybar Dock/Panel layouts, application launcher, workspace flow, and window arrangement.
 - **KikiOS visual language** — establish consistent colors, typography, icon treatment, wallpaper, and UI details.
-- **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, SharkPlay, and other KikiOS tools into a coherent desktop experience.
+- **Purpose-built utilities** — integrate KikiFetch, a future Wayland-native KikiMonitor, SharkPlay, and other KikiOS tools into a coherent desktop experience.
 - **Beginner-friendly navigation** — make common tasks easy to discover while retaining XWayland compatibility for legacy applications.
 - **Lightweight by design** — prefer native Labwc/Wayland and GTK components, with XWayland for compatibility, and avoid unnecessary background services.
-- **User choice** — preserve access to standard X11/XFCE compatibility tools and allow users to customize their desktop.
+- **User choice** — preserve XWayland support for individual legacy applications while keeping the desktop itself native Wayland and customizable.
 
 The final layout and artwork will be designed specifically for KikiOS rather than copying another operating system's interface.
 
@@ -243,26 +243,7 @@ The KikiOS wrapper loads `/etc/kikios/fastfetch.jsonc`. To run the upstream Fast
 
 ### KikiMonitor
 
-KikiMonitor's old Conky implementation is archived and not packaged in the current ISO. It should not be started in the Wayland desktop until it is replaced by a native Wayland-compatible monitor.
-
-- CPU usage bar
-- RAM usage bar
-- Root filesystem usage
-- Uptime and default gateway interface
-
-The archived Conky source refreshes every 2.5 seconds. It is not included in the current Wayland ISO.
-
-Control it from a terminal:
-
-```bash
-# Stop it for the current session
-pkill conky
-
-# Start it again
-kiki-monitor
-```
-
-To disable automatic startup, open **Settings → Session and Startup → Application Autostart** and uncheck **KikiMonitor**.
+The former Conky-based KikiMonitor is archived and is not included in the current Wayland ISO. A future version must use a native Wayland-compatible implementation before it can be advertised or enabled in the desktop.
 
 ## Support the project
 
