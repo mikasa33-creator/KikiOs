@@ -37,6 +37,29 @@ if command -v xfconf-query >/dev/null 2>&1; then
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>Tab" --create -t string -s "/usr/local/bin/kikishell-overview" >/dev/null 2>&1 || true
 fi
 
+# Start the small desktop services that a full XFCE session manager would
+# normally launch. KikiShell is a standalone session, so these agents must be
+# started explicitly rather than relying on XDG autostart processing.
+start_optional() {
+  executable="$1"
+  shift
+  if ! command -v "$executable" >/dev/null 2>&1; then
+    return 0
+  fi
+  process_name="${executable##*/}"
+  if pgrep -u "$(id -u)" -x "$process_name" >/dev/null 2>&1; then
+    return 0
+  fi
+  "$executable" "$@" >/dev/null 2>&1 &
+}
+
+# PolicyKit agent is required for pkexec-based administrative launchers.
+start_optional /usr/libexec/polkit-mate-authentication-agent-1
+# Restore essential desktop integrations normally provided by XFCE autostart.
+start_optional nm-applet
+start_optional xfce4-notifyd
+start_optional xfce4-power-manager
+
 # Start desktop wallpaper layer (no desktop icons or classic taskbar).
 if command -v xfdesktop >/dev/null 2>&1; then
   xfdesktop >/dev/null 2>&1 &
