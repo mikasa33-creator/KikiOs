@@ -1,26 +1,41 @@
 # KikiOS Wayland desktop
 
-KikiOS boots to **KikiOS Wayland** by default. The session uses Labwc as its
-Wayland compositor, Waybar for the panel/dock, Fuzzel for application search,
-Mako for notifications, Foot as its terminal, and Swaybg for the wallpaper.
+KikiOS uses a native Wayland desktop stack: **greetd + tuigreet** for login,
+**Labwc** for the compositor, and **Waybar** for the Dock/Panel layouts.
+LightDM, Xorg, and the XFCE desktop session are not installed in the live image.
 
-## LightDM session selection
+## Login flow
 
-The default is set in:
+1. The system starts greetd on virtual terminal 7.
+2. tuigreet displays the KikiOS login prompt and discovers sessions from
+   `/usr/share/wayland-sessions/`.
+3. Choose **KikiOS Wayland**, then sign in with the live account.
+4. greetd starts `/usr/local/bin/kikios-wayland-session`, which prepares the
+   Wayland environment and starts Labwc inside a D-Bus session.
 
-- `/etc/lightdm/lightdm.conf.d/50-kikios-session.conf`
-- `/usr/share/wayland-sessions/kikios-wayland.desktop`
-- `/usr/local/bin/kikios-wayland-session`
+The live account is `kiki` with password `live`. The installed system uses
+the account and password created during installation.
 
-The LightDM seat configuration selects `user-session=kikios-wayland`.
-LightDM's greeter remains the existing GTK greeter; after authentication it
-starts the Labwc user session. The X11 compatibility entry named **KikiOS
-Minimal** remains available in the session selector.
+The login prompt is a terminal-based TUI rather than an X11 greeter. This keeps
+the login manager independent of Xorg and avoids the LightDM-to-Wayland
+handoff that was used in earlier builds.
 
-The launcher sets Wayland-aware defaults for Firefox, Electron, GTK, and Qt.
-It prefers Wayland while leaving XWayland available for older X11 applications.
-It also starts a private D-Bus session with `dbus-run-session` when one is not
-already provided by the login environment.
+## Session architecture
+
+- **Compositor:** Labwc (Wayland/wlroots).
+- **Panel and dock:** Waybar with Dock and Panel layouts.
+- **Application launcher:** Fuzzel.
+- **Notifications:** Mako.
+- **Terminal:** Foot.
+- **Wallpaper:** Swaybg.
+- **Power menu:** Wlogout.
+- **Legacy application support:** XWayland only. There is no Xorg desktop or
+  X11 session entry in the ISO.
+
+The session launcher exports Wayland-aware defaults for GTK, Qt, Firefox, and
+Electron. It keeps XWayland available for older applications. When there is no
+DRM render node, it enables wlroots' software-renderer fallback; this is a
+startup compatibility path and can be slower than hardware acceleration.
 
 ## Dock and Panel layouts
 
@@ -45,38 +60,25 @@ Other default shortcuts:
 | Super+Escape | Wlogout power menu |
 | Print | Capture the screen with Grim |
 
-## Session services and packages
+## Session services
 
 Labwc's autostart starts the wallpaper, Mako notifications, the PolicyKit
 authentication agent, NetworkManager's tray applet, and the selected Waybar
-layout. The ISO explicitly includes the D-Bus session daemon, XWayland,
-PipeWire audio stack, PulseAudio-compatible control utilities, and the
-Wayland utilities used by screenshots and brightness controls.
+layout. PipeWire provides audio; pavucontrol remains available for audio
+devices. greetd is enabled through
+`config/hooks/live/0150-kikios-greetd.hook.chroot`.
 
-The optional software-renderer fallback is enabled when no DRM render node is
-available. This is a startup-compatibility fallback, not a promise of good
-graphics performance: software rendering can be much slower than hardware
-acceleration. QEMU and older GPUs still need to be tested on the actual
-machine and driver.
+## Diagnostics
 
-KikiMonitor is currently an X11/Conky utility and its desktop autostart is
-limited to XFCE. It is not started by this default Wayland session.
+From a text terminal, these commands help identify a failed login:
 
-## Live-ISO test checklist
+```sh
+systemctl status greetd --no-pager
+journalctl -b -u greetd --no-pager
+journalctl -b | grep -Ei 'labwc|wlroots|tuigreet|greetd'
+```
 
-After booting the ISO and selecting **KikiOS Wayland** in LightDM:
-
-- [ ] Confirm `echo "$XDG_SESSION_TYPE"` returns `wayland`.
-- [ ] Confirm Labwc and Waybar start and the wallpaper appears.
-- [ ] Open Fuzzel with Super+Space and launch both a Wayland app and an X11 app.
-- [ ] Switch Dock and Panel with Super+L and the Waybar layout control.
-- [ ] Confirm Mako notifications and the PolicyKit prompt can appear.
-- [ ] Confirm NetworkManager shows connection state and can open its editor.
-- [ ] Confirm volume control works through the Waybar PulseAudio module and pavucontrol.
-- [ ] Test screenshot capture with Print and verify the resulting file.
-- [ ] Test on real Intel/AMD hardware and in QEMU; record GPU, driver, session type,
-  `free -h`, and process RSS after the desktop settles.
-
-Static CI verifies the session files, XML/JSON syntax, package declarations,
-and ISO payload paths. It does not prove a successful graphical login, correct
-display output, hardware acceleration, or real-world idle memory use.
+A successful graphical login still needs to be tested from a built ISO on
+physical hardware and in a virtual machine. Static CI verifies the configuration
+and required ISO payload paths; it cannot prove that every GPU/driver can start
+the compositor or deliver hardware acceleration.

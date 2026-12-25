@@ -1,0 +1,30 @@
+#!/bin/sh
+# Enable the native Wayland login manager in the live system.
+set -eu
+
+SERVICE="/usr/lib/systemd/system/greetd.service"
+if [ ! -x /usr/sbin/greetd ] || [ ! -x /usr/bin/tuigreet ]; then
+  echo "greetd or tuigreet is missing from the live root filesystem." >&2
+  exit 1
+fi
+if [ ! -s "$SERVICE" ]; then
+  echo "The packaged greetd systemd unit is missing: $SERVICE" >&2
+  exit 1
+fi
+if [ ! -s /etc/greetd/config.toml ]; then
+  echo "The KikiOS greetd configuration is missing." >&2
+  exit 1
+fi
+
+# Do not rely on package post-install enablement inside live-build's chroot.
+install -d /etc/systemd/system/graphical.target.wants
+ln -sfn "$SERVICE" /etc/systemd/system/graphical.target.wants/greetd.service
+ln -sfn "$SERVICE" /etc/systemd/system/display-manager.service
+
+# Keep the greeter on the same VT configured in /etc/greetd/config.toml.
+grep -Fq 'vt = 7' /etc/greetd/config.toml || {
+  echo "greetd VT configuration and service validation are inconsistent." >&2
+  exit 1
+}
+
+echo "KikiOS native Wayland login manager is enabled."

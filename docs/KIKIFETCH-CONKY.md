@@ -1,4 +1,4 @@
-# KikiFetch and KikiMonitor
+# KikiFetch and legacy KikiMonitor assets
 
 ## KikiFetch
 
@@ -9,40 +9,18 @@
 
 ## KikiMonitor
 
-KikiMonitor is a compact Conky monitor for the X11/XFCE compatibility
-session. It is **not** autostarted in the default KikiOS Wayland (Labwc)
-session; the desktop entry is explicitly limited to `OnlyShowIn=XFCE;`.
+KikiMonitor's existing implementation uses Conky and is an **archived X11-era
+asset**. The current KikiOS ISO is Wayland-only and does not package Conky or
+start KikiMonitor. Its previous configuration and launcher remain in the
+repository for reference while a native Wayland monitor is considered.
 
-### Installed paths
+The archived source paths are:
 
-- Conky configuration: `/etc/kikios/conky.conf`
-- Launcher: `/usr/local/bin/kiki-monitor`
-- XFCE autostart entry: `/etc/xdg/autostart/kiki-monitor.desktop`
-- Package: `conky-all`
+- Conky configuration: `config/includes.chroot/etc/kikios/conky.conf`
+- Launcher: `config/includes.chroot/usr/local/bin/kiki-monitor`
+- Former XFCE autostart entry: `config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop`
 
-### Current display and runtime behavior
-
-- Midnight Indigo palette with compact CPU, RAM, root filesystem, gateway
-  interface, and uptime readings.
-- Alignment: upper-right, with a 24-pixel horizontal and 58-pixel vertical gap.
-- Refresh interval: 2.5 seconds.
-- Uses Conky's built-in CPU, memory, filesystem, uptime, and gateway-interface
-  variables; it does not run shell polling commands on each refresh.
-- Does not display network transfer rates, temperature, or GPU telemetry.
-- Starts only in XFCE through the desktop autostart entry.
-- The launcher exits cleanly when Conky is unavailable or already running.
-
-### Validation on a live ISO
-
-Choose **KikiOS Minimal** from LightDM to test the X11/XFCE compatibility
-session and its monitor. After the desktop has settled:
-
-```sh
-pgrep -a conky
-conky -c /etc/kikios/conky.conf -t 'KikiMonitor config check' >/dev/null
-free -h
-ps -C conky -o pid,comm,rss,%cpu,%mem
-```
-
-The final command checks the monitor's actual resource use on the test machine.
-Do not infer a fixed RAM or CPU target from static CI; verify on real hardware.
+Do not use this archived Conky profile as evidence of current ISO runtime
+behavior. A future KikiMonitor port should use a Wayland-compatible
+implementation and be validated on real hardware before it is advertised as
+part of the ISO.

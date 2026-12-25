@@ -26,11 +26,6 @@ if command -v nm-applet >/dev/null 2>&1; then
   nm-applet --indicator >/dev/null 2>&1 &
 fi
 
-# Power manager (laptop battery & lid events)
-if command -v xfce4-power-manager >/dev/null 2>&1; then
-  xfce4-power-manager >/dev/null 2>&1 &
-fi
-
 # Launch active Bayu-style Waybar layout (defaults to "dock", switchable live to "panel")
 if [ -x /usr/local/bin/kikios-layout-switch ]; then
   /usr/local/bin/kikios-layout-switch apply >/dev/null 2>&1 &

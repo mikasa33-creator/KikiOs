@@ -13,23 +13,15 @@ network-manager
 network-manager-gnome
 dbus-daemon
 # Graphics and desktop
-# Keep XFCE focused: install only the menu and dock plugins used by KikiOS.
-xorg
-xfce4
-xfce4-panel
-xfce4-whiskermenu-plugin
-xfce4-docklike-plugin
-xfce4-pulseaudio-plugin
-xfce4-power-manager
-lightdm
-lightdm-gtk-greeter
+# Native Wayland session and tty login manager
+greetd
+tuigreet
 # Installer
 # mate-polkit supplies the PolicyKit authentication dialog required by pkexec.
 mate-polkit
 calamares
 calamares-settings-debian
 pkexec
-x11-xserver-utils
 efibootmgr
 grub-efi-amd64-bin
 grub-pc-bin
@@ -40,9 +32,6 @@ btrfs-progs
 thunar
 mousepad
 ristretto
-xfce4-terminal
-xfce4-taskmanager
-xfce4-screenshooter
 # Hardware and filesystem utilities
 firmware-linux
 firmware-linux-nonfree
@@ -69,10 +58,10 @@ papirus-icon-theme
 bibata-cursor-theme
 qt6ct
 gtk2-engines-murrine
-# KikiOS Wayland desktop (Labwc + Waybar, inspired by Bayu IGOS & PikaOS)
+# KikiOS Wayland desktop (Labwc + Waybar)
 labwc
-xwayland
 waybar
+xwayland
 fuzzel
 swaybg
 mako-notifier
@@ -120,9 +109,7 @@ gir1.2-webkit2-4.1
 cabextract
 p7zip-full
 unzip
-# KikiOS identity and desktop monitoring
+# KikiOS identity and system tools
 fastfetch
-conky-all
 lm-sensors
 iproute2
-wmctrl
