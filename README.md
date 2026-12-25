@@ -31,6 +31,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 - [Project roadmap](#project-roadmap)
 - [KikiFetch and KikiMonitor](#kikifetch-and-kikimonitor)
 - [Support the project](#support-the-project)
+- [Website deployment](docs/WEBSITE-DEPLOYMENT.md)
 - [Open-core licensing plan](OPEN_CORE.md)
 - [Third-party licensing checklist](docs/LICENSING.md)
 - [License and acknowledgements](#license-and-acknowledgements)
