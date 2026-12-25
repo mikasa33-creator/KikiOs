@@ -12,7 +12,6 @@
       "custom/layout"
     ],
     "modules-center": [
-      "wlr/workspaces",
       "clock"
     ],
     "modules-right": [
@@ -104,11 +103,6 @@
       "on-click": "wlogout -b 5 -c 16 -r 16",
       "tooltip": true,
       "tooltip-format": "Menu Power (Super+Esc)"
-    },
-    "wlr/workspaces": {
-      "format": "{name}",
-      "on-click": "activate",
-      "sort-by-number": true
     },
     "custom/settings": {
       "format": "\\uf013",

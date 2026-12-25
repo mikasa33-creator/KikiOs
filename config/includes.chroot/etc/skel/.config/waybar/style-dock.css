@@ -191,32 +191,7 @@ window#waybar.dock > box {
   opacity: 0.6;
 }
 
-/* Native workspace navigation and KikiOS Control Center entry */
-#workspaces {
-  padding: 0 5px;
-  margin: 3px 4px;
-  border-radius: 9px;
-  background: rgba(148, 163, 255, 0.07);
-}
-#workspaces button {
-  color: #9cafc9;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  padding: 2px 9px;
-  margin: 2px 1px;
-  min-width: 22px;
-  font-weight: 600;
-}
-#workspaces button.active {
-  color: #eafcff;
-  background: rgba(56, 189, 248, 0.20);
-  border-color: rgba(56, 189, 248, 0.30);
-}
-#workspaces button:hover {
-  color: #ffffff;
-  background: rgba(56, 189, 248, 0.14);
-}
+/* KikiOS Control Center entry */
 #custom-settings {
   color: #76e5f0;
   padding: 0 10px;

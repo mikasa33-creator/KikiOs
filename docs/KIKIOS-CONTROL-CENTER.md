@@ -24,10 +24,11 @@ or run privileged commands. Buttons open the existing desktop utilities.
 
 ## Workspace and window switching
 
-Waybar displays Labwc workspaces and running application buttons. Clicking a
-workspace changes the active desktop; clicking a task button activates that
-window. Labwc retains its built-in Alt+Tab switcher. This implementation avoids
-a separate thumbnail overview daemon and keeps the idle desktop footprint small.
+Waybar displays running application buttons; clicking a task button activates
+that window. Labwc provides the built-in Alt+Tab window switcher and the
+Super+1…4 workspace shortcuts. This avoids relying on a workspace protocol
+newer than the Waybar package in Debian 13 and avoids a separate thumbnail
+overview daemon.
 
 ## Known limits
 

@@ -26,7 +26,7 @@ handoff that was used in earlier builds.
 - **Panel and dock:** Waybar with Dock and Panel layouts.
 - **Application launcher:** KikiShell (Super+Space) with Fuzzel as the Alt+Space fallback.
 - **Control Center:** GTK4 settings hub (Super+I) for layout, display brightness, audio, network, devices, and system information.
-- **Workspace/task switching:** Waybar workspace buttons plus the native taskbar; Labwc provides the built-in window switcher.
+- **Task switching:** Waybar's native taskbar plus Labwc's built-in Alt+Tab window switcher. Labwc workspaces remain available through Super+1…4.
 - **Notifications:** Mako.
 - **Terminal:** Foot.
 - **Wallpaper:** Swaybg.
@@ -99,6 +99,6 @@ editing, SharkPlay, file manager, terminal, power options, and a compact system
 summary. It is not started in the background, so it adds no always-on desktop
 process. See [the Control Center guide](KIKIOS-CONTROL-CENTER.md).
 
-Waybar exposes the four Labwc workspaces and running applications directly.
-This gives quick workspace and task switching without a separate thumbnail
-compositor or a heavyweight overview service.
+Waybar exposes running applications through its taskbar. Labwc provides the
+built-in Alt+Tab window switcher and the configured Super+1…4 workspace
+shortcuts. No separate thumbnail-overview daemon is installed.
