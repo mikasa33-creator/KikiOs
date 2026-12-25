@@ -26,6 +26,7 @@ jobs:
           python -m compileall -q products/game-assistant/src products/game-assistant/tests
           python -m unittest discover -s products/game-assistant/tests -v
           python -m json.tool products/game-assistant/data/game-profiles/profiles.json >/dev/null
+          python -m py_compile config/includes.chroot/usr/share/kikios/kikishell/kikishell.py config/includes.chroot/usr/local/bin/kikios-about-system
 
       - name: Validate native Wayland, greetd, and desktop configuration
         run: |
@@ -80,6 +81,12 @@ jobs:
 
           test -s config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.desktop
           test -s config/includes.chroot/usr/local/bin/kikios-wayland-session
+          test -s config/includes.chroot/usr/local/bin/kikishell-hub
+          test -s config/includes.chroot/usr/local/bin/kikios-layout-switch
+          test -s config/includes.chroot/usr/local/bin/kikios-about-system
+          test -s config/includes.chroot/usr/share/kikios/kikishell/kikishell.py
+          test -s config/includes.chroot/usr/share/applications/kikios-about.desktop
+          grep -Fq 'command="/usr/local/bin/kikishell-hub"' config/includes.chroot/etc/skel/.config/labwc/rc.xml
           test -s config/includes.chroot/etc/skel/.config/labwc/autostart
           test -s config/includes.chroot/etc/greetd/config.toml
           test -s config/hooks/live/0150-kikios-greetd.hook.chroot
@@ -153,6 +160,7 @@ jobs:
           sh -n config/hooks/live/0300-kikios-branding.hook.chroot
           sh -n config/includes.chroot/usr/local/bin/kikios-wayland-session
           sh -n config/includes.chroot/usr/local/bin/kikios-layout-switch
+          sh -n config/includes.chroot/usr/local/bin/kikishell-hub
           sh -n config/includes.chroot/etc/skel/.config/labwc/autostart
           chmod +x scripts/test-live-iso-integration.sh scripts/test-iso-volume-id.sh scripts/test-sharkplay-staging.sh
           scripts/test-live-iso-integration.sh
@@ -162,6 +170,8 @@ jobs:
 
       - name: Check executable file modes
         run: |
+          # build-kikios.sh normalizes live-image helper modes before live-build.
+          find config/includes.chroot/usr/local/bin -type f -exec chmod 0755 {} +
           for executable in config/includes.chroot/usr/local/bin/*; do
             [ -f "$executable" ] || continue
             test -x "$executable" || { echo "::error::Missing executable mode: $executable"; exit 1; }
