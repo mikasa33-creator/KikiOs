@@ -1,14 +1,17 @@
 # KikiFetch and KikiMonitor
 
 ## KikiFetch
+
 - Config: `/etc/kikios/fastfetch.jsonc`
-- ASCII identity: `/usr/share/kikios/fastfetch/kikios.txt` (Sharkbyte shark mark with KikiOS Prism Edition wordmark)
+- ASCII identity: `/usr/share/kikios/fastfetch/kikios.txt`
 - Commands: `fastfetch`, `kikifetch`
-- The wrapper invokes `/usr/bin/fastfetch` with the KikiOS config.
+- The KikiOS wrapper invokes `/usr/bin/fastfetch` with the KikiOS config.
 
-## KikiMonitor — Tiger Shark Cyan HUD
+## KikiMonitor
 
-KikiMonitor is a lightweight Conky desktop HUD for the KikiOS XFCE session.
+KikiMonitor is a compact Conky monitor for the X11/XFCE compatibility
+session. It is **not** autostarted in the default KikiOS Wayland (Labwc)
+session; the desktop entry is explicitly limited to `OnlyShowIn=XFCE;`.
 
 ### Installed paths
 
@@ -17,27 +20,22 @@ KikiMonitor is a lightweight Conky desktop HUD for the KikiOS XFCE session.
 - XFCE autostart entry: `/etc/xdg/autostart/kiki-monitor.desktop`
 - Package: `conky-all`
 
-### Visual design
+### Current display and runtime behavior
 
-The HUD uses a deep-sea navy translucent panel, Tiger Shark Cyan separators,
-compact typography, CPU and memory history graphs, and clear storage usage.
-It is aligned to the upper-right with spacing intended to keep clear of the
-top XFCE panel. The layout avoids external polling commands and vendor-specific
-GPU probes.
-
-### Runtime behavior
-
-- Refresh interval: 3 seconds.
+- Midnight Indigo palette with compact CPU, RAM, root filesystem, gateway
+  interface, and uptime readings.
+- Alignment: upper-right, with a 24-pixel horizontal and 58-pixel vertical gap.
+- Refresh interval: 2.5 seconds.
 - Uses Conky's built-in CPU, memory, filesystem, uptime, and gateway-interface
-  variables.
-- Does not run a shell command every refresh.
-- Does not assume an Intel, AMD, or NVIDIA GPU sensor interface.
+  variables; it does not run shell polling commands on each refresh.
+- Does not display network transfer rates, temperature, or GPU telemetry.
 - Starts only in XFCE through the desktop autostart entry.
 - The launcher exits cleanly when Conky is unavailable or already running.
 
 ### Validation on a live ISO
 
-After booting KikiOS and waiting for the desktop session to settle:
+Choose **KikiOS Minimal** from LightDM to test the X11/XFCE compatibility
+session and its monitor. After the desktop has settled:
 
 ```sh
 pgrep -a conky

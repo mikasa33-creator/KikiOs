@@ -11,6 +11,7 @@ sudo
 systemd-sysv
 network-manager
 network-manager-gnome
+dbus-daemon
 # Graphics and desktop
 # Keep XFCE focused: install only the menu and dock plugins used by KikiOS.
 xorg
@@ -19,6 +20,7 @@ xfce4-panel
 xfce4-whiskermenu-plugin
 xfce4-docklike-plugin
 xfce4-pulseaudio-plugin
+xfce4-power-manager
 lightdm
 lightdm-gtk-greeter
 # Installer
@@ -84,6 +86,8 @@ brightnessctl
 playerctl
 swayidle
 libnotify-bin
+pipewire-audio
+pulseaudio-utils
 # ISO hybridization tool (needed inside live-build chroot)
 syslinux-utils
 

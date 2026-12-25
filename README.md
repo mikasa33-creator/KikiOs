@@ -5,7 +5,7 @@
   <h3>A modern, dark-themed Debian live desktop</h3>
   <p>
     <img src="https://img.shields.io/badge/Debian-13%20Trixie-A81D33?logo=debian&logoColor=white" alt="Debian 13">
-    <img src="https://img.shields.io/badge/Desktop-XFCE-blue?logo=xfce&logoColor=white" alt="XFCE">
+    <img src="https://img.shields.io/badge/Desktop-Wayland%20%2F%20Labwc-4F46E5?logo=wayland&logoColor=white" alt="Wayland / Labwc">
     <img src="https://img.shields.io/badge/Architecture-amd64-informational" alt="amd64">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="GPL 3.0 license"></a>
     <a href="https://github.com/mikasa33-creator/KikiOs/actions/workflows/build-kikios.yml"><img src="https://github.com/mikasa33-creator/KikiOs/actions/workflows/build-kikios.yml/badge.svg" alt="KikiOS ISO build"></a>
@@ -15,7 +15,7 @@
 
 ---
 
-KikiOS is an independent, community-built live Linux distribution based on **Debian 13 (Trixie)**. It brings together the XFCE desktop, a dark visual style, system monitoring, and a collection of gaming-related utilities in an amd64 image.
+KikiOS is an independent, community-built live Linux distribution based on **Debian 13 (Trixie)**. Its default desktop is a lightweight **Labwc Wayland session** with Waybar, Fuzzel, and a live Dock/Panel layout switch. An X11 compatibility session and XFCE configuration remain available in the amd64 image.
 
 > **Project status:** KikiOS is under active development and is not approved for a public stable release. ISO builds are evaluation artifacts only. Do not publish a stable release, stable tag, or public mirror until the maintainer explicitly approves it.
 
@@ -40,7 +40,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 | Component | Description |
 | --- | --- |
 | **Base system** | Debian 13 (Trixie) |
-| **Desktop** | XFCE with dark XFCE/GTK defaults |
+| **Desktop** | Labwc (Wayland) + Waybar; KikiOS Minimal X11 compatibility session |
 | **Display manager** | LightDM |
 | **Installer** | Calamares, when available from configured repositories |
 | **Boot image** | Hybrid ISO target for USB and optical media |
@@ -50,13 +50,13 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 ### Desktop tools
 
 - **KikiFetch** — branded system information using Fastfetch.
-- **KikiMonitor** — lightweight Conky widget for system and network readings.
+- **KikiMonitor** — lightweight Conky widget for system and network readings in the X11/XFCE compatibility session. The default Wayland session does not autostart Conky.
 - **Gaming utilities** — Lutris, Wine, Winetricks, GameMode, MangoHud, and Mesa utilities.
 
 ## System targets
 
 - **Architecture:** amd64 / x86_64
-- **Desktop environment:** XFCE
+- **Desktop environment:** Labwc (Wayland default); KikiOS Minimal (X11 compatibility session)
 - **Firmware:** BIOS/legacy and UEFI targets, subject to successful image build and hardware compatibility
 - **Hardware:** 64-bit PCs; 32-bit-only systems are not supported
 
@@ -138,11 +138,13 @@ SharkPlay is an existing proprietary GTK4 desktop companion in active developmen
 
 The current build does **not** silently install packages, download runners, apply Winetricks verbs, force DXVK/VKD3D, modify system settings, or edit existing Wine prefixes. Its starter compatibility catalog is not a list of verified game tests; game-specific recommendations must remain marked unverified until tested and documented. See [the SharkPlay product notes](products/game-assistant/README.md) for current boundaries and development commands.
 
-### Current XFCE desktop
+### Current Wayland desktop
 
-The current KikiOS desktop is built on XFCE with a compact top panel and a centered Docklike taskbar. Whisker Menu carries KikiOS branding, while the default wallpaper, GTK styling, and KikiMonitor use the Tiger Shark Cyan visual identity. The layout deliberately avoids a separate heavyweight desktop shell or always-running canvas service.
+The default LightDM session is **KikiOS Wayland**, built around the Labwc compositor and Waybar. The Midnight Indigo interface provides two live layouts: Dock (top bar plus a floating bottom dock) and Panel (one bottom panel). Press **Super+L** or click the layout pill to switch between them. Fuzzel opens with **Super+Space**, Foot with **Super+Enter**, Thunar with **Super+E**, the browser with **Super+B**, SharkPlay with **Super+G**, and the power menu with **Super+Escape**.
 
-The installed paths and source configuration are documented in [the desktop structure diagram](docs/KIKIOS-DESKTOP-STRUCTURE.svg) and [XFCE desktop notes](docs/XFCE-DESKTOP.md). The layout is part of the build configuration; actual appearance and resource use still require live-ISO testing.
+The session includes XWayland for applications that still need X11. A separate **KikiOS Minimal** X11 compatibility session remains selectable in LightDM. The XFCE panel/Docklike files are compatibility configuration, not the default Wayland desktop. KikiMonitor currently autostarts only in the XFCE session; it is not automatically shown in the default Wayland session.
+
+See the [Wayland desktop guide](docs/KIKIOS-WAYLAND-DESKTOP.md), [XFCE compatibility notes](docs/XFCE-DESKTOP.md), and [desktop structure diagram](docs/KIKIOS-DESKTOP-STRUCTURE.svg). CI checks source configuration and ISO payload paths; visual behavior, hardware acceleration, and RAM use still require a booted ISO test.
 
 
 ### KikiOS Prism Edition
@@ -151,7 +153,7 @@ The installed paths and source configuration are documented in [the desktop stru
 
 > **A different kind of Linux experience.**
 
-Prism is intended to turn the standard XFCE foundation into a cohesive KikiOS environment, with a central **Kiki Control Center** and a consistent visual language. It should make common system tasks approachable for beginners while keeping advanced controls available.
+Prism is planned as a cohesive KikiOS control ecosystem that can sit alongside the current Labwc Wayland desktop, with a central **Kiki Control Center** and a consistent visual language. It should make common system tasks approachable for beginners while keeping advanced controls available.
 
 #### Kiki Control Center
 
@@ -177,7 +179,7 @@ Initial visual direction:
 - **Aurora Teal** — secondary accent: `#39D6C5`
 - **Coral** — highlight accent: `#FF6B88`
 - Consistent GTK2/GTK3 styling, terminal palette, typography, icons, and desktop details.
-- An original XFCE layout and workflow that remain lightweight and customizable.
+- An original Wayland/X11-compatible desktop layout and workflow that remain lightweight and customizable.
 
 #### Prism release path
 
@@ -190,18 +192,18 @@ Prism is a planned project and will be delivered in stages:
 
 The Prism Edition and its Control Center are roadmap goals; they are not claimed to be present in the current ISO until implemented and verified.
 
-### Original XFCE desktop experience
+### Desktop development principles
 
-KikiOS will keep XFCE as its lightweight desktop foundation while developing an original visual identity and workflow. The goal is not to imitate Windows, macOS, or another Linux distribution, but to make a desktop that feels unmistakably like KikiOS.
+KikiOS keeps its current Labwc Wayland desktop lightweight while retaining an X11 compatibility session and selected XFCE tools. The goal is not to imitate Windows, macOS, or another Linux distribution, but to make a desktop that feels unmistakably like KikiOS.
 
 Planned design direction:
 
-- **Distinctive desktop layout** — develop an original panel, application launcher, workspace flow, and window arrangement.
+- **Distinctive desktop layout** — keep the original Waybar Dock/Panel layouts, application launcher, workspace flow, and window arrangement.
 - **KikiOS visual language** — establish consistent colors, typography, icon treatment, wallpaper, and UI details.
 - **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, SharkPlay, and other KikiOS tools into a coherent desktop experience.
-- **Beginner-friendly navigation** — make common tasks easy to discover without hiding advanced XFCE controls.
-- **Lightweight by design** — prefer native XFCE/GTK components and avoid heavyweight shell replacements or unnecessary background services.
-- **User choice** — preserve access to standard XFCE settings and allow users to customize their desktop.
+- **Beginner-friendly navigation** — make common tasks easy to discover while retaining access to compatible X11 and XFCE tools.
+- **Lightweight by design** — prefer native Labwc/Wayland and GTK components, with XWayland for compatibility, and avoid unnecessary background services.
+- **User choice** — preserve access to standard X11/XFCE compatibility tools and allow users to customize their desktop.
 
 The final layout and artwork will be designed specifically for KikiOS rather than copying another operating system's interface.
 
@@ -240,15 +242,14 @@ The KikiOS wrapper loads `/etc/kikios/fastfetch.jsonc`. To run the upstream Fast
 
 ### KikiMonitor
 
-KikiMonitor uses Conky and starts automatically in the XFCE session. The Tiger Shark Cyan HUD displays:
+KikiMonitor uses Conky and starts automatically only in the X11/XFCE compatibility session (the autostart entry is limited to `OnlyShowIn=XFCE`). It is not started by the default Wayland session. The compact Midnight Indigo monitor displays:
 
-- CPU usage and activity history
-- RAM usage and activity history
+- CPU usage bar
+- RAM usage bar
 - Root filesystem usage
-- Hostname, session date/time, and uptime
-- Default gateway network interface
+- Uptime and default gateway interface
 
-The widget refreshes every 3 seconds. It does not currently display network transfer rates, temperature, or GPU telemetry; those readings are intentionally not polled in the background.
+The widget refreshes every 2.5 seconds. It does not currently display network transfer rates, temperature, or GPU telemetry; those readings are intentionally not polled in the background.
 
 Control it from a terminal:
 

@@ -8,7 +8,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 has() { grep -Fq -- "$2" "$1" || fail "$1 does not contain: $2"; }
 line() { grep -Fqx -- "$2" "$1" || fail "$1 does not contain exact entry: $2"; }
 
-echo "[1/4] GRUB EFI + BIOS boot configuration"
+echo "[1/6] GRUB EFI + BIOS boot configuration"
 has auto/config '--bootloaders "syslinux grub-efi"'
 has config/bootloaders/grub-pc/live-theme/theme.txt 'KIKIOS  •  TIGER SHARK'
 has config/bootloaders/grub-pc/live-theme/theme.txt 'selected_item_color = "#55EAF2"'
@@ -22,7 +22,7 @@ has build-kikios.sh 'LOCAL_ISOLINUX_DIR="${SCRIPT_DIR}/config/bootloaders/isolin
 has build-kikios.sh 'cp -aL "${LIVE_ISOLINUX_DIR}/." "$LOCAL_ISOLINUX_DIR/"'
 has build-kikios.sh 'log INFO "Local override aktif: config/bootloaders/isolinux"'
 
-echo "[2/4] Plymouth animation is selected and embedded"
+echo "[2/6] Plymouth animation is selected and embedded"
 line config/package-lists/kiki-desktop.list.chroot plymouth
 line config/package-lists/kiki-desktop.list.chroot plymouth-themes
 line config/package-lists/kiki-desktop.list.chroot librsvg2-bin
@@ -33,7 +33,7 @@ has config/hooks/live/0200-kikios-plymouth.hook.chroot 'lsinitramfs'
 has config/hooks/live/0200-kikios-plymouth.hook.chroot 'usr/share/plymouth/themes/kikios/shark.png'
 has config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script 'Plymouth.SetRefreshFunction(refresh_callback)'
 
-echo "[3/4] Calamares launcher and runtime dependencies"
+echo "[3/6] Calamares launcher and runtime dependencies"
 for pkg in calamares calamares-settings-debian pkexec mate-polkit x11-xserver-utils squashfs-tools grub-efi-amd64-bin grub-pc-bin parted dosfstools efibootmgr btrfs-progs; do
   line config/package-lists/kiki-desktop.list.chroot "$pkg"
 done
@@ -43,7 +43,7 @@ has config/includes.chroot/usr/share/kikios/calamares/etc/calamares/settings.con
 has config/hooks/live/0250-kikios-calamares-overlay.hook.chroot 'cp -a "${SOURCE}/etc/calamares/." /etc/calamares/'
 has config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf "'calamares-settings-debian'"
 
-echo "[4/5] XFCE wallpaper is shipped and applied at session startup"
+echo "[4/6] XFCE compatibility wallpaper is shipped and applied"
 for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
   test -s "config/includes.chroot/usr/share/backgrounds/kikios/$wallpaper" || fail "Installed wallpaper missing: $wallpaper"
 done
@@ -53,7 +53,7 @@ has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'WALLPAPER="/usr/s
 has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'xfdesktop --reload'
 has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'did not retain the KikiOS wallpaper setting'
 
-echo "[5/5] XFCE memory-conscious menu, panel, and dock defaults"
+echo "[5/6] XFCE fallback panel and dock defaults"
 line config/package-lists/kiki-desktop.list.chroot xfce4-whiskermenu-plugin
 line config/package-lists/kiki-desktop.list.chroot xfce4-docklike-plugin
 if grep -Fqx 'xfce4-goodies' config/package-lists/kiki-desktop.list.chroot; then
@@ -89,4 +89,57 @@ bash -n auto/config
 sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
 sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
 sh -n config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+echo "[6/6] LightDM Wayland default session and runtime integration"
+LIGHTDM="config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kikios-session.conf"
+SESSION_ENTRY="config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.desktop"
+SESSION_LAUNCHER="config/includes.chroot/usr/local/bin/kikios-wayland-session"
+LAYOUT_SWITCH="config/includes.chroot/usr/local/bin/kikios-layout-switch"
+LABWC_AUTOSTART="config/includes.chroot/etc/skel/.config/labwc/autostart"
+
+test -s "$LIGHTDM" || fail "LightDM session selection missing"
+test -s "$SESSION_ENTRY" || fail "KikiOS Wayland session entry missing"
+test -x "$SESSION_LAUNCHER" || fail "KikiOS Wayland session launcher is not executable"
+test -x "$LAYOUT_SWITCH" || fail "KikiOS layout switcher is not executable"
+test -x "$LABWC_AUTOSTART" || fail "Labwc autostart is not executable"
+has "$LIGHTDM" 'user-session=kikios-wayland'
+has "$LIGHTDM" 'greeter-session=lightdm-gtk-greeter'
+has "$SESSION_ENTRY" 'Exec=/usr/local/bin/kikios-wayland-session'
+has "$SESSION_ENTRY" 'TryExec=/usr/local/bin/kikios-wayland-session'
+has "$SESSION_LAUNCHER" 'export XDG_SESSION_TYPE="wayland"'
+has "$SESSION_LAUNCHER" 'export GDK_BACKEND="wayland,x11"'
+has "$SESSION_LAUNCHER" 'exec dbus-run-session -- labwc'
+if grep -Fq 'SDL_VIDEODRIVER="wayland,x11"' "$SESSION_LAUNCHER"; then
+  fail "SDL_VIDEODRIVER must not be set to an invalid multi-driver value"
+fi
+has "$LABWC_AUTOSTART" 'swaybg -m fill'
+has "$LABWC_AUTOSTART" 'mako'
+has "$LABWC_AUTOSTART" 'nm-applet --indicator'
+has "$LABWC_AUTOSTART" '/usr/local/bin/kikios-layout-switch apply'
+
+for pkg in labwc waybar fuzzel xwayland swaybg mako-notifier wlogout foot \
+  xdg-desktop-portal-wlr grim slurp wl-clipboard brightnessctl libnotify-bin \
+  network-manager-gnome mate-polkit dbus-daemon pipewire-audio pulseaudio-utils \
+  pavucontrol xfce4-power-manager; do
+  line config/package-lists/kiki-desktop.list.chroot "$pkg"
+done
+
+python3 - <<'PY'
+import json
+import xml.etree.ElementTree as ET
+
+ET.parse("config/includes.chroot/etc/skel/.config/labwc/rc.xml")
+ET.parse("config/includes.chroot/etc/skel/.config/labwc/menu.xml")
+for path in (
+    "config/includes.chroot/etc/skel/.config/waybar/config-dock.jsonc",
+    "config/includes.chroot/etc/skel/.config/waybar/config-panel.jsonc",
+):
+    with open(path, encoding="utf-8") as stream:
+        json.load(stream)
+print("Valid KikiOS Labwc and Waybar configuration")
+PY
+
+sh -n "$SESSION_LAUNCHER"
+sh -n "$LAYOUT_SWITCH"
+sh -n "$LABWC_AUTOSTART"
+
 echo "PASS: all KikiOS live ISO integration checks passed."

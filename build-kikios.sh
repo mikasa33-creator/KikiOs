@@ -106,6 +106,11 @@ if [[ -d "${SCRIPT_DIR}/config/includes.chroot/usr/local/bin" ]]; then
   find "${SCRIPT_DIR}/config/includes.chroot/usr/local/bin" -type f -exec chmod 0755 {} +
 fi
 
+LABWC_AUTOSTART="${SCRIPT_DIR}/config/includes.chroot/etc/skel/.config/labwc/autostart"
+if [[ -f "$LABWC_AUTOSTART" ]]; then
+  chmod 0755 "$LABWC_AUTOSTART"
+fi
+
 log INFO "Membersihkan hasil build lama secara langsung (tanpa lb clean --purge)..."
 # Hindari pemanggilan auto/clean melalui lb_clean. Penghapusan dibatasi ke
 # direktori/file hasil build di root repo; folder output dan source tetap aman.

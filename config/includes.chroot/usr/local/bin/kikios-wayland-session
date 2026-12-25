@@ -11,11 +11,10 @@ export XDG_SESSION_DESKTOP="labwc"
 # Wayland app defaults (Firefox/Brave/Electron/Qt/GTK/SDL)
 export MOZ_ENABLE_WAYLAND=1
 export ELECTRON_OZONE_PLATFORM_HINT=auto
-export GDK_BACKEND="wayland,x11,*"
+export GDK_BACKEND="wayland,x11"
 export QT_QPA_PLATFORM="wayland;xcb"
 export QT_QPA_PLATFORMTHEME="qt6ct"
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=0
-export SDL_VIDEODRIVER="wayland,x11"
 export _JAVA_AWT_WM_NONREPARENTING=1
 
 # Theme & cursor consistency

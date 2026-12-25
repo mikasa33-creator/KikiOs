@@ -2,5 +2,6 @@
 Name=KikiOS Wayland
 Comment=Modern Wayland desktop inspired by Bayu IGOS & PikaOS (Labwc + Waybar)
 Exec=/usr/local/bin/kikios-wayland-session
+TryExec=/usr/local/bin/kikios-wayland-session
 Type=Application
 DesktopNames=labwc;wlroots
