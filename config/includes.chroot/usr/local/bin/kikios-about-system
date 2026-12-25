@@ -70,7 +70,7 @@ def format_storage():
 def collect_info():
     release = read_os_release()
     efi = "UEFI" if os.path.isdir("/sys/firmware/efi") else "Legacy BIOS"
-    desktop = os.environ.get("XDG_CURRENT_DESKTOP") or os.environ.get("DESKTOP_SESSION") or "XFCE"
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP") or os.environ.get("DESKTOP_SESSION") or "Labwc (Wayland)"
     return [
         ("Sistem operasi", release.get("PRETTY_NAME", "KikiOS")),
         ("Versi", release.get("VERSION_ID", "1.0")),
