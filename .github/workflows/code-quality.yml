@@ -120,7 +120,7 @@ jobs:
           grep -Fqx 'labwc' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'waybar' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'xwayland' config/package-lists/kiki-desktop.list.chroot
-          ! grep -Eq '^(xorg|lightdm|lightdm-gtk-greeter|xfce4|xfce4-panel|xfce4-whiskermenu-plugin|xfce4-docklike-plugin)          grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
+          ! grep -Eq '^(xorg|lightdm|lightdm-gtk-greeter|xfce4|xfce4-panel|xfce4-whiskermenu-plugin|xfce4-docklike-plugin)$' config/package-lists/kiki-desktop.list.chroot
           grep -Fq 'selected_item_color = "#55EAF2"' build-kikios.sh
           ! grep -Fq 'selected_item_pixmap_style = "select_*.png"' build-kikios.sh
           grep -Fq 'item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
