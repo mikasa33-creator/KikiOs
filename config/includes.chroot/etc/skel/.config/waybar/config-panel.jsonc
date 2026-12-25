@@ -114,7 +114,7 @@
     "tooltip-format": "Menu Power (Super+Esc)"
   },
   "custom/settings": {
-    "format": "\\uf013",
+    "format": "",
     "on-click": "kikios-control-center",
     "tooltip": true,
     "tooltip-format": "KikiOS Control Center (Super+I)"
