@@ -20,14 +20,44 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          response_file="$RUNNER_TEMP/pages-response.json"
+          status="$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")"
+          case "$status" in
+            200)
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+              echo "GitHub Pages is enabled; continuing deployment."
+              ;;
+            404)
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              echo "::warning::GitHub Pages is not enabled for this repository. Enable Settings > Pages > Build and deployment > Source: GitHub Actions, then rerun this workflow."
+              ;;
+            *)
+              cat "$response_file"
+              echo "::error::Could not check GitHub Pages configuration (HTTP $status)."
+              exit 1
+              ;;
+          esac
+
       - name: Configure Pages
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
 
       - name: Prepare website
+        if: steps.pages.outputs.enabled == 'true'
         run: |
           test -s website/index.html
           test -s website/styles.css
@@ -38,6 +68,7 @@ jobs:
           cp branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png _site/branding/logo/
 
       - name: Upload Pages artifact
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -48,6 +79,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    if: needs.build.outputs.pages_enabled == 'true'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
