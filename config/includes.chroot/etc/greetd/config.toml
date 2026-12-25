@@ -1,0 +1,9 @@
+# Native Wayland login through greetd and tuigreet.
+# The greeter runs on a text VT; no Xorg server or X11 display manager is used.
+
+[terminal]
+vt = 7
+
+[default_session]
+command = "tuigreet --time --greeting 'KikiOS • Tiger Shark Cyan' --sessions /usr/share/wayland-sessions --cmd /usr/local/bin/kikios-wayland-session"
+user = "_greetd"
