@@ -8,7 +8,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 has() { grep -Fq -- "$2" "$1" || fail "$1 does not contain: $2"; }
 line() { grep -Fqx -- "$2" "$1" || fail "$1 does not contain exact entry: $2"; }
 
-echo "[1/4] GRUB EFI + BIOS boot configuration"
+echo "[1/6] GRUB EFI + BIOS boot configuration"
 has auto/config '--bootloaders "syslinux grub-efi"'
 has config/bootloaders/grub-pc/live-theme/theme.txt 'KIKIOS  •  TIGER SHARK'
 has config/bootloaders/grub-pc/live-theme/theme.txt 'selected_item_color = "#55EAF2"'
@@ -22,7 +22,7 @@ has build-kikios.sh 'LOCAL_ISOLINUX_DIR="${SCRIPT_DIR}/config/bootloaders/isolin
 has build-kikios.sh 'cp -aL "${LIVE_ISOLINUX_DIR}/." "$LOCAL_ISOLINUX_DIR/"'
 has build-kikios.sh 'log INFO "Local override aktif: config/bootloaders/isolinux"'
 
-echo "[2/4] Plymouth animation is selected and embedded"
+echo "[2/6] Plymouth animation is selected and embedded"
 line config/package-lists/kiki-desktop.list.chroot plymouth
 line config/package-lists/kiki-desktop.list.chroot plymouth-themes
 line config/package-lists/kiki-desktop.list.chroot librsvg2-bin
@@ -33,7 +33,7 @@ has config/hooks/live/0200-kikios-plymouth.hook.chroot 'lsinitramfs'
 has config/hooks/live/0200-kikios-plymouth.hook.chroot 'usr/share/plymouth/themes/kikios/shark.png'
 has config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script 'Plymouth.SetRefreshFunction(refresh_callback)'
 
-echo "[3/4] Calamares launcher and runtime dependencies"
+echo "[3/6] Calamares launcher and runtime dependencies"
 for pkg in calamares calamares-settings-debian pkexec mate-polkit x11-xserver-utils squashfs-tools grub-efi-amd64-bin grub-pc-bin parted dosfstools efibootmgr btrfs-progs; do
   line config/package-lists/kiki-desktop.list.chroot "$pkg"
 done
