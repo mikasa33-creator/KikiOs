@@ -192,18 +192,18 @@ The Prism Edition and its Control Center are roadmap goals; they are not claimed
 
 ### Original XFCE desktop experience
 
-KikiOS will keep XFCE as its lightweight desktop foundation while developing an original visual identity and workflow. The goal is not to imitate Windows, macOS, or another Linux distribution, but to make a desktop that feels unmistakably like KikiOS.
+KikiOS keeps XFCE/X11 as its lightweight window-management and desktop foundation. The default KikiShell Abyssal session adds an original GTK4 interaction layer without replacing XFWM4 or hiding standard XFCE settings. The goal is not to imitate Windows, macOS, or another Linux distribution, but to make a desktop that feels unmistakably like KikiOS.
 
-Planned design direction:
+Design direction:
 
-- **Distinctive desktop layout** — develop an original panel, application launcher, workspace flow, and window arrangement.
-- **KikiOS visual language** — establish consistent colors, typography, icon treatment, wallpaper, and UI details.
+- **Distinctive desktop workflow** — Fin Pod, Depth Capsule, Command Hub, Sonar Overview, and four XFCE workspaces.
+- **KikiOS visual language** — consistent Tiger Shark Cyan colors, typography, icon treatment, wallpaper, and UI details.
 - **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, SharkPlay, and other KikiOS tools into a coherent desktop experience.
-- **Beginner-friendly navigation** — make common tasks easy to discover without hiding advanced XFCE controls.
-- **Lightweight by design** — prefer native XFCE/GTK components and avoid heavyweight shell replacements or unnecessary background services.
-- **User choice** — preserve access to standard XFCE settings and allow users to customize their desktop.
+- **Beginner-friendly navigation** — make common tasks easy to discover while preserving access to advanced XFCE controls.
+- **Lightweight by design** — keep the shell focused, avoid unnecessary polling, and start only essential desktop services.
+- **User choice** — retain standard XFCE settings and keep the classic XFCE panel/Docklike profile available as a fallback.
 
-The final layout and artwork will be designed specifically for KikiOS rather than copying another operating system's interface.
+The layout and artwork are designed specifically for KikiOS rather than copying another operating system's interface.
 
 ### Development milestones
 
