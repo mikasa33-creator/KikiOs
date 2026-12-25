@@ -1,48 +1,13 @@
-# KikiOS XFCE compatibility profile
+# Legacy XFCE configuration
 
-The default LightDM session is **KikiOS Wayland (Labwc + Waybar)**. The XFCE
-configuration described here is retained as a compatibility profile and for
-the separate **KikiOS Minimal** X11 session; it is not the default Wayland
-desktop.
+The XFCE/X11 compatibility desktop has been retired from the KikiOS live image.
+The current ISO uses greetd + tuigreet and a Labwc Wayland session; it does not
+install LightDM, Xorg, or the XFCE desktop.
 
-## Shipped XFCE configuration
+Some older XFCE panel, Conky, and KikiShell configuration files remain in the
+repository as historical development assets. They are not selected by the
+current live-session configuration and are not part of the supported desktop
+experience.
 
-- The package list installs the Whisker Menu and Docklike panel plugins without
-  pulling in the broad `xfce4-goodies` metapackage.
-- The panel XML and Whisker configuration are seeded under
-  `/etc/skel/.config/xfce4/`.
-- Docklike defaults are placed under
-  `/etc/xdg/xfce4/panel/docklike.rc`.
-- The KikiOS wallpaper is
-  `/usr/share/backgrounds/kikios/kikios-default.png` and is applied by
-  `/usr/local/bin/kikios-xfce-defaults`.
-- KikiMonitor's Conky launcher is
-  `/usr/local/bin/kiki-monitor`; its autostart entry uses
-  `OnlyShowIn=XFCE;`, so it does not start in the default Labwc session.
-- The KikiOS logo is installed at
-  `/usr/share/pixmaps/kikios-logo.png`.
-
-The separate LightDM X11 entry is named **KikiOS Minimal** and starts
-`/usr/local/bin/kikishell-session`. It starts selected XFCE components and
-KikiShell utilities; it should not be described as the default Wayland desktop
-or as a full conventional `startxfce4` session.
-
-## Memory validation
-
-A single RAM number is not enough to judge an idle Linux desktop: filesystem
-cache and buffers are reclaimable, and live sessions can differ by graphics
-driver and hardware. Do not treat a fixed idle-RAM target as guaranteed.
-
-For a repeatable comparison, boot the selected session, wait about two minutes
-without opening applications, then capture:
-
-```sh
-free -h
-ps -eo pid,comm,rss,%mem --sort=-rss | head -n 20
-systemctl --user --type=service --state=running --no-pager
-```
-
-Compare `available` memory from `free -h`, not just the headline `used`
-number. Record whether the test used KikiOS Wayland or KikiOS Minimal X11,
-the GPU/driver, and whether software rendering was enabled. CI validates
-configuration files; it does not measure compositor performance or idle RAM.
+Use the [KikiOS Wayland desktop guide](KIKIOS-WAYLAND-DESKTOP.md) for the
+current login flow, desktop components, keyboard shortcuts, and diagnostics.
