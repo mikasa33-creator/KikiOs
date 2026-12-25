@@ -140,6 +140,7 @@ jobs:
           PY
       - name: Validate live desktop assets, packages, and GRUB colors
         run: |
+          set -x
           for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
             test -s "branding/wallpaper/$wallpaper"
           done
