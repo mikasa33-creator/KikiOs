@@ -27,6 +27,9 @@
       </item>
     </menu>
     <menu id="settings-menu" label="Pengaturan">
+      <item label="KikiOS Control Center">
+        <action name="Execute" command="kikios-control-center" />
+      </item>
       <item label="Audio (PulseAudio)">
         <action name="Execute" command="pavucontrol" />
       </item>

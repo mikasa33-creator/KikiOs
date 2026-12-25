@@ -12,6 +12,7 @@
       "custom/layout"
     ],
     "modules-center": [
+      "wlr/workspaces",
       "clock"
     ],
     "modules-right": [
@@ -20,6 +21,7 @@
       "backlight",
       "battery",
       "network",
+      "custom/settings",
       "custom/power"
     ],
     "image#logo": {
@@ -35,7 +37,7 @@
       "tooltip-format": "Buka launcher aplikasi (Super+Space)"
     },
     "custom/layout": {
-      "format": "\uf0db  Dock",
+      "format": "  Dock",
       "on-click": "/usr/local/bin/kikios-layout-switch panel",
       "tooltip": true,
       "tooltip-format": "Ganti ke Mode Panel (Super+L)"
@@ -56,16 +58,19 @@
     },
     "pulseaudio": {
       "format": "{icon}  {volume}%",
-      "format-muted": "\uf026  Mute",
+      "format-muted": "  Mute",
       "format-icons": {
-        "default": ["\uf027", "\uf028"]
+        "default": [
+          "",
+          ""
+        ]
       },
       "on-click": "pavucontrol",
       "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
       "scroll-step": 5
     },
     "backlight": {
-      "format": "\uf185  {percent}%",
+      "format": "  {percent}%",
       "on-scroll-up": "brightnessctl set +5%",
       "on-scroll-down": "brightnessctl set 5%-"
     },
@@ -75,13 +80,19 @@
         "critical": 15
       },
       "format": "{icon}  {capacity}%",
-      "format-charging": "\uf0e7  {capacity}%",
-      "format-plugged": "\uf0e7  {capacity}%",
-      "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+      "format-charging": "  {capacity}%",
+      "format-plugged": "  {capacity}%",
+      "format-icons": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
     },
     "network": {
-      "format-wifi": "\uf1eb",
-      "format-ethernet": "\uf0e8",
+      "format-wifi": "",
+      "format-ethernet": "",
       "format-disconnected": "Offline",
       "tooltip-format-wifi": "{essid} ({signalStrength}%)",
       "tooltip-format-ethernet": "{ifname}: {ipaddr}",
@@ -89,10 +100,21 @@
       "on-click": "nm-connection-editor"
     },
     "custom/power": {
-      "format": "\uf011",
+      "format": "",
       "on-click": "wlogout -b 5 -c 16 -r 16",
       "tooltip": true,
       "tooltip-format": "Menu Power (Super+Esc)"
+    },
+    "wlr/workspaces": {
+      "format": "{name}",
+      "on-click": "activate",
+      "sort-by-number": true
+    },
+    "custom/settings": {
+      "format": "\\uf013",
+      "on-click": "kikios-control-center",
+      "tooltip": true,
+      "tooltip-format": "KikiOS Control Center (Super+I)"
     }
   },
   {
@@ -114,31 +136,31 @@
       "wlr/taskbar"
     ],
     "custom/launcher": {
-      "format": "\uf002",
+      "format": "",
       "on-click": "fuzzel",
       "tooltip": true,
       "tooltip-format": "Semua Aplikasi (Super+Space)"
     },
     "custom/files": {
-      "format": "\uf07b",
+      "format": "",
       "on-click": "thunar",
       "tooltip": true,
       "tooltip-format": "File Manager (Super+E)"
     },
     "custom/terminal": {
-      "format": "\uf120",
+      "format": "",
       "on-click": "foot",
       "tooltip": true,
       "tooltip-format": "Terminal (Super+Enter)"
     },
     "custom/browser": {
-      "format": "\uf0ac",
+      "format": "",
       "on-click": "/bin/sh -c 'command -v brave-browser >/dev/null 2>&1 && exec brave-browser || exec x-www-browser'",
       "tooltip": true,
       "tooltip-format": "Browser (Super+B)"
     },
     "custom/games": {
-      "format": "\uf11b",
+      "format": "",
       "on-click": "kiki-game-assistant",
       "tooltip": true,
       "tooltip-format": "SharkPlay Gaming (Super+G)"
@@ -155,7 +177,11 @@
       "tooltip-format": "{title}",
       "on-click": "activate",
       "on-click-middle": "close",
-      "ignore-list": ["waybar", "fuzzel", "wlogout"]
+      "ignore-list": [
+        "waybar",
+        "fuzzel",
+        "wlogout"
+      ]
     }
   }
 ]
