@@ -121,7 +121,7 @@ jobs:
           grep -Fq 'XWayland remains available' README.md
           grep -Fq 'not included in the current Wayland ISO' README.md
           grep -Fq 'greetd + tuigreet' docs/KIKIOS-WAYLAND-DESKTOP.md
-          grep -Fq 'native Wayland login' CHANGELOG.md
+          grep -Fq 'greetd + tuigreet' CHANGELOG.md
           grep -Fq 'greetd' website/index.html
           ! grep -Fq 'Open Canvas' README.md
           ! grep -Fq 'LightDM default session' docs/KIKIOS-DESKTOP-STRUCTURE.svg
