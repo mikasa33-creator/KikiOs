@@ -25,6 +25,8 @@ handoff that was used in earlier builds.
 - **Compositor:** Labwc (Wayland/wlroots).
 - **Panel and dock:** Waybar with Dock and Panel layouts.
 - **Application launcher:** KikiShell (Super+Space) with Fuzzel as the Alt+Space fallback.
+- **Control Center:** GTK4 settings hub (Super+I) for layout, display brightness, audio, network, devices, and system information.
+- **Task switching:** Waybar's native taskbar plus Labwc's built-in Alt+Tab window switcher. Labwc workspaces remain available through Super+1…4.
 - **Notifications:** Mako.
 - **Terminal:** Foot.
 - **Wallpaper:** Swaybg.
@@ -60,6 +62,7 @@ Other default shortcuts:
 | Super+E | Thunar file manager |
 | Super+B | Browser |
 | Super+G | SharkPlay |
+| Super+I | KikiOS Control Center |
 | Super+Escape | Wlogout power menu |
 | Print | Capture the screen with Grim |
 
@@ -85,3 +88,17 @@ A successful graphical login still needs to be tested from a built ISO on
 physical hardware and in a virtual machine. Static CI verifies the configuration
 and required ISO payload paths; it cannot prove that every GPU/driver can start
 the compositor or deliver hardware acceleration.
+
+## KikiOS Control Center
+
+The GTK4 Control Center is opened on demand with **Super+I** or from the desktop's
+Settings menu. It groups the existing lightweight tools instead of duplicating
+their system services: Dock/Panel layout switching, Qt theme settings, hardware
+brightness (when exposed by the device), pavucontrol, NetworkManager connection
+editing, SharkPlay, file manager, terminal, power options, and a compact system
+summary. It is not started in the background, so it adds no always-on desktop
+process. See [the Control Center guide](KIKIOS-CONTROL-CENTER.md).
+
+Waybar exposes running applications through its taskbar. Labwc provides the
+built-in Alt+Tab window switcher and the configured Super+1…4 workspace
+shortcuts. No separate thumbnail-overview daemon is installed.

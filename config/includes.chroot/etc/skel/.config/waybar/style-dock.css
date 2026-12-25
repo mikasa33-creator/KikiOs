@@ -190,3 +190,16 @@ window#waybar.dock > box {
 #taskbar button.minimized {
   opacity: 0.6;
 }
+
+/* KikiOS Control Center entry */
+#custom-settings {
+  color: #76e5f0;
+  padding: 0 10px;
+  margin: 4px 2px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.10);
+}
+#custom-settings:hover {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.24);
+}

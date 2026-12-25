@@ -109,6 +109,9 @@
     <keybind key="W-space">
       <action name="Execute" command="/usr/local/bin/kikishell-hub" />
     </keybind>
+    <keybind key="W-i">
+      <action name="Execute" command="kikios-control-center" />
+    </keybind>
     <keybind key="A-space">
       <action name="Execute" command="fuzzel" />
     </keybind>

@@ -42,6 +42,7 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 | --- | --- |
 | **Base system** | Debian 13 (Trixie) |
 | **Desktop** | Labwc (Wayland) + Waybar; XWayland compatibility for legacy apps |
+| **Control Center** | On-demand GTK4 hub for desktop layout, audio, network, brightness, and system info |
 | **Login manager** | greetd + tuigreet (native Wayland workflow) |
 | **Installer** | Calamares, when available from configured repositories |
 | **Boot image** | Hybrid ISO target for USB and optical media |
@@ -141,7 +142,7 @@ The current build does **not** silently install packages, download runners, appl
 
 ### Current Wayland desktop
 
-The default **KikiOS Wayland** session is launched by greetd + tuigreet and runs Labwc with Waybar. The Midnight Indigo interface provides two live layouts: Dock (top bar plus a floating bottom dock) and Panel (one bottom panel). Press **Super+L** or click the layout pill to switch between them. Fuzzel opens with **Super+Space**, Foot with **Super+Enter**, Thunar with **Super+E**, the browser with **Super+B**, SharkPlay with **Super+G**, and the power menu with **Super+Escape**.
+The default **KikiOS Wayland** session is launched by greetd + tuigreet and runs Labwc with Waybar. The Midnight Indigo interface provides two live layouts: Dock (top bar plus a floating bottom dock) and Panel (one bottom panel). Press **Super+L** or click the layout pill to switch between them. KikiOS Control Center opens with **Super+I**. Fuzzel opens with **Super+Space**, Foot with **Super+Enter**, Thunar with **Super+E**, the browser with **Super+B**, SharkPlay with **Super+G**, and the power menu with **Super+Escape**.
 
 The ISO does not install LightDM, Xorg, or an XFCE desktop. XWayland remains available for older applications that still require X11, but there is no separate X11 session. The old KikiMonitor/Conky implementation is archived and is not packaged in the current ISO.
 
