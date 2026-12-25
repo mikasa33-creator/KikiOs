@@ -53,7 +53,7 @@ has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'WALLPAPER="/usr/s
 has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'xfdesktop --reload'
 has config/includes.chroot/usr/local/bin/kikios-xfce-defaults 'did not retain the KikiOS wallpaper setting'
 
-echo "[5/5] XFCE memory-conscious menu, panel, and dock defaults"
+echo "[5/6] XFCE fallback panel and dock profile"
 line config/package-lists/kiki-desktop.list.chroot xfce4-whiskermenu-plugin
 line config/package-lists/kiki-desktop.list.chroot xfce4-docklike-plugin
 if grep -Fqx 'xfce4-goodies' config/package-lists/kiki-desktop.list.chroot; then
@@ -81,8 +81,30 @@ has "$GTK_CSS" '#32e6f2'
 python3 - <<'PY'
 import xml.etree.ElementTree as ET
 ET.parse("config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml")
-print("Valid KikiOS XFCE panel XML")
+print("Valid KikiOS XFCE fallback panel XML")
 PY
+
+echo "[6/6] Default KikiShell session and essential desktop services"
+SESSION_ENTRY="config/includes.chroot/usr/share/xsessions/kikios-abyssal.desktop"
+LIGHTDM="config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kikios-session.conf"
+SESSION="config/includes.chroot/usr/local/bin/kikishell-session"
+SHELL_APP="config/includes.chroot/usr/share/kikios/kikishell/kikishell.py"
+test -s "$SESSION_ENTRY" || fail "KikiOS Abyssal session entry missing"
+test -s "$LIGHTDM" || fail "KikiOS LightDM session selection missing"
+test -s "$SESSION" || fail "KikiShell session launcher missing"
+test -s "$SHELL_APP" || fail "KikiShell GTK application missing"
+has "$LIGHTDM" 'user-session=kikios-abyssal'
+has "$SESSION_ENTRY" 'Exec=/usr/local/bin/kikishell-session'
+for pkg in python3-gi gir1.2-gtk-4.0 wmctrl mate-polkit xfce4-notifyd xfce4-power-manager network-manager-gnome; do
+  line config/package-lists/kiki-desktop.list.chroot "$pkg"
+done
+for service in '/usr/libexec/polkit-mate-authentication-agent-1' nm-applet xfce4-notifyd xfce4-power-manager; do
+  has "$SESSION" "$service"
+done
+has "$SESSION" 'kikishell-hud'
+has "$SESSION" 'kiki-monitor'
+python3 -m py_compile "$SHELL_APP"
+sh -n "$SESSION"
 
 bash -n build-kikios.sh
 bash -n auto/config
