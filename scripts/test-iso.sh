@@ -118,27 +118,36 @@ require_rootfs_path() {
   echo "  OK /$relative_path"
 }
 
-echo "Checking essential KikiOS desktop and installer payloads..."
+echo "Checking essential KikiOS Wayland desktop and installer payloads..."
 require_rootfs_path "usr/share/backgrounds/kikios/kikios-default.png"
 require_rootfs_path "usr/share/pixmaps/kikios-logo.png"
-require_rootfs_path "etc/kikios/conky.conf"
-require_rootfs_path "usr/local/bin/kiki-monitor"
-require_rootfs_path "etc/xdg/autostart/kiki-monitor.desktop"
-require_rootfs_path "etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
-require_rootfs_path "etc/skel/.config/xfce4/panel/whiskermenu-1.rc"
-require_rootfs_path "etc/xdg/xfce4/panel/docklike.rc"
 require_rootfs_path "usr/share/plymouth/themes/kikios/kikios.script"
 require_rootfs_path "etc/calamares/settings.conf"
 require_rootfs_path "usr/share/applications/calamares-install-debian.desktop"
 require_rootfs_path "usr/local/bin/kiki-game-assistant"
 require_rootfs_path "usr/share/kikios/sharkplay/lib/kiki_game_assistant/__main__.py"
-require_rootfs_path "etc/lightdm/lightdm.conf.d/50-kikios-session.conf"
+require_rootfs_path "etc/greetd/config.toml"
+require_rootfs_path "usr/sbin/greetd"
+require_rootfs_path "usr/bin/tuigreet"
+require_rootfs_path "usr/lib/systemd/system/greetd.service"
+require_rootfs_path "etc/systemd/system/graphical.target.wants/greetd.service"
+require_rootfs_path "etc/systemd/system/display-manager.service"
 require_rootfs_path "usr/share/wayland-sessions/kikios-wayland.desktop"
 require_rootfs_path "etc/skel/.config/labwc/autostart"
 require_rootfs_path "etc/skel/.config/waybar/style-dock.css"
 require_rootfs_path "etc/skel/.config/waybar/style-panel.css"
 require_rootfs_path "usr/local/bin/kikios-wayland-session"
 require_rootfs_path "usr/local/bin/kikios-layout-switch"
+reject_rootfs_path() {
+  relative_path="$1"
+  if grep -Fq "squashfs-root/$relative_path" "$ROOTFS_LIST"; then
+    echo "ERROR: Legacy X11 desktop payload must not be present: /$relative_path" >&2
+    exit 1
+  fi
+  echo "  OK absent /$relative_path"
+}
+reject_rootfs_path "usr/lib/xorg/Xorg"
+reject_rootfs_path "usr/sbin/lightdm"
 require_rootfs_path "etc/skel/.config/labwc/rc.xml"
 require_rootfs_path "etc/skel/.config/waybar/config-dock.jsonc"
 require_rootfs_path "etc/skel/.config/waybar/config-panel.jsonc"
