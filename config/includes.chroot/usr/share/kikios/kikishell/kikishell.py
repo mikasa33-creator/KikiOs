@@ -516,7 +516,7 @@ class AbyssalHudApp(Gtk.Application):
 
         power_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         for label, cmd in (
-            ("Logout", ["xfce4-session-logout", "--logout"]),
+            ("Logout", ["kikios-logout"]),
             ("Reboot", ["systemctl", "reboot"]),
             ("Off", ["systemctl", "poweroff"]),
         ):
@@ -667,7 +667,7 @@ class AbyssalHubApp(Gtk.Application):
         footer.append(hint)
 
         for label, cmd in (
-            ("Logout", ["xfce4-session-logout", "--logout"]),
+            ("Logout", ["kikios-logout"]),
             ("Reboot", ["systemctl", "reboot"]),
             ("Off", ["systemctl", "poweroff"]),
         ):
