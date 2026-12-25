@@ -148,6 +148,9 @@ reject_rootfs_path() {
 }
 reject_rootfs_path "usr/lib/xorg/Xorg"
 reject_rootfs_path "usr/sbin/lightdm"
+reject_rootfs_path "usr/bin/xfce4-session"
+reject_rootfs_path "usr/bin/xfce4-panel"
+reject_rootfs_path "usr/bin/conky"
 require_rootfs_path "etc/skel/.config/labwc/rc.xml"
 require_rootfs_path "etc/skel/.config/waybar/config-dock.jsonc"
 require_rootfs_path "etc/skel/.config/waybar/config-panel.jsonc"
