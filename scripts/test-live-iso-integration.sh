@@ -107,4 +107,18 @@ assert "/usr/share/wayland-sessions" in config["default_session"]["command"]
 print("Valid Labwc, Waybar, and greetd configuration")
 PY
 
+echo "[7/7] KikiShell command palette and About KikiOS"
+test -s config/includes.chroot/usr/share/kikios/kikishell/kikishell.py || fail "KikiShell GTK4 application missing"
+test -s config/includes.chroot/usr/local/bin/kikishell-hub || fail "KikiShell launcher missing"
+test -s config/includes.chroot/usr/local/bin/kikios-about-system || fail "About KikiOS helper missing"
+test -s config/includes.chroot/usr/share/applications/kikios-about.desktop || fail "About KikiOS desktop entry missing"
+has config/includes.chroot/etc/skel/.config/labwc/rc.xml 'command="/usr/local/bin/kikishell-hub"'
+has config/includes.chroot/usr/share/applications/kikios-about.desktop 'Exec=/usr/local/bin/kikios-about-system'
+has config/includes.chroot/usr/share/kikios/kikishell/kikishell.py 'terminal = shutil.which("foot")'
+has config/includes.chroot/usr/share/kikios/kikishell/kikishell.py '("Terminal", ["foot"])'
+has config/includes.chroot/usr/share/kikios/kikishell/kikishell.py 'wlogout'
+python3 -m py_compile config/includes.chroot/usr/share/kikios/kikishell/kikishell.py config/includes.chroot/usr/local/bin/kikios-about-system
+sh -n config/includes.chroot/usr/local/bin/kikishell-hub
+sh -n config/includes.chroot/usr/local/bin/kikios-layout-switch
+
 echo "PASS: KikiOS Wayland live ISO integration checks passed."
