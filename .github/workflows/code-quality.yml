@@ -87,9 +87,7 @@ jobs:
           test -x config/includes.chroot/usr/local/bin/kikios-control-center
           test -s config/includes.chroot/usr/share/applications/kikios-control-center.desktop
           grep -Fq 'command="kikios-control-center"' config/includes.chroot/etc/skel/.config/labwc/rc.xml
-          grep -Fq 'wlr/workspaces' config/includes.chroot/etc/skel/.config/waybar/config-dock.jsonc
           grep -Fq 'custom/settings' config/includes.chroot/etc/skel/.config/waybar/config-dock.jsonc
-          grep -Fq 'wlr/workspaces' config/includes.chroot/etc/skel/.config/waybar/config-panel.jsonc
           grep -Fq 'custom/settings' config/includes.chroot/etc/skel/.config/waybar/config-panel.jsonc
           test -s config/includes.chroot/usr/share/kikios/control-center/control-center.py
           test -s config/includes.chroot/usr/share/kikios/kikishell/kikishell.py

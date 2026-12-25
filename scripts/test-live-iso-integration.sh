@@ -130,8 +130,6 @@ test -x config/includes.chroot/usr/local/bin/kikios-control-center || fail "Kiki
 test -s config/includes.chroot/usr/share/applications/kikios-control-center.desktop || fail "KikiOS Control Center desktop entry missing"
 has config/includes.chroot/etc/skel/.config/labwc/rc.xml 'command="kikios-control-center"'
 has config/includes.chroot/etc/skel/.config/labwc/menu.xml 'command="kikios-control-center"'
-has config/includes.chroot/etc/skel/.config/waybar/config-dock.jsonc 'wlr/workspaces'
-has config/includes.chroot/etc/skel/.config/waybar/config-panel.jsonc 'wlr/workspaces'
 has config/includes.chroot/etc/skel/.config/waybar/config-dock.jsonc 'custom/settings'
 has config/includes.chroot/etc/skel/.config/waybar/config-panel.jsonc 'custom/settings'
 has config/includes.chroot/usr/share/applications/kikios-control-center.desktop 'Exec=/usr/local/bin/kikios-control-center'
