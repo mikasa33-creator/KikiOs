@@ -140,7 +140,6 @@ jobs:
           PY
       - name: Validate live desktop assets, packages, and GRUB colors
         run: |
-          set -x
           for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
             test -s "branding/wallpaper/$wallpaper"
           done
@@ -156,7 +155,7 @@ jobs:
           grep -Fq 'Plymouth.SetRefreshFunction' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
           test -s config/includes.chroot/usr/share/plymouth/themes/kikios/shark.svg
           grep -Fq 'shark = Sprite(Image("shark.png")' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
-          grep -Fq 'shark.SetPosition(shark_x, shark_y, 20)' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
+          grep -Fq 'shark.SetPosition(logo_base_x, logo_base_y, 20)' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
           grep -Fq 'lsinitramfs' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'usr/share/plymouth/themes/kikios/shark.png' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'TIGER SHARK' config/bootloaders/grub-pc/live-theme/theme.txt
