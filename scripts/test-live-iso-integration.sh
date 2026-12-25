@@ -98,11 +98,14 @@ has "$SESSION_ENTRY" 'Exec=/usr/local/bin/kikishell-session'
 for pkg in python3-gi gir1.2-gtk-4.0 wmctrl mate-polkit xfce4-notifyd xfce4-power-manager network-manager-gnome; do
   line config/package-lists/kiki-desktop.list.chroot "$pkg"
 done
-for service in '/usr/libexec/polkit-mate-authentication-agent-1' nm-applet xfce4-notifyd xfce4-power-manager; do
+for service in '/usr/libexec/polkit-mate-authentication-agent-1' xfce4-notifyd xfce4-power-manager; do
   has "$SESSION" "$service"
 done
 has "$SESSION" 'kikishell-hud'
 has "$SESSION" 'kiki-monitor'
+has "$SHELL_APP" 'nm-connection-editor'
+has "$SHELL_APP" 'pavucontrol'
+line config/package-lists/kiki-desktop.list.chroot pavucontrol
 python3 -m py_compile "$SHELL_APP"
 sh -n "$SESSION"
 
