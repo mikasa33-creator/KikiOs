@@ -1,62 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="820" viewBox="0 0 1120 820" role="img" aria-labelledby="title desc">
-  <title id="title">KikiOS Tiger Shark Cyan desktop structure</title>
-  <desc id="desc">Verified installed paths for the KikiOS XFCE desktop, including wallpaper, logo, panel, dock, Conky monitor, and startup helpers.</desc>
+  <title id="title">KikiOS Wayland desktop structure</title>
+  <desc id="desc">Verified installed paths for the default KikiOS Labwc Wayland session, Waybar layouts, session launcher, wallpaper, and X11 compatibility session.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071923"/><stop offset="1" stop-color="#102D3A"/></linearGradient>
-    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#32E6F2"/><stop offset="1" stop-color="#65BDF5"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090D1C"/><stop offset="1" stop-color="#171B36"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#818CF8"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
     <style>
-      .h1{font:700 30px 'Noto Sans',sans-serif;fill:#E8F8FC}.sub{font:13px 'Noto Sans',sans-serif;fill:#8DB9C4}
-      .head{font:700 16px 'Noto Sans',sans-serif;fill:#32E6F2}.body{font:12px 'Noto Sans',sans-serif;fill:#E8F8FC}
-      .muted{font:11px 'Noto Sans',sans-serif;fill:#8DB9C4}.path{font:11px 'DejaVu Sans Mono',monospace;fill:#D6F5FA}
-      .card{fill:#0B2632;stroke:#246072;stroke-width:1.2}.line{stroke:#32E6F2;stroke-width:2;opacity:.7}
+      .h1{font:700 30px 'Noto Sans',sans-serif;fill:#F1F5FF}.sub{font:13px 'Noto Sans',sans-serif;fill:#A5AFD2}
+      .head{font:700 16px 'Noto Sans',sans-serif;fill:#A5B4FC}.body{font:12px 'Noto Sans',sans-serif;fill:#F1F5FF}
+      .muted{font:11px 'Noto Sans',sans-serif;fill:#A5AFD2}.path{font:11px 'DejaVu Sans Mono',monospace;fill:#DDE5FF}
+      .card{fill:#10162B;stroke:#46517F;stroke-width:1.2}.line{stroke:#818CF8;stroke-width:2;opacity:.7}
     </style>
   </defs>
   <rect width="1120" height="820" rx="22" fill="url(#bg)"/>
-  <path d="M40 112H1080" stroke="url(#cyan)" stroke-width="3"/>
-  <text x="48" y="62" class="h1">KIKIOS / DESKTOP STRUCTURE</text>
-  <text x="50" y="88" class="sub">TIGER SHARK CYAN • XFCE PROFILE • VERIFIED INSTALLED DESTINATIONS</text>
+  <path d="M40 112H1080" stroke="url(#accent)" stroke-width="3"/>
+  <text x="48" y="62" class="h1">KIKIOS / WAYLAND DESKTOP</text>
+  <text x="50" y="88" class="sub">MIDNIGHT INDIGO • LABWC + WAYBAR • DEFAULT LIGHTDM SESSION</text>
 
   <rect x="48" y="140" width="492" height="190" rx="14" class="card"/>
-  <text x="72" y="174" class="head">01  BRAND ASSETS</text>
-  <text x="72" y="204" class="muted">Wallpaper destination</text>
-  <text x="72" y="224" class="path">/usr/share/backgrounds/kikios/</text>
-  <text x="72" y="246" class="path">  kikios-default.png</text>
-  <text x="72" y="278" class="muted">Whisker menu logo destination</text>
-  <text x="72" y="298" class="path">/usr/share/pixmaps/kikios-logo.png</text>
+  <text x="72" y="174" class="head">01  SESSION ENTRY</text>
+  <text x="72" y="204" class="muted">LightDM default session</text>
+  <text x="72" y="224" class="path">/etc/lightdm/lightdm.conf.d/</text>
+  <text x="72" y="244" class="path">  50-kikios-session.conf</text>
+  <text x="72" y="276" class="muted">Wayland session entry + launcher</text>
+  <text x="72" y="296" class="path">/usr/share/wayland-sessions/</text>
+  <text x="72" y="316" class="path">  kikios-wayland.desktop</text>
 
   <rect x="580" y="140" width="492" height="190" rx="14" class="card"/>
-  <text x="604" y="174" class="head">02  XFCE PANEL + MENU</text>
-  <text x="604" y="204" class="muted">Panel layout seeded for new users</text>
-  <text x="604" y="224" class="path">/etc/skel/.config/xfce4/xfconf/</text>
-  <text x="604" y="244" class="path">  xfce-perchannel-xml/xfce4-panel.xml</text>
-  <text x="604" y="274" class="muted">Whisker menu configuration</text>
-  <text x="604" y="294" class="path">/etc/skel/.config/xfce4/panel/</text>
-  <text x="604" y="314" class="path">  whiskermenu-1.rc</text>
+  <text x="604" y="174" class="head">02  LABWC COMPOSITOR</text>
+  <text x="604" y="204" class="muted">Session launcher</text>
+  <text x="604" y="224" class="path">/usr/local/bin/kikios-wayland-session</text>
+  <text x="604" y="256" class="muted">User compositor configuration</text>
+  <text x="604" y="276" class="path">/etc/skel/.config/labwc/rc.xml</text>
+  <text x="604" y="306" class="path">/etc/skel/.config/labwc/autostart</text>
 
   <rect x="48" y="356" width="492" height="176" rx="14" class="card"/>
-  <text x="72" y="390" class="head">03  DOCK + GTK STYLE</text>
-  <text x="72" y="422" class="muted">Docklike distribution defaults</text>
-  <text x="72" y="442" class="path">/etc/xdg/xfce4/panel/docklike.rc</text>
-  <text x="72" y="474" class="muted">GTK 3 styling</text>
-  <text x="72" y="494" class="path">/etc/skel/.config/gtk-3.0/gtk.css</text>
+  <text x="72" y="390" class="head">03  WAYBAR DOCK + PANEL</text>
+  <text x="72" y="422" class="muted">Two layouts seeded for new users</text>
+  <text x="72" y="442" class="path">/etc/skel/.config/waybar/</text>
+  <text x="72" y="462" class="path">  config-dock.jsonc / config-panel.jsonc</text>
+  <text x="72" y="494" class="muted">Live layout switcher (Super+L)</text>
+  <text x="72" y="514" class="path">/usr/local/bin/kikios-layout-switch</text>
 
   <rect x="580" y="356" width="492" height="176" rx="14" class="card"/>
-  <text x="604" y="390" class="head">04  KIKIMONITOR / CONKY</text>
-  <text x="604" y="422" class="muted">HUD configuration</text>
-  <text x="604" y="442" class="path">/etc/kikios/conky.conf</text>
-  <text x="604" y="474" class="muted">Launcher + XFCE autostart</text>
-  <text x="604" y="494" class="path">/usr/local/bin/kiki-monitor</text>
-  <text x="604" y="514" class="path">/etc/xdg/autostart/kiki-monitor.desktop</text>
+  <text x="604" y="390" class="head">04  WALLPAPER + SERVICES</text>
+  <text x="604" y="422" class="muted">Default wallpaper</text>
+  <text x="604" y="442" class="path">/usr/share/backgrounds/kikios/</text>
+  <text x="604" y="462" class="path">  kikios-default.png</text>
+  <text x="604" y="494" class="muted">Labwc startup services</text>
+  <text x="604" y="514" class="path">/etc/skel/.config/labwc/autostart</text>
 
   <rect x="48" y="558" width="1024" height="174" rx="14" class="card"/>
-  <text x="72" y="592" class="head">05  SESSION DEFAULTS + WALLPAPER APPLY</text>
-  <text x="72" y="624" class="muted">Appearance helper</text>
-  <text x="72" y="644" class="path">/usr/local/bin/kikios-xfce-defaults</text>
-  <text x="72" y="676" class="muted">Autostart entry</text>
-  <text x="72" y="696" class="path">/etc/xdg/autostart/00-kikios-xfce-defaults.desktop</text>
-  <text x="650" y="644" class="muted">XFCE wallpaper channel seed</text>
-  <text x="650" y="664" class="path">/etc/skel/.config/xfce4/xfconf/</text>
-  <text x="650" y="684" class="path">  xfce-perchannel-xml/xfce4-desktop.xml</text>
+  <text x="72" y="592" class="head">05  COMPATIBILITY SESSION + BRAND ASSETS</text>
+  <text x="72" y="624" class="muted">X11 compatibility entry</text>
+  <text x="72" y="644" class="path">/usr/share/xsessions/kikios-abyssal.desktop</text>
+  <text x="72" y="676" class="muted">KikiOS logo</text>
+  <text x="72" y="696" class="path">/usr/share/pixmaps/kikios-logo.png</text>
+  <text x="650" y="644" class="muted">Conky monitor: XFCE/X11 only</text>
+  <text x="650" y="664" class="path">/usr/local/bin/kiki-monitor</text>
+  <text x="650" y="684" class="path">/etc/xdg/autostart/kiki-monitor.desktop</text>
 
   <text x="48" y="778" class="muted">Source of truth: config/includes.chroot + config/package-lists • Paths shown are installed destinations.</text>
   <text x="1072" y="778" text-anchor="end" class="muted">KIKIOS / 2026</text>
