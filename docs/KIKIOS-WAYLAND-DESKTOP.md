@@ -24,7 +24,7 @@ handoff that was used in earlier builds.
 
 - **Compositor:** Labwc (Wayland/wlroots).
 - **Panel and dock:** Waybar with Dock and Panel layouts.
-- **Application launcher:** Fuzzel.
+- **Application launcher:** KikiShell (Super+Space) with Fuzzel as the Alt+Space fallback.
 - **Notifications:** Mako.
 - **Terminal:** Foot.
 - **Wallpaper:** Swaybg.
@@ -46,13 +46,16 @@ The two Waybar layouts are seeded into `/etc/skel/.config/waybar/`:
 
 Press **Super+L** to switch layouts, or click the layout control in the bar.
 The selected layout is stored in `~/.config/kikios/layout`. The switcher is
-`/usr/local/bin/kikios-layout-switch`.
+`/usr/local/bin/kikios-layout-switch`. KikiShell discovers installed desktop
+applications and uses Foot for terminal entries. The **About KikiOS** app
+shows system, hardware, memory, and storage information.
 
 Other default shortcuts:
 
 | Shortcut | Action |
 | --- | --- |
-| Super+Space or Alt+Space | Fuzzel application launcher |
+| Super+Space | KikiShell application palette |
+| Alt+Space | Fuzzel application launcher |
 | Super+Enter | Foot terminal |
 | Super+E | Thunar file manager |
 | Super+B | Browser |

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""KikiOS Command Palette & Minimal Session Helper.
+"""KikiOS GTK4 command palette for the native Labwc/Wayland desktop.
 
-Provides a fast, clean Midnight Indigo + Cyan/Violet Spotlight-style launcher
-(Alt+Space / Super+Space) with real application icons and SharkPlay quick access,
-plus an optional minimal floating session helper.
+Provides a fast Spotlight-style launcher with application discovery, real icons,
+and optional SharkPlay quick access. Window overlays that require X11 are not
+started in the native Wayland session; Waybar and Labwc provide those controls.
 """
 from __future__ import annotations
 
@@ -277,8 +277,11 @@ def launch_app_entry(entry: dict[str, str]) -> None:
         return
     if not argv:
         return
-    if entry.get("terminal") == "true" and shutil.which("xfce4-terminal"):
-        argv = ["xfce4-terminal", "-e", entry["exec"]]
+    if entry.get("terminal") == "true":
+        terminal = shutil.which("foot")
+        if not terminal:
+            return
+        argv = [terminal, "-e", *argv]
     _spawn(argv)
 
 
@@ -363,7 +366,7 @@ class MinimalHudApp(Gtk.Application):
 
         power_btn = Gtk.Button(label="Power")
         power_btn.add_css_class("danger-btn")
-        power_btn.connect("clicked", lambda _b: _spawn(["xfce4-session-logout"]))
+        power_btn.connect("clicked", lambda _b: _spawn(["wlogout"]))
         box.append(power_btn)
 
         self.right_win = win
@@ -440,13 +443,15 @@ class CommandPaletteApp(Gtk.Application):
             root.append(g_row)
 
         quick = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        for label, cmd in (
-            ("Files", ["thunar"]),
-            ("Terminal", ["xfce4-terminal"]),
-            ("Browser", ["x-www-browser"]),
-            ("SharkPlay", ["kiki-game-assistant"]),
-            ("Settings", ["xfce4-settings-manager"]),
-        ):
+        quick_actions = [("Files", ["thunar"]), ("Terminal", ["foot"])]
+        browser = next((name for name in ("x-www-browser", "firefox-esr", "chromium", "brave-browser") if shutil.which(name)), None)
+        if browser:
+            quick_actions.append(("Browser", [browser]))
+        if shutil.which("kiki-game-assistant"):
+            quick_actions.append(("SharkPlay", ["kiki-game-assistant"]))
+        for label, cmd in quick_actions:
+            if not shutil.which(cmd[0]):
+                continue
             qb = Gtk.Button(label=label)
             qb.add_css_class("subtle-btn")
             qb.set_hexpand(True)
@@ -634,10 +639,9 @@ class WindowOverviewApp(Gtk.Application):
 
 def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else "--hub"
-    if mode == "--hud":
-        return MinimalHudApp().run([])
-    if mode == "--overview":
-        return WindowOverviewApp().run([])
+    if mode in ("--hud", "--overview"):
+        print("KikiShell HUD/Overview are not used in the native Wayland session; use Waybar and Labwc window switching.")
+        return 0
     return CommandPaletteApp().run([])
 
 
