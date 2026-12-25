@@ -179,7 +179,7 @@ Initial visual direction:
 - **Aurora Teal** — secondary accent: `#39D6C5`
 - **Coral** — highlight accent: `#FF6B88`
 - Consistent GTK2/GTK3 styling, terminal palette, typography, icons, and desktop details.
-- An original XFCE layout and workflow that remain lightweight and customizable.
+- An original Wayland/X11-compatible desktop layout and workflow that remain lightweight and customizable.
 
 #### Prism release path
 
