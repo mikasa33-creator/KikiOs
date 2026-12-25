@@ -32,7 +32,8 @@ it explicitly starts the services normally provided by XFCE session
 autostart:
 
 - MATE PolicyKit authentication agent for `pkexec` and Calamares launchers.
-- NetworkManager applet for connection status and network controls.
+- Network settings launcher in the Control Drawer, using `nm-connection-editor` without requiring a system-tray host.
+- Audio settings launcher in the Control Drawer, using `pavucontrol`.
 - XFCE notification daemon.
 - XFCE power manager for laptop power and display behavior.
 
