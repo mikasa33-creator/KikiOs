@@ -18,7 +18,7 @@ jobs:
         env:
           PYTHONPATH: products/game-assistant/src
         run: |
-          python -m compileall -q products/game-assistant/src products/game-assistant/tests
+          python -m compileall -q products/game-assistant/src products/game-assistant/tests config/includes.chroot/usr/share/kikios/kikishell
           python -m unittest discover -s products/game-assistant/tests -v
       - name: Validate JSON catalog
         run: python -m json.tool products/game-assistant/data/game-profiles/profiles.json >/dev/null
@@ -99,6 +99,38 @@ jobs:
           gtk_css = Path("config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css").read_text()
           if "#docklike-plugin .active_group" not in gtk_css or "#32e6f2" not in gtk_css:
               raise SystemExit("Docklike cyan styling is missing")
+
+          # The default LightDM session is KikiShell, not the fallback XFCE panel.
+          session_entry = Path("config/includes.chroot/usr/share/xsessions/kikios-abyssal.desktop").read_text()
+          lightdm = Path("config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kikios-session.conf").read_text()
+          session_script = Path("config/includes.chroot/usr/local/bin/kikishell-session").read_text()
+          shell_app = Path("config/includes.chroot/usr/share/kikios/kikishell/kikishell.py")
+          if "user-session=kikios-abyssal" not in lightdm:
+              raise SystemExit("LightDM must select the KikiOS Abyssal session")
+          if "Exec=/usr/local/bin/kikishell-session" not in session_entry:
+              raise SystemExit("KikiOS session entry must start kikishell-session")
+          if not shell_app.is_file():
+              raise SystemExit("KikiShell GTK application is missing")
+          for startup in (
+              "xfsettingsd --replace",
+              "xfwm4 --replace",
+              "xfdesktop",
+              "kikios-xfce-defaults",
+              "kiki-monitor",
+              "kikishell-hud",
+              "/usr/libexec/polkit-mate-authentication-agent-1",
+              "nm-applet",
+              "xfce4-notifyd",
+              "xfce4-power-manager",
+          ):
+              if startup not in session_script:
+                  raise SystemExit(f"KikiShell session is missing startup service: {startup}")
+          import ast
+          ast.parse(shell_app.read_text(encoding="utf-8"))
+          packages = Path("config/package-lists/kiki-desktop.list.chroot").read_text().splitlines()
+          for package in ("python3-gi", "gir1.2-gtk-4.0", "wmctrl", "mate-polkit", "xfce4-notifyd", "xfce4-power-manager", "network-manager-gnome"):
+              if package not in packages:
+                  raise SystemExit(f"KikiShell runtime package is missing: {package}")
           PY
       - name: Validate live desktop assets, packages, and GRUB colors
         run: |
@@ -178,12 +210,13 @@ jobs:
           grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' scripts/stage-sharkplay.sh
           grep -Fq 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
           test -s config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
-          grep -Fq 'TIGER SHARK' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'minimum_width = 270' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'maximum_width = 270' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'update_interval = 3.0' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'cpugraph 28,238' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'memgraph 24,238' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq '◆ KIKIOS' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq "alignment = 'bottom_right'" config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'minimum_width = 186' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'maximum_width = 186' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'update_interval = 2.5' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'cpubar 3,166' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'membar 3,166' config/includes.chroot/etc/kikios/conky.conf
           test -s docs/KIKIOS-DESKTOP-STRUCTURE.svg
           python -c "import xml.etree.ElementTree as ET; ET.parse('docs/KIKIOS-DESKTOP-STRUCTURE.svg')"
           grep -Fq '/usr/share/pixmaps/kikios-logo.png' docs/KIKIOS-DESKTOP-STRUCTURE.svg
@@ -199,7 +232,7 @@ jobs:
           grep -Fq 'etc/calamares/settings.conf' scripts/test-iso.sh
           grep -Fq 'usr/share/kikios/sharkplay/lib/kiki_game_assistant/__main__.py' scripts/test-iso.sh
           ! grep -Fq 'Open Canvas' README.md
-          grep -Fq 'The widget refreshes every 3 seconds' README.md
+          grep -Fq 'The widget refreshes every 2.5 seconds' README.md
           grep -Fq 'official KikiOS ISO images' products/game-assistant/README.md
           ! grep -Fq 'Open Canvas' website/index.html
           grep -Fq 'TIGER SHARK CYAN' website/index.html
@@ -217,6 +250,7 @@ jobs:
           sh -n scripts/test-iso.sh
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
           sh -n config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          sh -n config/includes.chroot/usr/local/bin/kikishell-session
           sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
           sh -n config/includes.chroot/usr/local/bin/fastfetch
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
