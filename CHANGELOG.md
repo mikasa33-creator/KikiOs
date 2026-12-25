@@ -7,6 +7,9 @@ This changelog tracks project changes by release and development milestone. Feat
 ## [Unreleased]
 
 ### Improved
+- Set KikiOS Wayland (Labwc + Waybar) as the documented default desktop and add an explicit Wayland live-session guide.
+- Validate the LightDM Wayland session selection, Labwc autostart, Waybar layouts, and required audio/power runtime packages; correct executable modes before ISO assembly.
+- Restrict tag-triggered releases to `vX.Y.Z-beta.N` and make manual prerelease publishing opt-in by default.
 - Extended ISO validation to inspect the live SquashFS filesystem and require the KikiOS wallpaper, logo, XFCE panel/dock defaults, KikiMonitor, Plymouth theme, Calamares launcher/configuration, and staged SharkPlay entry points.
 - Updated project documentation to remove the retired Open Canvas prototype description and align KikiMonitor and SharkPlay details with the current source and license terms.
 
