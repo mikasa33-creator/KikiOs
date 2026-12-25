@@ -501,6 +501,8 @@ class AbyssalHudApp(Gtk.Application):
             ("Window Overview", lambda: _spawn(["kikishell-overview"])),
             ("SharkPlay Gaming", lambda: _spawn(["kiki-game-assistant"])),
             ("Mini Monitor On/Off", toggle_conky),
+            ("Network Settings", lambda: _spawn(["nm-connection-editor"])),
+            ("Audio Settings", lambda: _spawn(["pavucontrol"])),
             ("Terminal", lambda: _spawn(["xfce4-terminal"])),
             ("Files (Thunar)", lambda: _spawn(["thunar"])),
             ("Browser (Brave)", lambda: _spawn(["x-www-browser"])),
