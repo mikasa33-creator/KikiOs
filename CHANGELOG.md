@@ -11,7 +11,7 @@ This changelog tracks project changes by release and development milestone. Feat
 - Remove the Xorg/XFCE desktop packages and X11 session entry; keep XWayland only for legacy application compatibility.
 - Document the Wayland-only login flow and add ISO checks for the greetd payload, systemd enablement, and absence of the old Xorg/LightDM stack.
 - Restrict tag-triggered releases to `vX.Y.Z-beta.N` and make manual prerelease publishing opt-in by default.
-- Extended ISO validation to inspect the live SquashFS filesystem and require the KikiOS wallpaper, logo, XFCE panel/dock defaults, KikiMonitor, Plymouth theme, Calamares launcher/configuration, and staged SharkPlay entry points.
+- Extended ISO validation to inspect the live SquashFS filesystem and require the KikiOS wallpaper, logo, greetd login configuration, Labwc/Waybar desktop assets, Plymouth theme, Calamares launcher/configuration, and staged SharkPlay entry points.
 - Updated project documentation to remove the retired Open Canvas prototype description and align KikiMonitor and SharkPlay details with the current source and license terms.
 
 ### Added
