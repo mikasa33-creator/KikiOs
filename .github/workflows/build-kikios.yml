@@ -2,6 +2,9 @@ name: Build KikiOS ISO
 run-name: "Build KikiOS run #${{ github.run_number }} (attempt ${{ github.run_attempt }})"
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       min_free_gb:
@@ -15,14 +18,14 @@ on:
         default: "7"
         type: string
       release_tag:
-        description: "Tag beta (hanya dipakai jika publikasi prerelease diaktifkan)"
+        description: "Tag prerelease beta (contoh: v1.0.0-beta.1)"
         required: false
         default: "v1.0.0-beta.1"
         type: string
       publish_release:
-        description: "Opsional: buat GitHub prerelease beta. Default mati; tidak pernah membuat stable release."
+        description: "Publikasikan ISO ke GitHub Releases (prerelease beta)"
         required: true
-        default: false
+        default: true
         type: boolean
       publish_sourceforge:
         description: "Opsional: mirror ISO ke SourceForge (hanya jika prerelease diaktifkan)"
@@ -35,7 +38,7 @@ permissions:
 
 jobs:
   build-iso:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source KikiOS
@@ -43,10 +46,31 @@ jobs:
 
       - name: Validasi input workflow
         env:
-          MIN_FREE_GB: "${{ inputs.min_free_gb }}"
-          RETENTION_DAYS: "${{ inputs.retention_days }}"
-          RELEASE_TAG: "${{ inputs.release_tag }}"
+          INPUT_MIN_FREE_GB: "${{ inputs.min_free_gb }}"
+          INPUT_RETENTION_DAYS: "${{ inputs.retention_days }}"
+          INPUT_RELEASE_TAG: "${{ inputs.release_tag }}"
+          INPUT_PUBLISH_RELEASE: "${{ inputs.publish_release }}"
+          INPUT_PUBLISH_SOURCEFORGE: "${{ inputs.publish_sourceforge }}"
         run: |
+          VERSION="$(cat VERSION)"
+          if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "::error::File VERSION tidak menggunakan format versi yang valid: $VERSION"
+            exit 1
+          fi
+
+          MIN_FREE_GB="${INPUT_MIN_FREE_GB:-20}"
+          RETENTION_DAYS="${INPUT_RETENTION_DAYS:-7}"
+
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            RELEASE_TAG="$GITHUB_REF_NAME"
+            PUBLISH_RELEASE="true"
+            PUBLISH_SOURCEFORGE="false"
+          else
+            RELEASE_TAG="${INPUT_RELEASE_TAG:-v${VERSION}-beta.1}"
+            PUBLISH_RELEASE="${INPUT_PUBLISH_RELEASE:-false}"
+            PUBLISH_SOURCEFORGE="${INPUT_PUBLISH_SOURCEFORGE:-false}"
+          fi
+
           if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]] || [ "$MIN_FREE_GB" -lt 1 ]; then
             echo "::error::min_free_gb harus berupa angka minimal 1."
             exit 1
@@ -55,17 +79,27 @@ jobs:
             echo "::error::retention_days harus berupa angka 1 sampai 90."
             exit 1
           fi
-          VERSION="$(cat VERSION)"
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]] || [[ "$RELEASE_TAG" != "v${VERSION}-"* ]]; then
-            echo "::error::release_tag harus berupa prerelease beta yang cocok dengan VERSION, contoh v${VERSION}-beta.1."
-            exit 1
+          if [ "$PUBLISH_RELEASE" = "true" ]; then
+            if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+              echo "::error::release_tag tidak valid: $RELEASE_TAG (contoh: v${VERSION}-beta.1)"
+              exit 1
+            fi
+            if [[ "$RELEASE_TAG" != "v${VERSION}" && "$RELEASE_TAG" != "v${VERSION}-"* ]]; then
+              echo "::error::release_tag ($RELEASE_TAG) harus cocok dengan VERSION ($VERSION)."
+              exit 1
+            fi
           fi
-          if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
-            echo "::error::File VERSION tidak menggunakan format versi yang valid."
-            exit 1
-          fi
+
+          {
+            echo "MIN_FREE_GB=$MIN_FREE_GB"
+            echo "RETENTION_DAYS=$RETENTION_DAYS"
+            echo "RELEASE_TAG=$RELEASE_TAG"
+            echo "PUBLISH_RELEASE=$PUBLISH_RELEASE"
+            echo "PUBLISH_SOURCEFORGE=$PUBLISH_SOURCEFORGE"
+          } >> "$GITHUB_ENV"
+
           BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT}"
-          echo "Input valid: KikiOS $VERSION build $BUILD_ID, minimum disk ${MIN_FREE_GB} GB, retensi artifact ${RETENTION_DAYS} hari, release tag ${RELEASE_TAG}."
+          echo "Input valid: KikiOS $VERSION build $BUILD_ID, event=$GITHUB_EVENT_NAME, min_disk=${MIN_FREE_GB}GB, retention=${RETENTION_DAYS}d, publish_release=${PUBLISH_RELEASE}, release_tag=${RELEASE_TAG}."
 
       - name: Bebaskan ruang disk runner
         run: |
@@ -88,7 +122,6 @@ jobs:
 
       - name: Jalankan build KikiOS
         env:
-          MIN_FREE_GB: "${{ inputs.min_free_gb }}"
           KIKIOS_BUILD_ID: "${{ github.run_number }}-A${{ github.run_attempt }}"
         run: |
           chmod +x build-kikios.sh
@@ -116,9 +149,11 @@ jobs:
           fi
           iso="${isos[0]}"
           size="$(stat -c '%s' "$iso")"
-          echo "ISO_FILE=$iso" >> "$GITHUB_ENV"
-          echo "ISO_SIZE_BYTES=$size" >> "$GITHUB_ENV"
-          echo "ISO_FILE_NAME=$(basename "$iso")" >> "$GITHUB_ENV"
+          {
+            echo "ISO_FILE=$iso"
+            echo "ISO_SIZE_BYTES=$size"
+            echo "ISO_FILE_NAME=$(basename "$iso")"
+          } >> "$GITHUB_ENV"
           echo "ISO_SIZE_BYTES=$size"
           ls -lh "$iso"
           chmod +x scripts/test-iso.sh
@@ -129,27 +164,60 @@ jobs:
           test -s output/licensing-report/INVENTORY-README.txt
           test -s "output/$(basename "$iso").build-info.txt"
 
-      - name: Siapkan aset release di bawah batas ukuran GitHub
-        if: success() && inputs.publish_release
+      - name: Siapkan aset release dan catatan rilis
+        if: success() && env.PUBLISH_RELEASE == 'true'
         run: |
           release_dir="output/release-assets"
           mkdir -p "$release_dir"
           rm -f "$release_dir"/*
-          # GitHub Releases rejects individual assets at or above 2 GiB.
-          # Keep each part safely below that limit; users can concatenate them.
-          split -b 1900M -d -a 2 "$ISO_FILE" "$release_dir/${ISO_FILE_NAME}.part-"
+
+          # GitHub Releases rejects individual assets at or above 2 GiB (2,147,483,648 bytes).
+          if [ "$ISO_SIZE_BYTES" -le 2000000000 ]; then
+            cp "$ISO_FILE" "$release_dir/${ISO_FILE_NAME}"
+            download_note="Download \`${ISO_FILE_NAME}\` directly and verify with \`sha256sum -c ${ISO_FILE_NAME}.sha256\`."
+          else
+            split -b 1900M -d -a 2 "$ISO_FILE" "$release_dir/${ISO_FILE_NAME}.part-"
+            part_count="$(find "$release_dir" -maxdepth 1 -type f -name '*.part-*' | wc -l)"
+            if [ "$part_count" -lt 1 ]; then
+              echo "::error::ISO release parts were not created."
+              exit 1
+            fi
+            download_note="Download every \`*.part-*\` asset into the same directory, then run:
+
+          \`\`\`bash
+          cat ${ISO_FILE_NAME}.part-* > ${ISO_FILE_NAME}
+          sha256sum -c ${ISO_FILE_NAME}.sha256
+          \`\`\`"
+          fi
+
           cp "$ISO_FILE.sha256" "$release_dir/${ISO_FILE_NAME}.sha256"
           cp output/licensing-report/packages.tsv "$release_dir/${ISO_FILE_NAME}.packages.tsv"
           cp output/licensing-report/copyright-notices.tar.gz "$release_dir/${ISO_FILE_NAME}.copyright-notices.tar.gz"
           cp output/licensing-report/INVENTORY-README.txt "$release_dir/${ISO_FILE_NAME}.licensing-report.txt"
           cp "output/${ISO_FILE_NAME}.build-info.txt" "$release_dir/${ISO_FILE_NAME}.build-info.txt"
-          echo "Release parts and audit metadata:"
+
+          cat > output/release-body.md <<EOF
+          ## KikiOS ${RELEASE_TAG} — Wayland Edition (Beta)
+
+          This is a **prerelease beta** for evaluation and QEMU/hardware testing. KikiOS is under active development.
+
+          ### Highlights
+          - **KikiOS Wayland** default desktop (Labwc + Waybar + Fuzzel + Mako + Wlogout + Foot + Inter + Bibata cursor)
+          - Live **Dock / Panel** layout toggle (\`Super+L\` or click layout pill in the bar)
+          - **XFCE** X11 session kept available in LightDM as a fallback
+          - Redesigned Plymouth boot animation & SharkPlay gaming companion upgrades
+
+          ### Build asset
+          - ISO: \`${ISO_FILE_NAME}\`
+          - Size: \`${ISO_SIZE_BYTES}\` bytes
+          - Built from commit: \`${GITHUB_SHA}\`
+
+          ### Download & verify
+          ${download_note}
+          EOF
+
+          echo "Release assets prepared:"
           ls -lh "$release_dir"
-          part_count="$(find "$release_dir" -maxdepth 1 -type f -name '*.part-*' | wc -l)"
-          if [ "$part_count" -lt 1 ]; then
-            echo "::error::ISO release parts were not created."
-            exit 1
-          fi
 
       - name: Tampilkan 120 baris terakhir log saat build gagal
         if: failure()
@@ -176,54 +244,26 @@ jobs:
             output/licensing-report/**
             kikios-build.log
           if-no-files-found: error
-          retention-days: ${{ inputs.retention_days }}
+          retention-days: ${{ env.RETENTION_DAYS }}
 
-      - name: Buat GitHub prerelease beta (opsional)
-        if: success() && inputs.publish_release
+      - name: Buat GitHub prerelease beta
+        if: success() && env.PUBLISH_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag }}
-          name: KikiOS ${{ inputs.release_tag }} — Tiger Shark Cyan (Beta)
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: KikiOS ${{ env.RELEASE_TAG }} — Wayland Edition (Beta)
           target_commitish: ${{ github.sha }}
           prerelease: true
           draft: false
           make_latest: false
+          body_path: output/release-body.md
           files: output/release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: true
-          body: |
-            ## KikiOS ${{ inputs.release_tag }} — Tiger Shark Cyan
-
-            This is an opt-in **prerelease beta** for evaluation only. KikiOS is under active development and is not a stable release.
-
-            ### What this release is for
-            - Initial live-boot testing
-            - Desktop and hardware compatibility checks
-            - Installer testing where Calamares is available
-            - Collecting feedback before the next beta validation stage
-
-            ### Important
-            - This is a **prerelease beta** intended for testing, not a stable release.
-            - A stable public release is intentionally not created by this workflow.
-            - Back up important data before testing installation.
-            - Hardware compatibility and installation behavior may vary.
-            - Please report bugs and include your hardware details and steps to reproduce the issue.
-
-            ### Build asset
-            - ISO: ${{ env.ISO_FILE_NAME }}
-            - Size: ${{ env.ISO_SIZE_BYTES }} bytes
-            - Built from commit: ${{ github.sha }}
-
-            ### Reassemble the ISO
-            Download every `*.part-*` asset into the same directory, then run:
-            ```bash
-            cat ${{ env.ISO_FILE_NAME }}.part-* > ${{ env.ISO_FILE_NAME }}
-            sha256sum -c ${{ env.ISO_FILE_NAME }}.sha256
-            ```
 
       # Public mirror upload is separately opt-in and never runs for a normal test build.
       - name: Upload ISO dan checksum ke SourceForge
-        if: success() && inputs.publish_release && inputs.publish_sourceforge
+        if: success() && env.PUBLISH_RELEASE == 'true' && env.PUBLISH_SOURCEFORGE == 'true'
         env:
           SOURCEFORGE_SSH_KEY: ${{ secrets.SOURCEFORGE_SSH_KEY }}
         run: |
@@ -243,8 +283,6 @@ jobs:
           printf '%s\n' "$SOURCEFORGE_SSH_KEY" > "$key_file"
           chmod 600 "$key_file"
 
-          # Pin the SourceForge FRS ED25519 host key using its published
-          # SHA256 fingerprint; do not trust an unverified ssh-keyscan result.
           ssh-keyscan -T 15 -t ed25519 frs.sourceforge.net 2>/dev/null > "$known_hosts"
           expected_fingerprint="SHA256:209BDmH3jsRyO9UeGPPgLWPSegKmYCBIya0nR/AWWCY"
           if ! ssh-keygen -lf "$known_hosts" -E sha256 | grep -Fq "$expected_fingerprint"; then

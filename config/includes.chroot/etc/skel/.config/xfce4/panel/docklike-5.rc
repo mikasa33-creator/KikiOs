@@ -1,7 +1,6 @@
-# KikiOS Tiger Shark Cyan — per-instance defaults for Docklike Taskbar (plugin-5).
-# Keep window previews disabled to avoid unnecessary thumbnail work and memory use.
+# KikiOS Docklike Taskbar — pinned core apps inside the single top island bar.
 showPreviews=false
 indicatorColor=rgb(50,230,242)
-inactiveColor=rgb(141,185,196)
-dockSize=48
+inactiveColor=rgb(141,152,186)
+dockSize=34
 pinned=/usr/share/applications/thunar.desktop;/usr/share/applications/xfce4-terminal.desktop;/usr/share/applications/org.xfce.mousepad.desktop;/usr/share/applications/org.xfce.ristretto.desktop;

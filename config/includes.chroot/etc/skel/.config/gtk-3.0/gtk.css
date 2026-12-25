@@ -1,60 +1,108 @@
-/* KikiOS Tiger Shark Cyan — XFCE desktop & Docklike accents. */
+/* KikiOS Midnight Indigo + Cyan/Violet — clean native GTK3 desktop styling. */
 
 .xfce4-panel {
-  background-color: rgba(5, 19, 29, 0.94);
-  color: #eafbff;
-  border-bottom: 1px solid rgba(50, 230, 242, 0.28);
+  background-color: rgba(11, 14, 26, 0.88);
+  color: #f1f5ff;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 255, 0.16);
+  margin: 4px 6px 0 6px;
+}
+
+.xfce4-panel button {
+  border-radius: 8px;
+  color: #e2e8f8;
+  transition: background-color 140ms ease;
+}
+
+.xfce4-panel button:hover {
+  background-color: rgba(148, 163, 255, 0.14);
 }
 
 #whiskermenu-button {
-  color: #55eaf2;
-  font-weight: 700;
-  padding: 0 10px;
+  padding: 2px 8px;
+  border-radius: 8px;
 }
 
 #whiskermenu-button:hover,
 #whiskermenu-button:checked {
-  background-color: rgba(50, 230, 242, 0.16);
+  background-color: rgba(56, 189, 248, 0.16);
 }
 
 #whiskermenu-window {
-  background-color: #071923;
-  color: #eafbff;
-  border: 1px solid rgba(50, 230, 242, 0.35);
+  background-color: #0e1222;
+  color: #f1f5ff;
+  border: 1px solid rgba(148, 163, 255, 0.22);
+  border-radius: 12px;
 }
 
 #whiskermenu-window entry {
-  background-color: #0c2633;
-  color: #eafbff;
-  border: 1px solid rgba(50, 230, 242, 0.32);
+  background-color: #161b31;
+  color: #f1f5ff;
+  border: 1px solid rgba(148, 163, 255, 0.22);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+#whiskermenu-window entry:focus {
+  border-color: #38bdf8;
 }
 
 #whiskermenu-window treeview:selected,
 #whiskermenu-window iconview:selected {
-  background-color: rgba(50, 230, 242, 0.24);
+  background-color: rgba(168, 85, 247, 0.26);
   color: #ffffff;
-}
-
-.xfce4-panel.background button:hover {
-  background-color: rgba(50, 230, 242, 0.14);
-}
-
-#docklike-plugin button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 5px;
   border-radius: 6px;
 }
 
+#pager-3 button {
+  padding: 2px 8px;
+  margin: 4px 2px;
+  border-radius: 6px;
+  color: #8d98ba;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#pager-3 button:checked {
+  background-color: rgba(56, 189, 248, 0.20);
+  color: #f1f5ff;
+  border-bottom: 2px solid #32e6f2;
+}
+
+#docklike-plugin button {
+  min-height: 32px;
+  min-width: 36px;
+  padding: 2px 4px;
+  margin: 2px 2px;
+  border-radius: 8px;
+}
+
 #docklike-plugin .active_group {
-  background-color: rgba(50, 230, 242, 0.18);
+  background-color: rgba(56, 189, 248, 0.16);
   border-bottom: 2px solid #32e6f2;
 }
 
 #docklike-plugin .open_group {
-  background-color: rgba(50, 230, 242, 0.07);
+  background-color: rgba(148, 163, 255, 0.08);
+  border-bottom: 2px solid rgba(168, 85, 247, 0.55);
 }
 
 #docklike-plugin .hover_group {
-  background-color: rgba(50, 230, 242, 0.22);
+  background-color: rgba(148, 163, 255, 0.18);
+}
+
+#clock-button {
+  font-weight: 600;
+  padding: 0 8px;
+  color: #f1f5ff;
+}
+
+#xfce4-power-manager-plugin button,
+#pulseaudio-button {
+  padding: 0 6px;
+}
+
+#actions-button {
+  padding: 0 6px;
+  color: #c7d2fe;
 }

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Ganti Layout Desktop (Dock / Panel)
+Comment=Beralih antara Mode Dock (ala Bayu) dan Mode Panel di KikiOS Wayland
+Exec=/usr/local/bin/kikios-layout-switch toggle
+Icon=preferences-desktop
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+OnlyShowIn=labwc;wlroots;

@@ -1,6 +1,6 @@
 button-icon=/usr/share/pixmaps/kikios-logo.png
 button-title=KikiOS
-show-button-title=true
+show-button-title=false
 show-button-icon=true
 launcher-show-name=true
 launcher-show-description=false
@@ -18,6 +18,6 @@ position-search-alternate=true
 position-commands-alternate=true
 position-categories-alternate=true
 stay-on-focus-out=false
-menu-width=470
-menu-height=540
-menu-opacity=96
+menu-width=430
+menu-height=510
+menu-opacity=95

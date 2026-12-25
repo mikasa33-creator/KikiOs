@@ -71,15 +71,15 @@ jobs:
               for item in panel.findall("./property[@name='plugins']/property")
           }
           if plugin_map.get("plugin-1") != "whiskermenu":
-              raise SystemExit("KikiOS top panel must start with the Whisker Menu")
+              raise SystemExit("KikiOS panel must start with the Whisker Menu")
           if plugin_map.get("plugin-5") != "docklike":
-              raise SystemExit("KikiOS bottom dock must use Docklike Taskbar")
+              raise SystemExit("KikiOS panel must include Docklike Taskbar")
           panel_ids = {
               item.get("value")
-              for item in panel.findall("./property[@name='panels']/property[@name='panel-2']/property[@name='plugin-ids']/value")
+              for item in panel.findall("./property[@name='panels']/property[@name='panel-1']/property[@name='plugin-ids']/value")
           }
           if "5" not in panel_ids:
-              raise SystemExit("Docklike plugin is not attached to the bottom panel")
+              raise SystemExit("Docklike plugin is not attached to the panel")
 
           xfce_home = Path("config/includes.chroot/etc/skel/.config/xfce4")
           whisker = (xfce_home / "panel/whiskermenu-1.rc").read_text()
@@ -117,7 +117,7 @@ jobs:
           grep -Fq 'Plymouth.SetRefreshFunction' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
           test -s config/includes.chroot/usr/share/plymouth/themes/kikios/shark.svg
           grep -Fq 'shark = Sprite(Image("shark.png")' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
-          grep -Fq 'shark.SetPosition(shark_x, shark_y, 20)' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
+          grep -Fq 'shark.SetPosition(logo_base_x, logo_base_y' config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script
           grep -Fq 'lsinitramfs' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'usr/share/plymouth/themes/kikios/shark.png' config/hooks/live/0200-kikios-plymouth.hook.chroot
           grep -Fq 'TIGER SHARK' config/bootloaders/grub-pc/live-theme/theme.txt
@@ -174,16 +174,15 @@ jobs:
           grep -Fq 'scripts/iso-volume-id.sh' auto/config
           grep -Fq 'default: false' .github/workflows/build-kikios.yml
           grep -Fq 'prerelease: true' .github/workflows/build-kikios.yml
-          grep -Fq 'inputs.publish_release && inputs.publish_sourceforge' .github/workflows/build-kikios.yml
+          grep -Fq "env.PUBLISH_RELEASE == 'true' && env.PUBLISH_SOURCEFORGE == 'true'" .github/workflows/build-kikios.yml
           grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' scripts/stage-sharkplay.sh
           grep -Fq 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
           test -s config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
-          grep -Fq 'TIGER SHARK' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'minimum_width = 270' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'maximum_width = 270' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'update_interval = 3.0' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'cpugraph 28,238' config/includes.chroot/etc/kikios/conky.conf
-          grep -Fq 'memgraph 24,238' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'minimum_width = 168' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'maximum_width = 168' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'update_interval = 2.5' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'cpubar 3,148' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'membar 3,148' config/includes.chroot/etc/kikios/conky.conf
           test -s docs/KIKIOS-DESKTOP-STRUCTURE.svg
           python -c "import xml.etree.ElementTree as ET; ET.parse('docs/KIKIOS-DESKTOP-STRUCTURE.svg')"
           grep -Fq '/usr/share/pixmaps/kikios-logo.png' docs/KIKIOS-DESKTOP-STRUCTURE.svg
@@ -219,8 +218,45 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
           sh -n config/includes.chroot/usr/local/bin/fastfetch
+          sh -n config/includes.chroot/usr/local/bin/kikios-wayland-session
+          sh -n config/includes.chroot/usr/local/bin/kikios-layout-switch
+          sh -n config/includes.chroot/etc/skel/.config/labwc/autostart
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
           sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
+          sh -n config/hooks/live/0300-kikios-branding.hook.chroot
+      - name: Validate KikiOS Wayland desktop configs
+        run: |
+          python - <<'PY'
+          import json, xml.etree.ElementTree as ET
+          for xml_path in (
+              "config/includes.chroot/etc/skel/.config/labwc/rc.xml",
+              "config/includes.chroot/etc/skel/.config/labwc/menu.xml",
+          ):
+              ET.parse(xml_path)
+          for json_path in (
+              "config/includes.chroot/etc/skel/.config/waybar/config-dock.jsonc",
+              "config/includes.chroot/etc/skel/.config/waybar/config-panel.jsonc",
+          ):
+              with open(json_path, encoding="utf-8") as fh:
+                  json.load(fh)
+          raw = open("config/includes.chroot/etc/skel/.config/wlogout/layout", encoding="utf-8").read()
+          dec, pos = json.JSONDecoder(), 0
+          while pos < len(raw):
+              while pos < len(raw) and raw[pos].isspace():
+                  pos += 1
+              if pos >= len(raw):
+                  break
+              _, pos = dec.raw_decode(raw, pos)
+          print("Valid KikiOS Wayland desktop configs")
+          PY
+          test -s config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.desktop
+          test -s config/includes.chroot/etc/skel/.config/fuzzel/fuzzel.ini
+          test -s config/includes.chroot/etc/skel/.config/mako/config
+          test -s config/includes.chroot/etc/skel/.config/foot/foot.ini
+          grep -Fqx 'labwc' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'waybar' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'fuzzel' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'xwayland' config/package-lists/kiki-desktop.list.chroot
       - name: Validate ISO volume identity
         run: sh scripts/test-iso-volume-id.sh
       - name: Validate package inventory generator
@@ -233,3 +269,6 @@ jobs:
           test -x config/includes.chroot/usr/local/bin/kiki-gpu-setup
           test -x config/includes.chroot/usr/local/bin/fastfetch
           test -x config/includes.chroot/usr/local/bin/kikifetch
+          test -x config/includes.chroot/usr/local/bin/kikios-wayland-session
+          test -x config/includes.chroot/usr/local/bin/kikios-layout-switch
+          test -x config/includes.chroot/etc/skel/.config/labwc/autostart

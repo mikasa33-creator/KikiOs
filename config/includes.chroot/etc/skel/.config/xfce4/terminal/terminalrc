@@ -1,12 +1,12 @@
 [Configuration]
-ColorForeground=#eafbff
-ColorBackground=#071923
-ColorCursor=#32e6f2
-ColorSelection=#0e4b60
+ColorForeground=#f1f5ff
+ColorBackground=#0b0e1a
+ColorCursor=#38bdf8
+ColorSelection=#2d2459
 ColorSelectionUseDefault=FALSE
 ColorBold=#ffffff
 ColorBoldUseDefault=FALSE
-ColorPalette=#071923;#ff5a65;#3de6b0;#f5c96b;#35a6ff;#a57dff;#32e6f2;#cfe9f0;#24414f;#ff8089;#6ef2c7;#ffdf8f;#6ec2ff;#c6a8ff;#7df2f9;#ffffff
+ColorPalette=#0b0e1a;#f87171;#4ade80;#fbbf24;#60a5fa;#a855f7;#38bdf8;#dce4f7;#475569;#fca5a5;#86efac;#fde68a;#93c5fd;#c084fc;#7dd3fc;#ffffff
 BackgroundMode=TERMINAL_BACKGROUND_TRANSPARENT
 BackgroundDarkness=0.92
 FontName=DejaVu Sans Mono 10

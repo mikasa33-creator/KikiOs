@@ -6,6 +6,6 @@
     <property name="title_font" type="string" value="Noto Sans Bold 9"/>
     <property name="button_layout" type="string" value="O|HMC"/>
     <property name="use_compositing" type="bool" value="true"/>
-    <property name="workspace_count" type="int" value="2"/>
+    <property name="workspace_count" type="int" value="4"/>
   </property>
 </channel>

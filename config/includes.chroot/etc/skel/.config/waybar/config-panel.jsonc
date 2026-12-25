@@ -1,0 +1,102 @@
+{
+  "name": "panel",
+  "layer": "top",
+  "position": "bottom",
+  "exclusive": true,
+  "height": 44,
+  "margin-bottom": 8,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 6,
+  "modules-left": [
+    "image#logo",
+    "custom/start",
+    "wlr/taskbar"
+  ],
+  "modules-right": [
+    "custom/layout",
+    "tray",
+    "pulseaudio",
+    "backlight",
+    "battery",
+    "network",
+    "clock",
+    "custom/power"
+  ],
+  "image#logo": {
+    "path": "/usr/share/pixmaps/kikios-logo.png",
+    "size": 22,
+    "on-click": "fuzzel",
+    "tooltip": false
+  },
+  "custom/start": {
+    "format": "KikiOS",
+    "on-click": "fuzzel",
+    "tooltip": true,
+    "tooltip-format": "Buka menu aplikasi (Super+Space)"
+  },
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 22,
+    "icon-theme": "Papirus-Dark",
+    "spacing": 4,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close",
+    "ignore-list": ["waybar", "fuzzel", "wlogout"]
+  },
+  "custom/layout": {
+    "format": "\uf0db  Panel",
+    "on-click": "/usr/local/bin/kikios-layout-switch dock",
+    "tooltip": true,
+    "tooltip-format": "Ganti ke Mode Dock (Super+L)"
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "\uf026  Mute",
+    "format-icons": {
+      "default": ["\uf027", "\uf028"]
+    },
+    "on-click": "pavucontrol",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "scroll-step": 5
+  },
+  "backlight": {
+    "format": "\uf185  {percent}%",
+    "on-scroll-up": "brightnessctl set +5%",
+    "on-scroll-down": "brightnessctl set 5%-"
+  },
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{icon}  {capacity}%",
+    "format-charging": "\uf0e7  {capacity}%",
+    "format-plugged": "\uf0e7  {capacity}%",
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
+  },
+  "network": {
+    "format-wifi": "\uf1eb",
+    "format-ethernet": "\uf0e8",
+    "format-disconnected": "Offline",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname}: {ipaddr}",
+    "tooltip-format-disconnected": "Tidak terhubung",
+    "on-click": "nm-connection-editor"
+  },
+  "clock": {
+    "format": "{:%H:%M\n%d/%m}",
+    "tooltip-format": "{:%A, %d %B %Y}"
+  },
+  "custom/power": {
+    "format": "\uf011",
+    "on-click": "wlogout -b 5 -c 16 -r 16",
+    "tooltip": true,
+    "tooltip-format": "Menu Power (Super+Esc)"
+  }
+}

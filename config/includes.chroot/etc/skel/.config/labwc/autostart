@@ -1,0 +1,39 @@
+#!/bin/sh
+# KikiOS Wayland (Labwc) autostart — clean, lightweight, fast in QEMU & Intel HD 4000.
+
+# Wallpaper (native Wayland layer-shell)
+if [ -s /usr/share/backgrounds/kikios/kikios-default.png ] && command -v swaybg >/dev/null 2>&1; then
+  swaybg -m fill -i /usr/share/backgrounds/kikios/kikios-default.png >/dev/null 2>&1 &
+fi
+
+# Notifications
+if command -v mako >/dev/null 2>&1; then
+  mako >/dev/null 2>&1 &
+fi
+
+# PolicyKit authentication agent (needed for Calamares / pkexec)
+for agent in \
+  /usr/libexec/polkit-mate-authentication-agent-1 \
+  /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1; do
+  if [ -x "$agent" ]; then
+    "$agent" >/dev/null 2>&1 &
+    break
+  fi
+done
+
+# Network tray icon (shows inside Waybar tray)
+if command -v nm-applet >/dev/null 2>&1; then
+  nm-applet --indicator >/dev/null 2>&1 &
+fi
+
+# Power manager (laptop battery & lid events)
+if command -v xfce4-power-manager >/dev/null 2>&1; then
+  xfce4-power-manager >/dev/null 2>&1 &
+fi
+
+# Launch active Bayu-style Waybar layout (defaults to "dock", switchable live to "panel")
+if [ -x /usr/local/bin/kikios-layout-switch ]; then
+  /usr/local/bin/kikios-layout-switch apply >/dev/null 2>&1 &
+elif command -v waybar >/dev/null 2>&1; then
+  waybar >/dev/null 2>&1 &
+fi

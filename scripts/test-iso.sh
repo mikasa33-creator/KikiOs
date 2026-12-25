@@ -132,6 +132,12 @@ require_rootfs_path "etc/calamares/settings.conf"
 require_rootfs_path "usr/share/applications/calamares-install-debian.desktop"
 require_rootfs_path "usr/local/bin/kiki-game-assistant"
 require_rootfs_path "usr/share/kikios/sharkplay/lib/kiki_game_assistant/__main__.py"
+require_rootfs_path "usr/share/wayland-sessions/kikios-wayland.desktop"
+require_rootfs_path "usr/local/bin/kikios-wayland-session"
+require_rootfs_path "usr/local/bin/kikios-layout-switch"
+require_rootfs_path "etc/skel/.config/labwc/rc.xml"
+require_rootfs_path "etc/skel/.config/waybar/config-dock.jsonc"
+require_rootfs_path "etc/skel/.config/waybar/config-panel.jsonc"
 
 echo
 echo "PASS: ISO has BIOS and UEFI boot entries, a valid Linux kernel, a non-empty initrd, a readable SquashFS root, and the required KikiOS desktop/installer payloads."

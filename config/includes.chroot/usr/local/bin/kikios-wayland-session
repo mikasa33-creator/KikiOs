@@ -1,0 +1,60 @@
+#!/bin/sh
+# KikiOS Wayland session launcher (Labwc + Waybar)
+# Works cleanly on both Intel HD 4000 bare-metal and QEMU virtual GPUs.
+set -eu
+
+export DESKTOP_SESSION="kikios-wayland"
+export XDG_SESSION_TYPE="wayland"
+export XDG_CURRENT_DESKTOP="labwc:wlroots"
+export XDG_SESSION_DESKTOP="labwc"
+
+# Wayland app defaults (Firefox/Brave/Electron/Qt/GTK/SDL)
+export MOZ_ENABLE_WAYLAND=1
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export GDK_BACKEND="wayland,x11,*"
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME="qt6ct"
+export QT_WAYLAND_DISABLE_WINDOWDECORATION=0
+export SDL_VIDEODRIVER="wayland,x11"
+export _JAVA_AWT_WM_NONREPARENTING=1
+
+# Theme & cursor consistency
+export GTK_THEME="Arc-Dark"
+if [ -d /usr/share/icons/Bibata-Modern-Ice ]; then
+  export XCURSOR_THEME="Bibata-Modern-Ice"
+else
+  export XCURSOR_THEME="Adwaita"
+fi
+export XCURSOR_SIZE=24
+
+# Safe VM/QEMU fallback so cursor is visible and wlroots never aborts without GPU render node.
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+  export WLR_RENDERER_ALLOW_SOFTWARE=1
+  export WLR_NO_HARDWARE_CURSORS=1
+elif command -v systemd-detect-virt >/dev/null 2>&1; then
+  virt="$(systemd-detect-virt --vm 2>/dev/null || true)"
+  case "$virt" in
+    qemu|kvm|vmware|oracle|bochs)
+      export WLR_NO_HARDWARE_CURSORS=1
+      export WLR_RENDERER_ALLOW_SOFTWARE=1
+      ;;
+  esac
+fi
+
+# Seed user configs from /etc/xdg if missing (e.g., existing live home dir).
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+mkdir -p "$CONFIG_HOME"
+for dir in labwc waybar fuzzel mako wlogout foot gtk-3.0 gtk-4.0 qt6ct; do
+  if [ ! -d "${CONFIG_HOME}/${dir}" ] && [ -d "/etc/xdg/${dir}" ]; then
+    cp -a "/etc/xdg/${dir}" "${CONFIG_HOME}/${dir}"
+  fi
+done
+
+if [ -f "${CONFIG_HOME}/labwc/autostart" ]; then
+  chmod 0755 "${CONFIG_HOME}/labwc/autostart" 2>/dev/null || true
+fi
+
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-run-session >/dev/null 2>&1; then
+  exec dbus-run-session -- labwc
+fi
+exec labwc

@@ -33,16 +33,26 @@ set_channel xsettings /Net/ThemeName string Arc-Dark
 if [ -d /usr/share/icons/Papirus-Dark ]; then
   set_channel xsettings /Net/IconThemeName string Papirus-Dark
 fi
-set_channel xsettings /Gtk/FontName string "Noto Sans 10"
+if fc-list : family 2>/dev/null | grep -Fqx "Inter"; then
+  set_channel xsettings /Gtk/FontName string "Inter 10"
+else
+  set_channel xsettings /Gtk/FontName string "Noto Sans 10"
+fi
+if [ -d /usr/share/icons/Bibata-Modern-Ice ]; then
+  set_channel xsettings /Gtk/CursorThemeName string Bibata-Modern-Ice
+fi
 set_channel xsettings /Gtk/MonospaceFontName string "DejaVu Sans Mono 10"
-if [ "${DESKTOP_SESSION:-}" = "kikios-abyssal" ]; then
-  set_channel xfwm4 /general/theme string KikiOS-Abyssal
+set_channel xfwm4 /general/theme string Arc-Dark
+set_channel xfwm4 /general/title_alignment string left
+set_channel xfwm4 /general/workspace_count int 4
+if [ "${DESKTOP_SESSION:-}" = "kikios-minimal" ]; then
   set_channel xfce4-desktop /desktop-icons/style int 0
 else
-  set_channel xfwm4 /general/theme string Arc-Dark
   set_channel xfce4-desktop /desktop-icons/style int 2
 fi
-set_channel xfwm4 /general/title_alignment string left
+set_channel xfce4-keyboard-shortcuts "/commands/custom/<Alt>space" string "/usr/local/bin/kikishell-hub"
+set_channel xfce4-keyboard-shortcuts "/commands/custom/<Super>space" string "/usr/local/bin/kikishell-hub"
+set_channel xfce4-keyboard-shortcuts "/commands/custom/<Super>g" string "kiki-game-assistant"
 
 # Update every backdrop image property XFCE has created for connected monitors
 # and workspaces, then explicitly create defaults for connected outputs and monitor0.

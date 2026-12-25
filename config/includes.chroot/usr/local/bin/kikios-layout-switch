@@ -1,0 +1,85 @@
+#!/bin/sh
+# Live layout switcher for KikiOS Wayland (inspired by Bayu IGOS):
+#   kikios-layout-switch dock    -> Top bar + floating bottom dock
+#   kikios-layout-switch panel   -> Single floating bottom panel
+#   kikios-layout-switch toggle  -> Switch between dock and panel
+#   kikios-layout-switch apply   -> Launch currently saved layout (default: dock)
+set -eu
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="${CONFIG_HOME}/kikios"
+STATE_FILE="${STATE_DIR}/layout"
+WAYBAR_DIR="${CONFIG_HOME}/waybar"
+SYS_WAYBAR_DIR="/etc/xdg/waybar"
+
+mkdir -p "$STATE_DIR"
+
+current_layout() {
+  if [ -f "$STATE_FILE" ]; then
+    val="$(cat "$STATE_FILE" 2>/dev/null || true)"
+    case "$val" in
+      dock|panel) echo "$val"; return ;;
+    esac
+  fi
+  echo "dock"
+}
+
+action="${1:-apply}"
+case "$action" in
+  dock|panel)
+    target="$action"
+    ;;
+  toggle)
+    if [ "$(current_layout)" = "dock" ]; then
+      target="panel"
+    else
+      target="dock"
+    fi
+    ;;
+  apply)
+    target="$(current_layout)"
+    ;;
+  *)
+    echo "Usage: $0 {dock|panel|toggle|apply}" >&2
+    exit 1
+    ;;
+esac
+
+printf '%s\n' "$target" > "$STATE_FILE"
+
+if [ -f "${WAYBAR_DIR}/config-${target}.jsonc" ]; then
+  CFG="${WAYBAR_DIR}/config-${target}.jsonc"
+  CSS="${WAYBAR_DIR}/style-${target}.css"
+else
+  CFG="${SYS_WAYBAR_DIR}/config-${target}.jsonc"
+  CSS="${SYS_WAYBAR_DIR}/style-${target}.css"
+fi
+
+if ! command -v waybar >/dev/null 2>&1; then
+  exit 0
+fi
+
+if [ ! -s "$CFG" ] || [ ! -s "$CSS" ]; then
+  echo "Waybar layout files missing for mode: $target" >&2
+  exit 1
+fi
+
+# Stop any running waybar instance cleanly before launching the new layout.
+if pgrep -x waybar >/dev/null 2>&1; then
+  pkill -x waybar >/dev/null 2>&1 || true
+  attempt=0
+  while pgrep -x waybar >/dev/null 2>&1 && [ "$attempt" -lt 20 ]; do
+    sleep 0.1
+    attempt=$((attempt + 1))
+  done
+fi
+
+nohup waybar -c "$CFG" -s "$CSS" >/dev/null 2>&1 &
+
+if [ "$action" != "apply" ] && command -v notify-send >/dev/null 2>&1; then
+  if [ "$target" = "dock" ]; then
+    notify-send -t 2000 "KikiOS Layout" "Mode Dock aktif (Top bar + Dock bawah)"
+  else
+    notify-send -t 2000 "KikiOS Layout" "Mode Panel aktif (Panel bawah tunggal)"
+  fi
+fi

@@ -30,6 +30,20 @@ if [ -d /etc/skel/.config/xfce4/panel ]; then
   chmod 0644 /etc/xdg/xfce4/panel/*.rc
 fi
 
+# Mirror KikiOS Wayland desktop configs from /etc/skel/.config to /etc/xdg.
+for cfgdir in labwc waybar fuzzel mako wlogout foot gtk-3.0 gtk-4.0 qt6ct; do
+  if [ -d "/etc/skel/.config/${cfgdir}" ]; then
+    rm -rf "/etc/xdg/${cfgdir}"
+    cp -a "/etc/skel/.config/${cfgdir}" "/etc/xdg/${cfgdir}"
+  fi
+done
+if [ -f /etc/skel/.config/labwc/autostart ]; then
+  chmod 0755 /etc/skel/.config/labwc/autostart
+fi
+if [ -f /etc/xdg/labwc/autostart ]; then
+  chmod 0755 /etc/xdg/labwc/autostart
+fi
+
 # 3. Override Debian desktop-base wallpaper alternatives with KikiOS default artwork.
 WALLPAPER="/usr/share/backgrounds/kikios/kikios-default.png"
 if [ -s "$WALLPAPER" ] && command -v update-alternatives >/dev/null 2>&1; then

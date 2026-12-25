@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+
+  <core>
+    <gap>8</gap>
+    <adaptiveSync>no</adaptiveSync>
+    <allowTearing>no</allowTearing>
+    <autoEnableOutputs>yes</autoEnableOutputs>
+    <reuseOutputMode>yes</reuseOutputMode>
+  </core>
+
+  <placement>
+    <policy>automatic</policy>
+  </placement>
+
+  <theme>
+    <name>Arc-Dark</name>
+    <cornerRadius>10</cornerRadius>
+    <keepBorder>yes</keepBorder>
+    <maximizedDecoration>titlebar</maximizedDecoration>
+    <dropShadows>yes</dropShadows>
+    <dropShadowsOnTiled>no</dropShadowsOnTiled>
+    <titlebar>
+      <layout>icon:iconify,max,close</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <font place="ActiveWindow">
+      <name>Inter</name>
+      <size>10</size>
+      <weight>medium</weight>
+    </font>
+    <font place="InactiveWindow">
+      <name>Inter</name>
+      <size>10</size>
+      <weight>normal</weight>
+    </font>
+    <font place="MenuHeader">
+      <name>Inter</name>
+      <size>10</size>
+      <weight>bold</weight>
+    </font>
+    <font place="MenuItem">
+      <name>Inter</name>
+      <size>10</size>
+      <weight>normal</weight>
+    </font>
+    <font place="OnScreenDisplay">
+      <name>Inter</name>
+      <size>10</size>
+      <weight>medium</weight>
+    </font>
+  </theme>
+
+  <desktops number="4">
+    <popupTime>900</popupTime>
+    <names>
+      <name>Main</name>
+      <name>Code</name>
+      <name>Games</name>
+      <name>Web</name>
+    </names>
+  </desktops>
+
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+
+  <snapping>
+    <range>12</range>
+    <topMaximize>yes</topMaximize>
+    <notifyClient>always</notifyClient>
+    <overlay enabled="yes">
+      <delay inner="250" outer="250" />
+    </overlay>
+  </snapping>
+
+  <resistance>
+    <screenEdgeStrength>20</screenEdgeStrength>
+    <windowEdgeStrength>20</windowEdgeStrength>
+    <unSnapThreshold>20</unSnapThreshold>
+    <unMaximizeThreshold>120</unMaximizeThreshold>
+  </resistance>
+
+  <windowSwitcher preview="yes" outlines="yes" unshade="yes">
+    <osd show="yes" style="classic" output="all" thumbnailLabelFormat="%T" />
+    <fields>
+      <field content="icon" width="8%" />
+      <field content="desktop_entry_name" width="28%" />
+      <field content="title" width="64%" />
+    </fields>
+  </windowSwitcher>
+
+  <libinput>
+    <device category="touchpad">
+      <naturalScroll>yes</naturalScroll>
+      <tap>yes</tap>
+      <tapButtonMap>lrm</tapButtonMap>
+      <middleEmulation>yes</middleEmulation>
+    </device>
+  </libinput>
+
+  <keyboard>
+    <default />
+    <repeatRate>30</repeatRate>
+    <repeatDelay>400</repeatDelay>
+
+    <!-- App Launcher (Bayu/PikaOS style) -->
+    <keybind key="W-space">
+      <action name="Execute" command="fuzzel" />
+    </keybind>
+    <keybind key="A-space">
+      <action name="Execute" command="fuzzel" />
+    </keybind>
+
+    <!-- Core Shortcuts -->
+    <keybind key="W-Return">
+      <action name="Execute" command="foot" />
+    </keybind>
+    <keybind key="C-A-t">
+      <action name="Execute" command="foot" />
+    </keybind>
+    <keybind key="W-e">
+      <action name="Execute" command="thunar" />
+    </keybind>
+    <keybind key="W-b">
+      <action name="Execute" command="/bin/sh -c 'command -v brave-browser &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec brave-browser || exec x-www-browser'" />
+    </keybind>
+    <keybind key="W-g">
+      <action name="Execute" command="kiki-game-assistant" />
+    </keybind>
+
+    <!-- Bayu-style live layout toggle: Dock <-> Panel -->
+    <keybind key="W-l">
+      <action name="Execute" command="/usr/local/bin/kikios-layout-switch toggle" />
+    </keybind>
+
+    <!-- Power Menu -->
+    <keybind key="W-Escape">
+      <action name="Execute" command="wlogout -b 5 -c 16 -r 16" />
+    </keybind>
+    <keybind key="C-A-Delete">
+      <action name="Execute" command="wlogout -b 5 -c 16 -r 16" />
+    </keybind>
+
+    <!-- Screenshots -->
+    <keybind key="Print">
+      <action name="Execute" command="/bin/sh -c 'mkdir -p ~/Pictures &amp;&amp; f=~/Pictures/KikiOS-$(date +%Y%m%d-%H%M%S).png &amp;&amp; grim &quot;$f&quot; &amp;&amp; wl-copy &lt; &quot;$f&quot; &amp;&amp; notify-send -i camera-photo &quot;Screenshot disimpan&quot; &quot;$f&quot;'" />
+    </keybind>
+    <keybind key="W-S-s">
+      <action name="Execute" command="/bin/sh -c 'mkdir -p ~/Pictures &amp;&amp; f=~/Pictures/KikiOS-$(date +%Y%m%d-%H%M%S).png &amp;&amp; geom=$(slurp) || exit 0; grim -g &quot;$geom&quot; &quot;$f&quot; &amp;&amp; wl-copy &lt; &quot;$f&quot; &amp;&amp; notify-send -i camera-photo &quot;Screenshot area disalin&quot; &quot;$f&quot;'" />
+    </keybind>
+
+    <!-- Window Management -->
+    <keybind key="W-q">
+      <action name="Close" />
+    </keybind>
+    <keybind key="A-F4">
+      <action name="Close" />
+    </keybind>
+    <keybind key="W-f">
+      <action name="ToggleFullscreen" />
+    </keybind>
+    <keybind key="W-m">
+      <action name="Iconify" />
+    </keybind>
+    <keybind key="W-Up">
+      <action name="ToggleMaximize" />
+    </keybind>
+    <keybind key="W-Down">
+      <action name="Unmaximize" />
+    </keybind>
+    <keybind key="W-Left">
+      <action name="SnapToEdge" direction="left" />
+    </keybind>
+    <keybind key="W-Right">
+      <action name="SnapToEdge" direction="right" />
+    </keybind>
+    <keybind key="A-Tab">
+      <action name="NextWindow" />
+    </keybind>
+    <keybind key="A-S-Tab">
+      <action name="PreviousWindow" />
+    </keybind>
+    <keybind key="W-d">
+      <action name="ToggleShowDesktop" />
+    </keybind>
+
+    <!-- Workspaces -->
+    <keybind key="W-1"><action name="GoToDesktop" to="1" /></keybind>
+    <keybind key="W-2"><action name="GoToDesktop" to="2" /></keybind>
+    <keybind key="W-3"><action name="GoToDesktop" to="3" /></keybind>
+    <keybind key="W-4"><action name="GoToDesktop" to="4" /></keybind>
+    <keybind key="W-S-1"><action name="SendToDesktop" to="1" follow="yes" /></keybind>
+    <keybind key="W-S-2"><action name="SendToDesktop" to="2" follow="yes" /></keybind>
+    <keybind key="W-S-3"><action name="SendToDesktop" to="3" follow="yes" /></keybind>
+    <keybind key="W-S-4"><action name="SendToDesktop" to="4" follow="yes" /></keybind>
+    <keybind key="C-A-Left"><action name="GoToDesktop" to="left" wrap="yes" /></keybind>
+    <keybind key="C-A-Right"><action name="GoToDesktop" to="right" wrap="yes" /></keybind>
+
+    <!-- Volume / Brightness / Media -->
+    <keybind key="XF86AudioRaiseVolume">
+      <action name="Execute" command="pactl set-sink-volume @DEFAULT_SINK@ +5%" />
+    </keybind>
+    <keybind key="XF86AudioLowerVolume">
+      <action name="Execute" command="pactl set-sink-volume @DEFAULT_SINK@ -5%" />
+    </keybind>
+    <keybind key="XF86AudioMute">
+      <action name="Execute" command="pactl set-sink-mute @DEFAULT_SINK@ toggle" />
+    </keybind>
+    <keybind key="XF86AudioMicMute">
+      <action name="Execute" command="pactl set-source-mute @DEFAULT_SOURCE@ toggle" />
+    </keybind>
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute" command="brightnessctl set +10%" />
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="brightnessctl set 10%-" />
+    </keybind>
+    <keybind key="XF86AudioPlay">
+      <action name="Execute" command="playerctl play-pause" />
+    </keybind>
+    <keybind key="XF86AudioNext">
+      <action name="Execute" command="playerctl next" />
+    </keybind>
+    <keybind key="XF86AudioPrev">
+      <action name="Execute" command="playerctl previous" />
+    </keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+    <context name="Root">
+      <mousebind button="Right" action="Press">
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
+      <mousebind button="Middle" action="Press">
+        <action name="ShowMenu" menu="client-list-combined-menu" />
+      </mousebind>
+    </context>
+  </mouse>
+
+  <windowRules>
+    <windowRule identifier="pavucontrol" title="*">
+      <action name="Center" />
+    </windowRule>
+    <windowRule identifier="calamares*" title="*">
+      <action name="Center" />
+    </windowRule>
+  </windowRules>
+
+</labwc_config>

@@ -1,0 +1,68 @@
+# KikiOS Wayland — Midnight Indigo + Cyan/Violet window decoration override for Labwc
+
+border.width: 1
+padding.width: 8
+padding.height: 6
+window.titlebar.padding.width: 10
+window.titlebar.padding.height: 6
+window.button.width: 24
+window.button.height: 24
+window.button.spacing: 6
+
+# Active window
+window.active.title.bg: solid
+window.active.title.bg.color: #101528
+window.active.label.text.color: #f1f5ff
+window.active.border.color: #38bdf8
+window.active.button.unpressed.image.color: #c7d2fe
+window.active.button.hover.bg: solid
+window.active.button.hover.bg.color: #1f294a
+window.active.button.hover.image.color: #ffffff
+window.active.button.close.hover.bg: solid
+window.active.button.close.hover.bg.color: #e11d48
+window.active.button.close.hover.image.color: #ffffff
+window.active.shadow.size: 36
+window.active.shadow.color: #00000088
+
+# Inactive window
+window.inactive.title.bg: solid
+window.inactive.title.bg.color: #0b0e1a
+window.inactive.label.text.color: #8d98ba
+window.inactive.border.color: #232a44
+window.inactive.button.unpressed.image.color: #647096
+window.inactive.shadow.size: 20
+window.inactive.shadow.color: #00000055
+
+# Right-click menu
+menu.overlap.x: -4
+menu.width.min: 200
+menu.width.max: 280
+menu.border.width: 1
+menu.border.color: #2b3558
+menu.items.bg: solid
+menu.items.bg.color: #0e1326
+menu.items.text.color: #e2e8f8
+menu.items.active.bg: solid
+menu.items.active.bg.color: #26214d
+menu.items.active.text.color: #ffffff
+menu.items.padding.x: 12
+menu.items.padding.y: 7
+menu.separator.width: 1
+menu.separator.padding.width: 8
+menu.separator.padding.height: 4
+menu.separator.color: #232a44
+
+# Alt-Tab / OSD
+osd.bg: solid
+osd.bg.color: #0e1326ee
+osd.border.width: 1
+osd.border.color: #38bdf866
+osd.label.text.color: #f1f5ff
+osd.window-switcher.width: 560
+osd.window-switcher.padding: 12
+osd.window-switcher.item.padding.x: 10
+osd.window-switcher.item.padding.y: 8
+osd.window-switcher.item.active.border.width: 1
+osd.window-switcher.item.active.border.color: #38bdf8
+osd.window-switcher.preview.border.width: 2
+osd.window-switcher.preview.border.color: #a855f7

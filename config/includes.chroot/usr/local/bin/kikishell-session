@@ -1,30 +1,36 @@
 #!/bin/sh
-# Start KikiOS Abyssal — custom deep-sea Corner-Pod + Command Hub desktop session.
+# Optional KikiOS Minimal desktop session.
 set -eu
 
 export XDG_CURRENT_DESKTOP="KikiOS:XFCE"
-export DESKTOP_SESSION="kikios-abyssal"
+export DESKTOP_SESSION="kikios-minimal"
 
-# Ensure XFCE settings daemon applies Arc-Dark, Papirus-Dark, and fonts.
 if command -v xfsettingsd >/dev/null 2>&1; then
   xfsettingsd --replace >/dev/null 2>&1 &
 fi
 
-# Start window manager with sharp geometric KikiOS-Abyssal titlebars.
-WM_BIN="xfwm4"
 if command -v xfwm4 >/dev/null 2>&1; then
   xfwm4 --replace --compositor=on >/dev/null 2>&1 &
   WM_PID=$!
 else
-  echo "xfwm4 is required for KikiOS Abyssal session." >&2
+  echo "xfwm4 is required for KikiOS Minimal session." >&2
   exit 1
 fi
 
-# Apply KikiOS theme, wallpaper, 4 radar sectors, and Abyssal keyboard shortcuts.
+# Start essential desktop daemons so auth prompts, Wi-Fi, and power work.
+if [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]; then
+  /usr/libexec/polkit-mate-authentication-agent-1 >/dev/null 2>&1 &
+fi
+if command -v nm-applet >/dev/null 2>&1; then
+  nm-applet >/dev/null 2>&1 &
+fi
+if command -v xfce4-power-manager >/dev/null 2>&1; then
+  xfce4-power-manager >/dev/null 2>&1 &
+fi
+
 if command -v xfconf-query >/dev/null 2>&1; then
-  xfconf-query -c xfwm4 -p /general/theme --create -t string -s KikiOS-Abyssal >/dev/null 2>&1 || true
+  xfconf-query -c xfwm4 -p /general/theme --create -t string -s Arc-Dark >/dev/null 2>&1 || true
   xfconf-query -c xfwm4 -p /general/workspace_count --create -t int -s 4 >/dev/null 2>&1 || true
-  xfconf-query -c xfwm4 -p /general/button_layout --create -t string -s "O|HMC" >/dev/null 2>&1 || true
   xfconf-query -c xsettings -p /Net/ThemeName --create -t string -s Arc-Dark >/dev/null 2>&1 || true
   if [ -d /usr/share/icons/Papirus-Dark ]; then
     xfconf-query -c xsettings -p /Net/IconThemeName --create -t string -s Papirus-Dark >/dev/null 2>&1 || true
@@ -37,22 +43,18 @@ if command -v xfconf-query >/dev/null 2>&1; then
   xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>Tab" --create -t string -s "/usr/local/bin/kikishell-overview" >/dev/null 2>&1 || true
 fi
 
-# Start desktop wallpaper layer (no desktop icons or classic taskbar).
 if command -v xfdesktop >/dev/null 2>&1; then
   xfdesktop >/dev/null 2>&1 &
 fi
 
-# Ensure wallpaper lands on every connected display (including QEMU Virtual-1).
 if [ -x /usr/local/bin/kikios-xfce-defaults ]; then
   /bin/sh /usr/local/bin/kikios-xfce-defaults >/dev/null 2>&1 &
 fi
 
-# Launch KikiMonitor Conky sonar telemetry overlay.
 if [ -x /usr/local/bin/kiki-monitor ]; then
   /usr/local/bin/kiki-monitor >/dev/null 2>&1 &
 fi
 
-# Launch floating Abyssal Corner Pods (top-left Fin Pod + top-right Depth Capsule).
 sleep 1
 /usr/local/bin/kikishell-hud >/dev/null 2>&1 &
 

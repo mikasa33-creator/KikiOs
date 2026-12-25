@@ -59,10 +59,31 @@ dosfstools
 fonts-dejavu
 fonts-liberation
 fonts-noto-core
+fonts-inter
+fonts-font-awesome
 adwaita-icon-theme
 arc-theme
 papirus-icon-theme
+bibata-cursor-theme
+qt6ct
 gtk2-engines-murrine
+# KikiOS Wayland desktop (Labwc + Waybar, inspired by Bayu IGOS & PikaOS)
+labwc
+xwayland
+waybar
+fuzzel
+swaybg
+mako-notifier
+wlogout
+foot
+xdg-desktop-portal-wlr
+grim
+slurp
+wl-clipboard
+brightnessctl
+playerctl
+swayidle
+libnotify-bin
 # ISO hybridization tool (needed inside live-build chroot)
 syslinux-utils
 
