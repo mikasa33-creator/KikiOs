@@ -95,7 +95,6 @@ SESSION_ENTRY="config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.
 SESSION_LAUNCHER="config/includes.chroot/usr/local/bin/kikios-wayland-session"
 LAYOUT_SWITCH="config/includes.chroot/usr/local/bin/kikios-layout-switch"
 LABWC_AUTOSTART="config/includes.chroot/etc/skel/.config/labwc/autostart"
-LABWC_RC="config/includes.chroot/etc/skel/.config/labwc/rc.xml"
 
 test -s "$LIGHTDM" || fail "LightDM session selection missing"
 test -s "$SESSION_ENTRY" || fail "KikiOS Wayland session entry missing"
