@@ -127,6 +127,9 @@ jobs:
           import ast
           shell_source = shell_app.read_text(encoding="utf-8")
           ast.parse(shell_source)
+          logout_helper = Path("config/includes.chroot/usr/local/bin/kikios-logout").read_text()
+          if "kikios-logout" not in shell_source or "loginctl terminate-session" not in logout_helper:
+              raise SystemExit("KikiShell logout must terminate its current systemd login session")
           for action in ("nm-connection-editor", "pavucontrol"):
               if action not in shell_source:
                   raise SystemExit(f"KikiShell Control Drawer is missing {action}")
@@ -254,6 +257,7 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
           sh -n config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           sh -n config/includes.chroot/usr/local/bin/kikishell-session
+          sh -n config/includes.chroot/usr/local/bin/kikios-logout
           sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
           sh -n config/includes.chroot/usr/local/bin/fastfetch
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
