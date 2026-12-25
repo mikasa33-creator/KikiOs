@@ -204,7 +204,7 @@ jobs:
           ### Highlights
           - **KikiOS Wayland** default desktop (Labwc + Waybar + Fuzzel + Mako + Wlogout + Foot + Inter + Bibata cursor)
           - Live **Dock / Panel** layout toggle (\`Super+L\` or click layout pill in the bar)
-          - **XFCE** X11 session kept available in LightDM as a fallback
+          - **greetd + tuigreet** native Wayland login; Labwc starts the Wayland desktop, with XWayland only for legacy apps
           - Redesigned Plymouth boot animation & SharkPlay gaming companion upgrades
 
           ### Build asset
