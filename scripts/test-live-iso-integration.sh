@@ -7,7 +7,7 @@ cd "$ROOT"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 has() { grep -Fq -- "$2" "$1" || fail "$1 does not contain: $2"; }
 line() { grep -Fqx -- "$2" "$1" || fail "$1 does not contain exact entry: $2"; }
-absent() { grep -Fqx -- "$2" "$1" && fail "$1 must not contain package: $2" || true; }
+absent() { if grep -Fqx -- "$2" "$1"; then fail "$1 must not contain package: $2"; fi; }
 
 echo "[1/6] GRUB EFI + BIOS boot configuration"
 has auto/config '--bootloaders "syslinux grub-efi"'
