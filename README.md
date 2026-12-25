@@ -201,9 +201,9 @@ Planned design direction:
 - **Distinctive desktop layout** — keep the original Waybar Dock/Panel layouts, application launcher, workspace flow, and window arrangement.
 - **KikiOS visual language** — establish consistent colors, typography, icon treatment, wallpaper, and UI details.
 - **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, SharkPlay, and other KikiOS tools into a coherent desktop experience.
-- **Beginner-friendly navigation** — make common tasks easy to discover without hiding advanced XFCE controls.
+- **Beginner-friendly navigation** — make common tasks easy to discover while retaining access to compatible X11 and XFCE tools.
 - **Lightweight by design** — prefer native Labwc/Wayland and GTK components, with XWayland for compatibility, and avoid unnecessary background services.
-- **User choice** — preserve access to standard XFCE settings and allow users to customize their desktop.
+- **User choice** — preserve access to standard X11/XFCE compatibility tools and allow users to customize their desktop.
 
 The final layout and artwork will be designed specifically for KikiOS rather than copying another operating system's interface.
 
@@ -244,11 +244,10 @@ The KikiOS wrapper loads `/etc/kikios/fastfetch.jsonc`. To run the upstream Fast
 
 KikiMonitor uses Conky and starts automatically only in the X11/XFCE compatibility session (the autostart entry is limited to `OnlyShowIn=XFCE`). It is not started by the default Wayland session. The compact Midnight Indigo monitor displays:
 
-- CPU usage and activity history
-- RAM usage and activity history
+- CPU usage bar
+- RAM usage bar
 - Root filesystem usage
-- Uptime and the default gateway interface
-- Default gateway network interface
+- Uptime and default gateway interface
 
 The widget refreshes every 2.5 seconds. It does not currently display network transfer rates, temperature, or GPU telemetry; those readings are intentionally not polled in the background.
 
