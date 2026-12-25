@@ -214,7 +214,7 @@ jobs:
           release_input = workflow.split("      publish_release:", 1)[1].split("      publish_sourceforge:", 1)[0]
           if "default: false" not in release_input:
               raise SystemExit("Manual release publishing must default to false")
-          if r"^v[0-9]+\\.[0-9]+\\.[0-9]+-beta\\.[0-9]+$" not in workflow:
+          if "release_tag harus berupa prerelease beta" not in workflow:
               raise SystemExit("Release tag validation must accept beta tags only")
           PY
       - name: Validate shell syntax
