@@ -4,7 +4,7 @@ run-name: "Build KikiOS run #${{ github.run_number }} (attempt ${{ github.run_at
 on:
   push:
     tags:
-      - "v*"
+      - "v*-beta.*"
   workflow_dispatch:
     inputs:
       min_free_gb:
@@ -25,7 +25,7 @@ on:
       publish_release:
         description: "Publikasikan ISO ke GitHub Releases (prerelease beta)"
         required: true
-        default: true
+        default: false
         type: boolean
       publish_sourceforge:
         description: "Opsional: mirror ISO ke SourceForge (hanya jika prerelease diaktifkan)"
@@ -80,12 +80,12 @@ jobs:
             exit 1
           fi
           if [ "$PUBLISH_RELEASE" = "true" ]; then
-            if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
-              echo "::error::release_tag tidak valid: $RELEASE_TAG (contoh: v${VERSION}-beta.1)"
+            if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
+              echo "::error::release_tag harus berupa prerelease beta, contoh v${VERSION}-beta.1; tag stabil tidak diterbitkan oleh workflow ini."
               exit 1
             fi
-            if [[ "$RELEASE_TAG" != "v${VERSION}" && "$RELEASE_TAG" != "v${VERSION}-"* ]]; then
-              echo "::error::release_tag ($RELEASE_TAG) harus cocok dengan VERSION ($VERSION)."
+            if [[ "$RELEASE_TAG" != "v${VERSION}-beta."* ]]; then
+              echo "::error::release_tag ($RELEASE_TAG) harus cocok dengan VERSION ($VERSION) dan akhiran -beta.N."
               exit 1
             fi
           fi
