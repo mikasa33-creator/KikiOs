@@ -94,7 +94,7 @@ jobs:
       - name: Validate package selection and login service
         run: |
           packages=config/package-lists/kiki-desktop.list.chroot
-          for pkg in greetd tuigreet labwc waybar xwayland fuzzel swaybg mako-notifier wlogout foot dbus-daemon network-manager-gnome mate-polkit pipewire-audio pavucontrol; do
+          for pkg in greetd tuigreet labwc waybar xwayland fuzzel swaybg mako-notifier wlogout foot dbus-daemon network-manager-gnome mate-polkit pipewire-audio pavucontrol python3-gi gir1.2-gtk-3.0 gir1.2-gtk-4.0 pciutils; do
             grep -Fqx "$pkg" "$packages" || { echo "::error::Missing package: $pkg"; exit 1; }
           done
           for pkg in xorg lightdm lightdm-gtk-greeter xfce4 xfce4-panel xfce4-whiskermenu-plugin xfce4-docklike-plugin xfce4-power-manager conky-all; do
