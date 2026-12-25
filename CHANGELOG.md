@@ -7,7 +7,7 @@ This changelog tracks project changes by release and development milestone. Feat
 ## [Unreleased]
 
 ### Improved
-- Hardened the standalone KikiShell session by explicitly starting PolicyKit, NetworkManager, notification, and power-management agents.
+- Hardened the standalone KikiShell session with PolicyKit, notification, and power-management agents; added direct Network/Audio Settings launchers and session-aware logout.
 - Updated desktop integration checks and documentation to describe the active KikiShell Abyssal session and the XFCE fallback panel profile.
 
 - Extended ISO validation to inspect the live SquashFS filesystem and require the KikiOS wallpaper, logo, XFCE panel/dock defaults, KikiMonitor, Plymouth theme, Calamares launcher/configuration, and staged SharkPlay entry points.
