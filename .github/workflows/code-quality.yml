@@ -198,11 +198,25 @@ jobs:
           grep -Fq 'etc/calamares/settings.conf' scripts/test-iso.sh
           grep -Fq 'usr/share/kikios/sharkplay/lib/kiki_game_assistant/__main__.py' scripts/test-iso.sh
           ! grep -Fq 'Open Canvas' README.md
-          grep -Fq 'The widget refreshes every 3 seconds' README.md
+          grep -Fq 'The widget refreshes every 2.5 seconds' README.md
+          grep -Fq '### Current Wayland desktop' README.md
+          test -s docs/KIKIOS-WAYLAND-DESKTOP.md
+          grep -Fq 'OnlyShowIn=XFCE;' config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
           grep -Fq 'official KikiOS ISO images' products/game-assistant/README.md
           ! grep -Fq 'Open Canvas' website/index.html
           grep -Fq 'TIGER SHARK CYAN' website/index.html
           grep -Fq 'Download Beta ISO' website/index.html
+          grep -Fq 'KikiOS Wayland' website/index.html
+          grep -Fq '"v*-beta.*"' .github/workflows/build-kikios.yml
+          python - <<'PY'
+          from pathlib import Path
+          workflow = Path(".github/workflows/build-kikios.yml").read_text()
+          release_input = workflow.split("      publish_release:", 1)[1].split("      publish_sourceforge:", 1)[0]
+          if "default: false" not in release_input:
+              raise SystemExit("Manual release publishing must default to false")
+          if r"^v[0-9]+\\.[0-9]+\\.[0-9]+-beta\\.[0-9]+$" not in workflow:
+              raise SystemExit("Release tag validation must accept beta tags only")
+          PY
       - name: Validate shell syntax
         run: |
           bash -n build-kikios.sh
