@@ -108,6 +108,9 @@ print("Valid Labwc, Waybar, and greetd configuration")
 PY
 
 echo "[7/7] KikiShell command palette and About KikiOS"
+for pkg in python3-gi gir1.2-gtk-3.0 gir1.2-gtk-4.0 pciutils; do
+  line config/package-lists/kiki-desktop.list.chroot "$pkg"
+done
 test -s config/includes.chroot/usr/share/kikios/kikishell/kikishell.py || fail "KikiShell GTK4 application missing"
 test -s config/includes.chroot/usr/local/bin/kikishell-hub || fail "KikiShell launcher missing"
 test -s config/includes.chroot/usr/local/bin/kikios-about-system || fail "About KikiOS helper missing"
