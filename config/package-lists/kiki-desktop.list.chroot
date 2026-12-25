@@ -24,6 +24,8 @@ lightdm-gtk-greeter
 # Installer
 # mate-polkit supplies the PolicyKit authentication dialog required by pkexec.
 mate-polkit
+xfce4-notifyd
+xfce4-power-manager
 calamares
 calamares-settings-debian
 pkexec
