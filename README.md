@@ -15,7 +15,7 @@
 
 ---
 
-KikiOS is an independent, community-built live Linux distribution based on **Debian 13 (Trixie)**. Its default desktop is a lightweight **Labwc Wayland session** with Waybar, Fuzzel, and a live Dock/Panel layout switch. An X11 compatibility session and XFCE configuration remain available in the amd64 image.
+KikiOS is an independent, community-built live Linux distribution based on **Debian 13 (Trixie)**. Its desktop is a lightweight **native Wayland session** built around Labwc, Waybar, and Fuzzel, with greetd + tuigreet handling login. XWayland is retained only for applications that still require X11; no Xorg desktop or XFCE session is installed in the amd64 image.
 
 > **Project status:** KikiOS is under active development and is not approved for a public stable release. ISO builds are evaluation artifacts only. Do not publish a stable release, stable tag, or public mirror until the maintainer explicitly approves it.
 
@@ -41,8 +41,8 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 | Component | Description |
 | --- | --- |
 | **Base system** | Debian 13 (Trixie) |
-| **Desktop** | Labwc (Wayland) + Waybar; KikiOS Minimal X11 compatibility session |
-| **Display manager** | LightDM |
+| **Desktop** | Labwc (Wayland) + Waybar; XWayland compatibility for legacy apps |
+| **Login manager** | greetd + tuigreet (native Wayland workflow) |
 | **Installer** | Calamares, when available from configured repositories |
 | **Boot image** | Hybrid ISO target for USB and optical media |
 | **Init system** | systemd |
@@ -51,13 +51,13 @@ KikiOS is an independent, community-built live Linux distribution based on **Deb
 ### Desktop tools
 
 - **KikiFetch** — branded system information using Fastfetch.
-- **KikiMonitor** — lightweight Conky widget for system and network readings in the X11/XFCE compatibility session. The default Wayland session does not autostart Conky.
+- **KikiMonitor** — the old Conky/X11 implementation is archived and is not included in the current Wayland ISO.
 - **Gaming utilities** — Lutris, Wine, Winetricks, GameMode, MangoHud, and Mesa utilities.
 
 ## System targets
 
 - **Architecture:** amd64 / x86_64
-- **Desktop environment:** Labwc (Wayland default); KikiOS Minimal (X11 compatibility session)
+- **Desktop environment:** Labwc (Wayland-only desktop); XWayland is available only for legacy application windows.
 - **Firmware:** BIOS/legacy and UEFI targets, subject to successful image build and hardware compatibility
 - **Hardware:** 64-bit PCs; 32-bit-only systems are not supported
 
@@ -141,11 +141,11 @@ The current build does **not** silently install packages, download runners, appl
 
 ### Current Wayland desktop
 
-The default LightDM session is **KikiOS Wayland**, built around the Labwc compositor and Waybar. The Midnight Indigo interface provides two live layouts: Dock (top bar plus a floating bottom dock) and Panel (one bottom panel). Press **Super+L** or click the layout pill to switch between them. Fuzzel opens with **Super+Space**, Foot with **Super+Enter**, Thunar with **Super+E**, the browser with **Super+B**, SharkPlay with **Super+G**, and the power menu with **Super+Escape**.
+The default **KikiOS Wayland** session is launched by greetd + tuigreet and runs Labwc with Waybar. The Midnight Indigo interface provides two live layouts: Dock (top bar plus a floating bottom dock) and Panel (one bottom panel). Press **Super+L** or click the layout pill to switch between them. Fuzzel opens with **Super+Space**, Foot with **Super+Enter**, Thunar with **Super+E**, the browser with **Super+B**, SharkPlay with **Super+G**, and the power menu with **Super+Escape**.
 
-The session includes XWayland for applications that still need X11. A separate **KikiOS Minimal** X11 compatibility session remains selectable in LightDM. The XFCE panel/Docklike files are compatibility configuration, not the default Wayland desktop. KikiMonitor currently autostarts only in the XFCE session; it is not automatically shown in the default Wayland session.
+The ISO does not install LightDM, Xorg, or an XFCE desktop. XWayland remains available for older applications that still require X11, but there is no separate X11 session. The old KikiMonitor/Conky implementation is archived and is not packaged in the current ISO.
 
-See the [Wayland desktop guide](docs/KIKIOS-WAYLAND-DESKTOP.md), [XFCE compatibility notes](docs/XFCE-DESKTOP.md), and [desktop structure diagram](docs/KIKIOS-DESKTOP-STRUCTURE.svg). CI checks source configuration and ISO payload paths; visual behavior, hardware acceleration, and RAM use still require a booted ISO test.
+See the [Wayland desktop guide](docs/KIKIOS-WAYLAND-DESKTOP.md), [legacy XFCE notes](docs/XFCE-DESKTOP.md), and [desktop structure diagram](docs/KIKIOS-DESKTOP-STRUCTURE.svg). CI checks source configuration and ISO payload paths; visual behavior, hardware acceleration, and RAM use still require a booted ISO test.
 
 
 ### KikiOS Prism Edition
@@ -195,14 +195,14 @@ The Prism Edition and its Control Center are roadmap goals; they are not claimed
 
 ### Desktop development principles
 
-KikiOS keeps its current Labwc Wayland desktop lightweight while retaining an X11 compatibility session and selected XFCE tools. The goal is not to imitate Windows, macOS, or another Linux distribution, but to make a desktop that feels unmistakably like KikiOS.
+KikiOS keeps its Labwc Wayland desktop lightweight and uses XWayland only when an individual legacy application requires it. The goal is not to imitate Windows, macOS, or another Linux distribution, but to make a desktop that feels unmistakably like KikiOS.
 
 Planned design direction:
 
 - **Distinctive desktop layout** — keep the original Waybar Dock/Panel layouts, application launcher, workspace flow, and window arrangement.
 - **KikiOS visual language** — establish consistent colors, typography, icon treatment, wallpaper, and UI details.
 - **Purpose-built utilities** — integrate KikiFetch, KikiMonitor, SharkPlay, and other KikiOS tools into a coherent desktop experience.
-- **Beginner-friendly navigation** — make common tasks easy to discover while retaining access to compatible X11 and XFCE tools.
+- **Beginner-friendly navigation** — make common tasks easy to discover while retaining XWayland compatibility for legacy applications.
 - **Lightweight by design** — prefer native Labwc/Wayland and GTK components, with XWayland for compatibility, and avoid unnecessary background services.
 - **User choice** — preserve access to standard X11/XFCE compatibility tools and allow users to customize their desktop.
 
@@ -243,14 +243,14 @@ The KikiOS wrapper loads `/etc/kikios/fastfetch.jsonc`. To run the upstream Fast
 
 ### KikiMonitor
 
-KikiMonitor uses Conky and starts automatically only in the X11/XFCE compatibility session (the autostart entry is limited to `OnlyShowIn=XFCE`). It is not started by the default Wayland session. The compact Midnight Indigo monitor displays:
+KikiMonitor's old Conky implementation is archived and not packaged in the current ISO. It should not be started in the Wayland desktop until it is replaced by a native Wayland-compatible monitor.
 
 - CPU usage bar
 - RAM usage bar
 - Root filesystem usage
 - Uptime and default gateway interface
 
-The widget refreshes every 2.5 seconds. It does not currently display network transfer rates, temperature, or GPU telemetry; those readings are intentionally not polled in the background.
+The archived Conky source refreshes every 2.5 seconds. It is not included in the current Wayland ISO.
 
 Control it from a terminal:
 
