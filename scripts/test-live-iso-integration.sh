@@ -89,10 +89,12 @@ SESSION_ENTRY="config/includes.chroot/usr/share/xsessions/kikios-abyssal.desktop
 LIGHTDM="config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kikios-session.conf"
 SESSION="config/includes.chroot/usr/local/bin/kikishell-session"
 SHELL_APP="config/includes.chroot/usr/share/kikios/kikishell/kikishell.py"
+LOGOUT_HELPER="config/includes.chroot/usr/local/bin/kikios-logout"
 test -s "$SESSION_ENTRY" || fail "KikiOS Abyssal session entry missing"
 test -s "$LIGHTDM" || fail "KikiOS LightDM session selection missing"
 test -s "$SESSION" || fail "KikiShell session launcher missing"
 test -s "$SHELL_APP" || fail "KikiShell GTK application missing"
+test -s "$LOGOUT_HELPER" || fail "KikiShell logout helper missing"
 has "$LIGHTDM" 'user-session=kikios-abyssal'
 has "$SESSION_ENTRY" 'Exec=/usr/local/bin/kikishell-session'
 for pkg in python3-gi gir1.2-gtk-4.0 wmctrl mate-polkit xfce4-notifyd xfce4-power-manager network-manager-gnome; do
@@ -105,9 +107,12 @@ has "$SESSION" 'kikishell-hud'
 has "$SESSION" 'kiki-monitor'
 has "$SHELL_APP" 'nm-connection-editor'
 has "$SHELL_APP" 'pavucontrol'
+has "$SHELL_APP" 'kikios-logout'
+has "$LOGOUT_HELPER" 'loginctl terminate-session'
 line config/package-lists/kiki-desktop.list.chroot pavucontrol
 python3 -m py_compile "$SHELL_APP"
 sh -n "$SESSION"
+sh -n "$LOGOUT_HELPER"
 
 bash -n build-kikios.sh
 bash -n auto/config
