@@ -22,84 +22,52 @@ jobs:
           python -m unittest discover -s products/game-assistant/tests -v
       - name: Validate JSON catalog
         run: python -m json.tool products/game-assistant/data/game-profiles/profiles.json >/dev/null
-      - name: Validate XFCE XML and wallpaper defaults
+      - name: Validate greetd and native Wayland defaults
         run: |
           python - <<'PY'
+          import json, struct, tomllib
           import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          root = Path("config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml")
-          for path in sorted(root.glob("*.xml")):
-              ET.parse(path)
-              print(f"Valid XML: {path}")
+          config_dir = Path("config/includes.chroot")
+          greetd = tomllib.loads((config_dir / "etc/greetd/config.toml").read_text(encoding="utf-8"))
+          command = greetd["default_session"]["command"]
+          if greetd["terminal"]["vt"] != 7 or greetd["default_session"]["user"] != "_greetd":
+              raise SystemExit("greetd must use Debian's _greetd account on VT 7")
+          for required in ("tuigreet", "--sessions /usr/share/wayland-sessions", "--cmd /usr/local/bin/kikios-wayland-session"):
+              if required not in command:
+                  raise SystemExit(f"Missing greetd command option: {required}")
 
-          desktop = ET.parse(root / "xfce4-desktop.xml").getroot()
-          wallpaper = desktop.find(".//property[@name='last-image']")
-          expected = "/usr/share/backgrounds/kikios/kikios-default.png"
-          if wallpaper is None or wallpaper.get("value") != expected:
-              raise SystemExit(f"XFCE default wallpaper must be {expected}")
+          for xml_path in (
+              config_dir / "etc/skel/.config/labwc/rc.xml",
+              config_dir / "etc/skel/.config/labwc/menu.xml",
+          ):
+              ET.parse(xml_path)
+              print(f"Valid XML: {xml_path}")
+          for json_path in (
+              config_dir / "etc/skel/.config/waybar/config-dock.jsonc",
+              config_dir / "etc/skel/.config/waybar/config-panel.jsonc",
+          ):
+              json.loads(json_path.read_text(encoding="utf-8"))
 
-          import struct
           source_dir = Path("branding/wallpaper")
-          installed_dir = Path("config/includes.chroot/usr/share/backgrounds/kikios")
+          installed_dir = config_dir / "usr/share/backgrounds/kikios"
           for name in ("kikios-default.png", "kikios-gaming.png", "kikios-minimal.png"):
-              source = source_dir / name
-              installed = installed_dir / name
+              source, installed = source_dir / name, installed_dir / name
               if not source.is_file() or not installed.is_file():
                   raise SystemExit(f"Missing KikiOS wallpaper: {name}")
-              source_bytes = source.read_bytes()
-              installed_bytes = installed.read_bytes()
-              if source_bytes[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10]):
-                  raise SystemExit(f"Invalid PNG signature: {source}")
-              if len(source_bytes) < 24:
-                  raise SystemExit(f"Truncated PNG: {source}")
+              source_bytes, installed_bytes = source.read_bytes(), installed.read_bytes()
+              if source_bytes[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10]) or len(source_bytes) < 24:
+                  raise SystemExit(f"Invalid PNG wallpaper: {source}")
               width, height = struct.unpack(">II", source_bytes[16:24])
-              if (width, height) != (3840, 2160):
-                  raise SystemExit(f"Unexpected wallpaper dimensions for {source}: {width}x{height}")
-              if source_bytes != installed_bytes:
-                  raise SystemExit(f"Installed wallpaper differs from KikiOS source: {name}")
+              if (width, height) != (3840, 2160) or source_bytes != installed_bytes:
+                  raise SystemExit(f"Wallpaper validation failed: {name}")
               print(f"Verified KikiOS wallpaper: {name} ({width}x{height})")
-
-          helper = Path("config/includes.chroot/usr/local/bin/kikios-xfce-defaults").read_text()
-          if 'WALLPAPER="/usr/share/backgrounds/kikios/kikios-default.png"' not in helper:
-              raise SystemExit("XFCE defaults helper does not select the KikiOS wallpaper")
-
-          panel_override = root / "xfce4-panel.xml"
-          panel = ET.parse(panel_override).getroot()
-          plugin_map = {
-              item.get("name"): item.get("value")
-              for item in panel.findall("./property[@name='plugins']/property")
-          }
-          if plugin_map.get("plugin-1") != "whiskermenu":
-              raise SystemExit("KikiOS panel must start with the Whisker Menu")
-          if plugin_map.get("plugin-5") != "docklike":
-              raise SystemExit("KikiOS panel must include Docklike Taskbar")
-          panel_ids = {
-              item.get("value")
-              for item in panel.findall("./property[@name='panels']/property[@name='panel-1']/property[@name='plugin-ids']/value")
-          }
-          if "5" not in panel_ids:
-              raise SystemExit("Docklike plugin is not attached to the panel")
-
-          xfce_home = Path("config/includes.chroot/etc/skel/.config/xfce4")
-          whisker = (xfce_home / "panel/whiskermenu-1.rc").read_text()
-          if "button-title=KikiOS" not in whisker or "button-icon=/usr/share/pixmaps/kikios-logo.png" not in whisker:
-              raise SystemExit("Whisker Menu must use KikiOS branding")
-          dock_defaults = Path("config/includes.chroot/etc/xdg/xfce4/panel/docklike.rc").read_text()
-          if "showPreviews=false" not in dock_defaults:
-              raise SystemExit("Docklike previews must remain disabled for the lightweight default")
-          required_launchers = (
-              "thunar.desktop",
-              "xfce4-terminal.desktop",
-              "org.xfce.mousepad.desktop",
-              "org.xfce.ristretto.desktop",
-          )
-          if not all(item in dock_defaults for item in required_launchers):
-              raise SystemExit("Docklike must include valid Debian desktop-file IDs")
-          gtk_css = Path("config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css").read_text()
-          if "#docklike-plugin .active_group" not in gtk_css or "#32e6f2" not in gtk_css:
-              raise SystemExit("Docklike cyan styling is missing")
           PY
+          test -s config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.desktop
+          test -s config/includes.chroot/etc/greetd/config.toml
+          test -s config/hooks/live/0150-kikios-greetd.hook.chroot
+          grep -Fq 'graphical.target.wants/greetd.service' config/hooks/live/0150-kikios-greetd.hook.chroot
       - name: Validate live desktop assets, packages, and GRUB colors
         run: |
           for wallpaper in kikios-default.png kikios-gaming.png kikios-minimal.png; do
