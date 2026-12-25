@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=About KikiOS
+Comment=KikiOS system and hardware information
+Exec=/usr/local/bin/kikios-about-system
+Icon=kikios-logo
+Terminal=false
+Categories=Settings;System;

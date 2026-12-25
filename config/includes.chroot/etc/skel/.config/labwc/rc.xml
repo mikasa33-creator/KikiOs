@@ -107,7 +107,7 @@
 
     <!-- App Launcher (Bayu/PikaOS style) -->
     <keybind key="W-space">
-      <action name="Execute" command="fuzzel" />
+      <action name="Execute" command="/usr/local/bin/kikishell-hub" />
     </keybind>
     <keybind key="A-space">
       <action name="Execute" command="fuzzel" />
