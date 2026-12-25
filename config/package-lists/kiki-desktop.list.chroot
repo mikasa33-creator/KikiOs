@@ -16,7 +16,6 @@ dbus-daemon
 # Native Wayland session and tty login manager
 greetd
 tuigreet
-# Keep XFCE focused: install only the menu and dock plugins used by KikiOS.
 # Installer
 # mate-polkit supplies the PolicyKit authentication dialog required by pkexec.
 mate-polkit
@@ -59,7 +58,10 @@ papirus-icon-theme
 bibata-cursor-theme
 qt6ct
 gtk2-engines-murrine
-# KikiOS Wayland desktop (Labwc + Waybar, inspired by Bayu IGOS & PikaOS)
+# KikiOS Wayland desktop (Labwc + Waybar)
+labwc
+waybar
+xwayland
 fuzzel
 swaybg
 mako-notifier
