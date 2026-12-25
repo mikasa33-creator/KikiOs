@@ -138,6 +138,10 @@ require_rootfs_path "etc/skel/.config/waybar/style-dock.css"
 require_rootfs_path "etc/skel/.config/waybar/style-panel.css"
 require_rootfs_path "usr/local/bin/kikios-wayland-session"
 require_rootfs_path "usr/local/bin/kikios-layout-switch"
+require_rootfs_path "usr/local/bin/kikishell-hub"
+require_rootfs_path "usr/local/bin/kikios-about-system"
+require_rootfs_path "usr/share/kikios/kikishell/kikishell.py"
+require_rootfs_path "usr/share/applications/kikios-about.desktop"
 reject_rootfs_path() {
   relative_path="$1"
   if grep -Fq "squashfs-root/$relative_path" "$ROOTFS_LIST"; then
