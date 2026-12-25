@@ -32,6 +32,7 @@ has config/hooks/live/0200-kikios-plymouth.hook.chroot 'update-initramfs -u -k a
 has config/hooks/live/0200-kikios-plymouth.hook.chroot 'lsinitramfs'
 has config/hooks/live/0200-kikios-plymouth.hook.chroot 'usr/share/plymouth/themes/kikios/shark.png'
 has config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script 'Plymouth.SetRefreshFunction(refresh_callback)'
+has config/includes.chroot/usr/share/plymouth/themes/kikios/kikios.script 'shark.SetPosition(logo_base_x, logo_base_y, 20)'
 
 echo "[3/6] Calamares launcher and runtime dependencies"
 for pkg in calamares calamares-settings-debian pkexec mate-polkit x11-xserver-utils squashfs-tools grub-efi-amd64-bin grub-pc-bin parted dosfstools efibootmgr btrfs-progs; do
