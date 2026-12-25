@@ -115,10 +115,180 @@ jobs:
           test -s config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
           test -s branding/logo/610ce4fe-8aca-4b2a-9631-802557469274.png
           grep -Fq -- "- 'calamares'" config/includes.chroot/usr/share/kikios/calamares/etc/calamares/modules/packages.conf
-          grep -Fqx 'xfce4-panel' config/package-lists/kiki-desktop.list.chroot
-          grep -Fqx 'xfce4-whiskermenu-plugin' config/package-lists/kiki-desktop.list.chroot
-          grep -Fqx 'xfce4-docklike-plugin' config/package-lists/kiki-desktop.list.chroot
-          ! grep -Fqx 'xfce4-goodies' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'greetd' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'tuigreet' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'labwc' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'waybar' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'xwayland' config/package-lists/kiki-desktop.list.chroot
+          ! grep -Eq '^(xorg|lightdm|lightdm-gtk-greeter|xfce4|xfce4-panel|xfce4-whiskermenu-plugin|xfce4-docklike-plugin)          ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
+          grep -Fq 'selected_item_color = "#55EAF2"' build-kikios.sh
+          ! grep -Fq 'selected_item_pixmap_style = "select_*.png"' build-kikios.sh
+          grep -Fq 'item_color = "#FF5A65"' config/bootloaders/grub-pc/live-theme/theme.txt
+          grep -Fq 'selected_item_color = "#55EAF2"' config/bootloaders/grub-pc/live-theme/theme.txt
+          ! grep -Fq 'selected_item_pixmap_style = "select_*.png"' config/bootloaders/grub-pc/live-theme/theme.txt
+          grep -Eq 'WALLPAPER_TARGET=.*usr/share/backgrounds/kikios' build-kikios.sh
+      - name: Validate ISO version metadata and packaging policy
+        run: |
+          version="$(cat VERSION)"
+          if [[ ! "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "Invalid VERSION file: $version" >&2
+            exit 1
+          fi
+          grep -Fq 'KikiOS-${KIKIOS_VERSION}-Build${KIKIOS_BUILD_ID}-${BUILD_DATE_UTC}-amd64.iso' build-kikios.sh
+          grep -Fq 'generate-iso-package-inventory.sh' build-kikios.sh
+          grep -Fq 'ISO size bytes' build-kikios.sh
+          grep -Fq 'local-$(date -u +%Y%m%d-%H%M%S)-$' build-kikios.sh
+          grep -Fq -- '--iso-volume "$KIKIOS_ISO_VOLUME"' auto/config
+          grep -Fq 'scripts/iso-volume-id.sh' auto/config
+          grep -Fq 'default: false' .github/workflows/build-kikios.yml
+          grep -Fq 'prerelease: true' .github/workflows/build-kikios.yml
+          grep -Fq "env.PUBLISH_RELEASE == 'true' && env.PUBLISH_SOURCEFORGE == 'true'" .github/workflows/build-kikios.yml
+          grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' scripts/stage-sharkplay.sh
+          grep -Fq 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
+          test -s config/includes.chroot/etc/xdg/autostart/kiki-monitor.desktop
+          grep -Fq 'minimum_width = 168' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'maximum_width = 168' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'update_interval = 2.5' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'cpubar 3,148' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'membar 3,148' config/includes.chroot/etc/kikios/conky.conf
+          test -s docs/KIKIOS-DESKTOP-STRUCTURE.svg
+          python -c "import xml.etree.ElementTree as ET; ET.parse('docs/KIKIOS-DESKTOP-STRUCTURE.svg')"
+          grep -Fq '/usr/share/pixmaps/kikios-logo.png' docs/KIKIOS-DESKTOP-STRUCTURE.svg
+          ! grep -Fq 'minimum_width = 310' config/includes.chroot/etc/kikios/conky.conf
+          grep -Fq 'xfconf-query -c xfce4-desktop -l' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          grep -Fq 'xfdesktop --reload' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          grep -Fq 'did not retain the KikiOS wallpaper setting' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          ! grep -Fq 'file = "kikios-logo.png"' config/bootloaders/grub-pc/live-theme/theme.txt
+          ! grep -Fq 'file = "kikios-logo.png"' build-kikios.sh
+          grep -Fq 'KIKIOS-ISO-REDISTRIBUTION: ALLOWED' products/game-assistant/LICENSE
+          grep -Fq 'unsquashfs -ll' scripts/test-iso.sh
+          grep -Fq '/live/filesystem.squashfs' scripts/test-iso.sh
+          grep -Fq 'etc/calamares/settings.conf' scripts/test-iso.sh
+          grep -Fq 'usr/share/kikios/sharkplay/lib/kiki_game_assistant/__main__.py' scripts/test-iso.sh
+          ! grep -Fq 'Open Canvas' README.md
+          grep -Fq 'The widget refreshes every 2.5 seconds' README.md
+          grep -Fq '### Current Wayland desktop' README.md
+          test -s docs/KIKIOS-WAYLAND-DESKTOP.md
+          grep -Fq 'official KikiOS ISO images' products/game-assistant/README.md
+          ! grep -Fq 'Open Canvas' website/index.html
+          grep -Fq 'TIGER SHARK CYAN' website/index.html
+          grep -Fq 'Download Beta ISO' website/index.html
+          grep -Fq 'KikiOS Wayland' website/index.html
+          test -s docs/WEBSITE-DEPLOYMENT.md
+          grep -Fq 'Check whether GitHub Pages is enabled' .github/workflows/deploy-website.yml
+          grep -Fq 'pages_enabled:' .github/workflows/deploy-website.yml
+          grep -Fq "needs.build.outputs.pages_enabled == 'true'" .github/workflows/deploy-website.yml
+          grep -Fq 'Settings > Pages > Build and deployment > Source: GitHub Actions' .github/workflows/deploy-website.yml
+          grep -Fq 'GitHub Actions' docs/WEBSITE-DEPLOYMENT.md
+          grep -Fq '"v*-beta.*"' .github/workflows/build-kikios.yml
+          python - <<'PY'
+          from pathlib import Path
+          workflow = Path(".github/workflows/build-kikios.yml").read_text()
+          release_input = workflow.split("      publish_release:", 1)[1].split("      publish_sourceforge:", 1)[0]
+          if "default: false" not in release_input:
+              raise SystemExit("Manual release publishing must default to false")
+          if "release_tag harus berupa prerelease beta" not in workflow:
+              raise SystemExit("Release tag validation must accept beta tags only")
+          PY
+      - name: Validate shell syntax
+        run: |
+          bash -n build-kikios.sh
+          bash -n auto/config
+          sh -n scripts/stage-sharkplay.sh
+          sh -n scripts/unstage-sharkplay.sh
+          sh -n scripts/iso-volume-id.sh
+          sh -n scripts/test-iso-volume-id.sh
+          sh -n scripts/generate-iso-package-inventory.sh
+          sh -n scripts/test-sharkplay-staging.sh
+          sh -n scripts/test-iso.sh
+          sh -n scripts/test-live-iso-integration.sh
+          sh -n config/includes.chroot/usr/local/bin/kiki-monitor
+          sh -n config/includes.chroot/usr/local/bin/kikios-xfce-defaults
+          sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          sh -n config/includes.chroot/usr/local/bin/fastfetch
+          sh -n config/includes.chroot/usr/local/bin/kikios-wayland-session
+          sh -n config/includes.chroot/usr/local/bin/kikios-layout-switch
+          sh -n config/includes.chroot/etc/skel/.config/labwc/autostart
+          sh -n config/hooks/live/0150-kikios-greetd.hook.chroot
+          sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
+          sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
+          sh -n config/hooks/live/0300-kikios-branding.hook.chroot
+      - name: Validate KikiOS Wayland desktop configs
+        run: |
+          python - <<'PY'
+          import json, xml.etree.ElementTree as ET
+          for xml_path in (
+              "config/includes.chroot/etc/skel/.config/labwc/rc.xml",
+              "config/includes.chroot/etc/skel/.config/labwc/menu.xml",
+          ):
+              ET.parse(xml_path)
+          for json_path in (
+              "config/includes.chroot/etc/skel/.config/waybar/config-dock.jsonc",
+              "config/includes.chroot/etc/skel/.config/waybar/config-panel.jsonc",
+          ):
+              with open(json_path, encoding="utf-8") as fh:
+                  json.load(fh)
+          raw = open("config/includes.chroot/etc/skel/.config/wlogout/layout", encoding="utf-8").read()
+          dec, pos = json.JSONDecoder(), 0
+          while pos < len(raw):
+              while pos < len(raw) and raw[pos].isspace():
+                  pos += 1
+              if pos >= len(raw):
+                  break
+              _, pos = dec.raw_decode(raw, pos)
+          print("Valid KikiOS Wayland desktop configs")
+          PY
+          test -s config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.desktop
+          test -s config/includes.chroot/etc/skel/.config/fuzzel/fuzzel.ini
+          test -s config/includes.chroot/etc/skel/.config/mako/config
+          test -s config/includes.chroot/etc/skel/.config/foot/foot.ini
+          grep -Fqx 'labwc' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'waybar' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'fuzzel' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'xwayland' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'dbus-daemon' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'pipewire-audio' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'pulseaudio-utils' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'pavucontrol' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'greetd' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'tuigreet' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
+          GREETD_CONF="config/includes.chroot/etc/greetd/config.toml"
+          GREETD_HOOK="config/hooks/live/0150-kikios-greetd.hook.chroot"
+          SESSION_ENTRY="config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.desktop"
+          SESSION_LAUNCHER="config/includes.chroot/usr/local/bin/kikios-wayland-session"
+          grep -Fq 'vt = 7' "$GREETD_CONF"
+          grep -Fq 'user = "_greetd"' "$GREETD_CONF"
+          grep -Fq 'tuigreet' "$GREETD_CONF"
+          grep -Fq -- '--sessions /usr/share/wayland-sessions' "$GREETD_CONF"
+          grep -Fq -- '--cmd /usr/local/bin/kikios-wayland-session' "$GREETD_CONF"
+          grep -Fq 'graphical.target.wants/greetd.service' "$GREETD_HOOK"
+          grep -Fq 'display-manager.service' "$GREETD_HOOK"
+          grep -Fq 'Exec=/usr/local/bin/kikios-wayland-session' <(grep '^Exec=' "$SESSION_ENTRY")
+          grep -Fqx 'TryExec=/usr/local/bin/kikios-wayland-session' <(grep '^TryExec=' "$SESSION_ENTRY")
+          grep -Fq 'export GDK_BACKEND="wayland,x11"' "$SESSION_LAUNCHER"
+          ! grep -Fq 'SDL_VIDEODRIVER="wayland,x11"' "$SESSION_LAUNCHER"
+          ! grep -Fqx 'xorg' config/package-lists/kiki-desktop.list.chroot
+          ! grep -Fqx 'lightdm' config/package-lists/kiki-desktop.list.chroot
+      - name: Validate ISO volume identity
+        run: sh scripts/test-iso-volume-id.sh
+      - name: Validate package inventory generator
+        run: python scripts/test-iso-package-inventory.py
+      - name: Validate SharkPlay redistribution guard
+        run: sh scripts/test-sharkplay-staging.sh
+      - name: Check executable file modes
+        run: |
+          test -x config/includes.chroot/usr/local/bin/kiki-monitor
+          test -x config/includes.chroot/usr/local/bin/kiki-gpu-setup
+          test -x config/includes.chroot/usr/local/bin/fastfetch
+          test -x config/includes.chroot/usr/local/bin/kikifetch
+          for executable in config/includes.chroot/usr/local/bin/*; do
+            [ -f "$executable" ] || continue
+            test -x "$executable" || { echo "::error::Missing executable mode: $executable"; exit 1; }
+          done
+          test -x config/includes.chroot/etc/skel/.config/labwc/autostart
+ config/package-lists/kiki-desktop.list.chroot
           ! grep -Fq 'xfce4-panel' config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           grep -Fq 'item_color = "#FF5A65"' build-kikios.sh
           grep -Fq 'selected_item_color = "#55EAF2"' build-kikios.sh
