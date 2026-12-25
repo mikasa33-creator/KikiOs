@@ -36,6 +36,7 @@ autostart:
 - Audio settings launcher in the Control Drawer, using `pavucontrol`.
 - XFCE notification daemon.
 - XFCE power manager for laptop power and display behavior.
+- Session logout through `loginctl terminate-session`, since the standalone session does not run `xfce4-session`.
 
 The services are started only when their executables are present and no matching
 per-user process is already running.
