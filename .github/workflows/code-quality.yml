@@ -255,6 +255,9 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/fastfetch
           sh -n config/hooks/live/0200-kikios-plymouth.hook.chroot
           sh -n config/hooks/live/0250-kikios-calamares-overlay.hook.chroot
+          sh -n scripts/test-live-iso-integration.sh
+      - name: Run live ISO integration checks
+        run: sh scripts/test-live-iso-integration.sh
       - name: Validate ISO volume identity
         run: sh scripts/test-iso-volume-id.sh
       - name: Validate package inventory generator
