@@ -119,16 +119,19 @@ jobs:
               "kiki-monitor",
               "kikishell-hud",
               "/usr/libexec/polkit-mate-authentication-agent-1",
-              "nm-applet",
               "xfce4-notifyd",
               "xfce4-power-manager",
           ):
               if startup not in session_script:
                   raise SystemExit(f"KikiShell session is missing startup service: {startup}")
           import ast
-          ast.parse(shell_app.read_text(encoding="utf-8"))
+          shell_source = shell_app.read_text(encoding="utf-8")
+          ast.parse(shell_source)
+          for action in ("nm-connection-editor", "pavucontrol"):
+              if action not in shell_source:
+                  raise SystemExit(f"KikiShell Control Drawer is missing {action}")
           packages = Path("config/package-lists/kiki-desktop.list.chroot").read_text().splitlines()
-          for package in ("python3-gi", "gir1.2-gtk-4.0", "wmctrl", "mate-polkit", "xfce4-notifyd", "xfce4-power-manager", "network-manager-gnome"):
+          for package in ("python3-gi", "gir1.2-gtk-4.0", "wmctrl", "mate-polkit", "xfce4-notifyd", "xfce4-power-manager", "network-manager-gnome", "pavucontrol"):
               if package not in packages:
                   raise SystemExit(f"KikiShell runtime package is missing: {package}")
           PY
