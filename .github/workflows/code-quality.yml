@@ -214,6 +214,7 @@ jobs:
           sh -n scripts/generate-iso-package-inventory.sh
           sh -n scripts/test-sharkplay-staging.sh
           sh -n scripts/test-iso.sh
+          sh -n scripts/test-live-iso-integration.sh
           sh -n config/includes.chroot/usr/local/bin/kiki-monitor
           sh -n config/includes.chroot/usr/local/bin/kikios-xfce-defaults
           sh -n config/includes.chroot/usr/local/bin/kiki-gpu-setup
@@ -257,6 +258,20 @@ jobs:
           grep -Fqx 'waybar' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'fuzzel' config/package-lists/kiki-desktop.list.chroot
           grep -Fqx 'xwayland' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'dbus-daemon' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'pipewire-audio' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'pulseaudio-utils' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'pavucontrol' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'xfce4-power-manager' config/package-lists/kiki-desktop.list.chroot
+          grep -Fqx 'mate-polkit' config/package-lists/kiki-desktop.list.chroot
+          LIGHTDM_CONF="config/includes.chroot/etc/lightdm/lightdm.conf.d/50-kikios-session.conf"
+          SESSION_ENTRY="config/includes.chroot/usr/share/wayland-sessions/kikios-wayland.desktop"
+          SESSION_LAUNCHER="config/includes.chroot/usr/local/bin/kikios-wayland-session"
+          grep -Fqx 'user-session=kikios-wayland' "$LIGHTDM_CONF"
+          grep -Fqx 'Exec=/usr/local/bin/kikios-wayland-session' <(grep '^Exec=' "$SESSION_ENTRY")
+          grep -Fqx 'TryExec=/usr/local/bin/kikios-wayland-session' <(grep '^TryExec=' "$SESSION_ENTRY")
+          grep -Fq 'export GDK_BACKEND="wayland,x11"' "$SESSION_LAUNCHER"
+          ! grep -Fq 'SDL_VIDEODRIVER="wayland,x11"' "$SESSION_LAUNCHER"
       - name: Validate ISO volume identity
         run: sh scripts/test-iso-volume-id.sh
       - name: Validate package inventory generator
@@ -269,6 +284,8 @@ jobs:
           test -x config/includes.chroot/usr/local/bin/kiki-gpu-setup
           test -x config/includes.chroot/usr/local/bin/fastfetch
           test -x config/includes.chroot/usr/local/bin/kikifetch
-          test -x config/includes.chroot/usr/local/bin/kikios-wayland-session
-          test -x config/includes.chroot/usr/local/bin/kikios-layout-switch
+          for executable in config/includes.chroot/usr/local/bin/*; do
+            [ -f "$executable" ] || continue
+            test -x "$executable" || { echo "::error::Missing executable mode: $executable"; exit 1; }
+          done
           test -x config/includes.chroot/etc/skel/.config/labwc/autostart
