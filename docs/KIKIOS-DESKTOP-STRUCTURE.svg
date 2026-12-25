@@ -51,7 +51,7 @@
   <text x="72" y="592" class="head">05  SESSION SERVICES + WALLPAPER</text>
   <text x="72" y="624" class="muted">Appearance helper</text>
   <text x="72" y="644" class="path">/usr/local/bin/kikios-xfce-defaults</text>
-  <text x="72" y="676" class="muted">PolicyKit • NetworkManager • notifications • power</text>
+  <text x="72" y="676" class="muted">PolicyKit • network settings • audio • notifications • power</text>
   <text x="72" y="696" class="path">/usr/libexec/polkit-mate-authentication-agent-1</text>
   <text x="650" y="644" class="muted">Wallpaper channel seed</text>
   <text x="650" y="664" class="path">/etc/skel/.config/xfce4/xfconf/</text>
