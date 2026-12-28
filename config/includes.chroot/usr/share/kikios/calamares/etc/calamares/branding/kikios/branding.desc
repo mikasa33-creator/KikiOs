@@ -1,5 +1,5 @@
 ---
-componentName: KikiOS
+componentName: kikios
 welcomeStyleCalamares: true
 welcomeExpandingLogo: true
 windowExpanding: normal
@@ -9,10 +9,10 @@ windowPlacement: center
 strings:
   productName: KikiOS
   shortProductName: KikiOS
-  version: "1.0"
-  shortVersion: "1.0"
-  versionedName: KikiOS 1.0
-  shortVersionedName: KikiOS 1.0
+  version: "1.0.0"
+  shortVersion: "1.0.0"
+  versionedName: KikiOS 1.0.0
+  shortVersionedName: KikiOS 1.0.0
   bootloaderEntryName: KikiOS
   productUrl: https://mikasa33-creator.github.io/KikiOs/
   supportUrl: https://github.com/mikasa33-creator/KikiOs/issues

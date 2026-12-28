@@ -74,7 +74,14 @@ if pgrep -x waybar >/dev/null 2>&1; then
   done
 fi
 
-nohup waybar -c "$CFG" -s "$CSS" >/dev/null 2>&1 &
+# Start the replacement Waybar in its own session so killing the previous bar
+# (for example when triggered by clicking the bar's own layout button) cannot
+# terminate the new instance.
+if command -v setsid >/dev/null 2>&1; then
+  setsid waybar -c "$CFG" -s "$CSS" </dev/null >/dev/null 2>&1 &
+else
+  nohup waybar -c "$CFG" -s "$CSS" </dev/null >/dev/null 2>&1 &
+fi
 
 if [ "$action" != "apply" ] && command -v notify-send >/dev/null 2>&1; then
   if [ "$target" = "dock" ]; then

@@ -8,11 +8,9 @@ LOG_FILE="${SCRIPT_DIR}/kikios-build.log"
 OUTPUT_DIR="${SCRIPT_DIR}/output"
 MIN_FREE_GB="${MIN_FREE_GB:-20}"
 VERSION_FILE="${SCRIPT_DIR}/VERSION"
-if [[ ! -s "$VERSION_FILE" ]]; then
-  echo "[ERROR] VERSION file not found: $VERSION_FILE" >&2
-  exit 1
+if [[ -z "${KIKIOS_VERSION:-}" ]]; then
+  KIKIOS_VERSION="$(bash "${SCRIPT_DIR}/scripts/resolve-version.sh" read-base "$VERSION_FILE")"
 fi
-KIKIOS_VERSION="${KIKIOS_VERSION:-$(tr -d '\r\n' < "$VERSION_FILE")}"
 if ! [[ "$KIKIOS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
   echo "[ERROR] Invalid KikiOS version: $KIKIOS_VERSION" >&2
   exit 1
@@ -322,7 +320,7 @@ for required_file in "${GRUB_THEME_DIR}/theme.txt" "${GRUB_THEME_DIR}/background
   log INFO "GRUB theme asset OK: $required_file"
 done
 
-PNG_SIGNATURE="$(od -An -tx1 -N8 "${GRUB_THEME_DIR}/background.png" | tr -d ' \\n')"
+PNG_SIGNATURE="$(od -An -tx1 -N8 "${GRUB_THEME_DIR}/background.png" | tr -d ' \n')"
 if [[ "$PNG_SIGNATURE" != "89504e470d0a1a0a" ]]; then
   log ERROR "Background GRUB bukan PNG valid."
   exit 1
@@ -383,7 +381,8 @@ else
   log WARN "SharkPlay excluded from ISO: current evaluation license does not permit redistribution."
   sh "$SCRIPT_DIR/scripts/unstage-sharkplay.sh" "$SCRIPT_DIR/config/includes.chroot"
 fi
-log INFO "Menyiapkan branding Calamares KikiOS..."
+log INFO "Menyiapkan branding dan versi Calamares/os-release KikiOS (${KIKIOS_VERSION})..."
+bash "${SCRIPT_DIR}/scripts/resolve-version.sh" sync-files "$KIKIOS_VERSION" "$SCRIPT_DIR"
 CALAMARES_BRANDING_DIR="${SCRIPT_DIR}/config/includes.chroot/usr/share/kikios/calamares/etc/calamares/branding/kikios"
 install -d "${CALAMARES_BRANDING_DIR}"
 install -m 0644 "${KIKIOS_LOGO}" "${CALAMARES_BRANDING_DIR}/logo.png"

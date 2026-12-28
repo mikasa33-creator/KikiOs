@@ -138,6 +138,11 @@
       <action name="Execute" command="/usr/local/bin/kikios-layout-switch toggle" />
     </keybind>
 
+    <!-- KikiOS Control Center -->
+    <keybind key="W-i">
+      <action name="Execute" command="/usr/local/bin/kikios-welcome" />
+    </keybind>
+
     <!-- Power Menu -->
     <keybind key="W-Escape">
       <action name="Execute" command="wlogout -b 5 -c 16 -r 16" />
@@ -148,10 +153,10 @@
 
     <!-- Screenshots -->
     <keybind key="Print">
-      <action name="Execute" command="/bin/sh -c 'mkdir -p ~/Pictures &amp;&amp; f=~/Pictures/KikiOS-$(date +%Y%m%d-%H%M%S).png &amp;&amp; grim &quot;$f&quot; &amp;&amp; wl-copy &lt; &quot;$f&quot; &amp;&amp; notify-send -i camera-photo &quot;Screenshot disimpan&quot; &quot;$f&quot;'" />
+      <action name="Execute" command="/usr/local/bin/kikios-screenshot full" />
     </keybind>
     <keybind key="W-S-s">
-      <action name="Execute" command="/bin/sh -c 'mkdir -p ~/Pictures &amp;&amp; f=~/Pictures/KikiOS-$(date +%Y%m%d-%H%M%S).png &amp;&amp; geom=$(slurp) || exit 0; grim -g &quot;$geom&quot; &quot;$f&quot; &amp;&amp; wl-copy &lt; &quot;$f&quot; &amp;&amp; notify-send -i camera-photo &quot;Screenshot area disalin&quot; &quot;$f&quot;'" />
+      <action name="Execute" command="/usr/local/bin/kikios-screenshot region" />
     </keybind>
 
     <!-- Window Management -->

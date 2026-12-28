@@ -17,6 +17,12 @@
     <item label="SharkPlay Gaming">
       <action name="Execute" command="kiki-game-assistant" />
     </item>
+    <item label="KikiOS Control Center">
+      <action name="Execute" command="/usr/local/bin/kikios-welcome" />
+    </item>
+    <item label="Screenshot Area">
+      <action name="Execute" command="/usr/local/bin/kikios-screenshot region" />
+    </item>
     <separator />
     <menu id="layout-menu" label="Layout Desktop">
       <item label="Mode Dock (ala Bayu / macOS)">
@@ -24,6 +30,17 @@
       </item>
       <item label="Mode Panel (ala Windows)">
         <action name="Execute" command="/usr/local/bin/kikios-layout-switch panel" />
+      </item>
+    </menu>
+    <menu id="wallpaper-menu" label="Wallpaper">
+      <item label="Default">
+        <action name="Execute" command="/usr/local/bin/kikios-wallpaper set default" />
+      </item>
+      <item label="Gaming">
+        <action name="Execute" command="/usr/local/bin/kikios-wallpaper set gaming" />
+      </item>
+      <item label="Minimal">
+        <action name="Execute" command="/usr/local/bin/kikios-wallpaper set minimal" />
       </item>
     </menu>
     <menu id="settings-menu" label="Pengaturan">

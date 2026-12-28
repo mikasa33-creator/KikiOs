@@ -32,8 +32,9 @@
     "custom/appname": {
       "format": "KikiOS",
       "on-click": "fuzzel",
+      "on-click-right": "/usr/local/bin/kikios-welcome",
       "tooltip": true,
-      "tooltip-format": "Buka launcher aplikasi (Super+Space)"
+      "tooltip-format": "Klik kiri: Launcher (Super+Space)\nKlik kanan: Control Center (Super+I)"
     },
     "custom/layout": {
       "format": "  Dock",

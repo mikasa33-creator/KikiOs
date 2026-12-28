@@ -1,0 +1,95 @@
+#!/bin/sh
+# KikiOS wallpaper switcher — works on both Wayland (swaybg) and XFCE (xfconf).
+# Usage:
+#   kikios-wallpaper apply
+#   kikios-wallpaper set {default|gaming|minimal|/absolute/path/to/image}
+set -eu
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="${CONFIG_HOME}/kikios"
+STATE_FILE="${STATE_DIR}/wallpaper"
+BG_DIR="/usr/share/backgrounds/kikios"
+
+mkdir -p "$STATE_DIR"
+
+resolve_target() {
+  case "${1:-}" in
+    default) echo "${BG_DIR}/kikios-default.png" ;;
+    gaming)  echo "${BG_DIR}/kikios-gaming.png" ;;
+    minimal) echo "${BG_DIR}/kikios-minimal.png" ;;
+    "")
+      if [ -f "$STATE_FILE" ]; then
+        saved="$(cat "$STATE_FILE" 2>/dev/null || true)"
+        if [ -n "$saved" ] && [ -f "$saved" ] && [ ! -L "$saved" ]; then
+          echo "$saved"
+          return
+        fi
+      fi
+      echo "${BG_DIR}/kikios-default.png"
+      ;;
+    *)
+      echo "$1"
+      ;;
+  esac
+}
+
+cmd="${1:-apply}"
+case "$cmd" in
+  apply)
+    target="$(resolve_target "")"
+    ;;
+  set)
+    target="$(resolve_target "${2:-default}")"
+    ;;
+  default|gaming|minimal)
+    target="$(resolve_target "$cmd")"
+    ;;
+  get)
+    resolve_target ""
+    exit 0
+    ;;
+  *)
+    echo "Usage: $0 {apply|get|default|gaming|minimal|set <preset-or-path>}" >&2
+    exit 1
+    ;;
+esac
+
+if [ ! -f "$target" ] || [ -L "$target" ]; then
+  echo "Wallpaper tidak ditemukan atau tidak valid: $target" >&2
+  exit 1
+fi
+
+printf '%s\n' "$target" > "$STATE_FILE"
+
+if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  if command -v swaybg >/dev/null 2>&1; then
+    if pgrep -x swaybg >/dev/null 2>&1; then
+      pkill -x swaybg >/dev/null 2>&1 || true
+      attempt=0
+      while pgrep -x swaybg >/dev/null 2>&1 && [ "$attempt" -lt 15 ]; do
+        sleep 0.1
+        attempt=$((attempt + 1))
+      done
+    fi
+    if command -v setsid >/dev/null 2>&1; then
+      setsid swaybg -m fill -i "$target" </dev/null >/dev/null 2>&1 &
+    else
+      nohup swaybg -m fill -i "$target" </dev/null >/dev/null 2>&1 &
+    fi
+  fi
+fi
+
+if command -v xfconf-query >/dev/null 2>&1 && pgrep -x xfdesktop >/dev/null 2>&1; then
+  xfconf-query -c xfce4-desktop -l 2>/dev/null | while IFS= read -r prop; do
+    case "$prop" in
+      /backdrop/*/last-image)
+        xfconf-query -c xfce4-desktop -p "$prop" --create -t string -s "$target" >/dev/null 2>&1 || true
+        ;;
+    esac
+  done
+  xfdesktop --reload >/dev/null 2>&1 || true
+fi
+
+if [ "$cmd" != "apply" ] && command -v notify-send >/dev/null 2>&1; then
+  notify-send -t 2000 "KikiOS Wallpaper" "Wallpaper diubah ke $(basename "$target")"
+fi

@@ -164,7 +164,9 @@ def launch_with_wine(
         if target_log.is_symlink():
             raise ValueError("The SharkPlay log path is a symbolic link; refusing to use it.")
         target_log.parent.mkdir(parents=True, exist_ok=True)
-        stream = open(target_log, "w", encoding="utf-8", errors="replace")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(target_log, flags, 0o600)
+        stream = os.fdopen(fd, "w", encoding="utf-8", errors="replace")
         popen_kwargs["stdout"] = stream
         popen_kwargs["stderr"] = subprocess.STDOUT
 

@@ -33,8 +33,9 @@
   "custom/start": {
     "format": "KikiOS",
     "on-click": "fuzzel",
+    "on-click-right": "/usr/local/bin/kikios-welcome",
     "tooltip": true,
-    "tooltip-format": "Buka menu aplikasi (Super+Space)"
+    "tooltip-format": "Klik kiri: Launcher (Super+Space)\nKlik kanan: Control Center (Super+I)"
   },
   "wlr/taskbar": {
     "format": "{icon}",

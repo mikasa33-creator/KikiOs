@@ -1,8 +1,10 @@
 #!/bin/sh
 # KikiOS Wayland (Labwc) autostart — clean, lightweight, fast in QEMU & Intel HD 4000.
 
-# Wallpaper (native Wayland layer-shell)
-if [ -s /usr/share/backgrounds/kikios/kikios-default.png ] && command -v swaybg >/dev/null 2>&1; then
+# Wallpaper (persisted via kikios-wallpaper, falls back to default)
+if [ -x /usr/local/bin/kikios-wallpaper ]; then
+  /usr/local/bin/kikios-wallpaper apply >/dev/null 2>&1 &
+elif [ -s /usr/share/backgrounds/kikios/kikios-default.png ] && command -v swaybg >/dev/null 2>&1; then
   swaybg -m fill -i /usr/share/backgrounds/kikios/kikios-default.png >/dev/null 2>&1 &
 fi
 
@@ -31,4 +33,9 @@ if [ -x /usr/local/bin/kikios-layout-switch ]; then
   /usr/local/bin/kikios-layout-switch apply >/dev/null 2>&1 &
 elif command -v waybar >/dev/null 2>&1; then
   waybar >/dev/null 2>&1 &
+fi
+
+# Show KikiOS Control Center once on first login (user can disable with checkbox).
+if [ -x /usr/local/bin/kikios-welcome ] && [ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/kikios/welcome-seen" ]; then
+  (sleep 1 && exec /usr/local/bin/kikios-welcome --autostart) >/dev/null 2>&1 &
 fi

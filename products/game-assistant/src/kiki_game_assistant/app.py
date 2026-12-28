@@ -1,6 +1,7 @@
 """GTK4 interface for KikiOS SharkPlay."""
 from __future__ import annotations
 
+import shlex
 import threading
 from pathlib import Path
 
@@ -588,7 +589,12 @@ class GameAssistant(Gtk.Application):
             text_view.set_editable(False)
             text_view.set_monospace(True)
             try:
-                body = log_file.read_text(encoding="utf-8", errors="replace") if log_file.is_file() else "No launch log recorded yet."
+                if log_file.is_symlink():
+                    body = "Refusing to read a symbolic link log file."
+                elif log_file.is_file():
+                    body = log_file.read_text(encoding="utf-8", errors="replace")
+                else:
+                    body = "No launch log recorded yet."
             except OSError as error:
                 body = f"Could not read log: {error}"
             text_view.get_buffer().set_text(body)
@@ -652,7 +658,8 @@ class GameAssistant(Gtk.Application):
                 plan_label.set_text(f"No Winetricks verbs listed for {profile.get('name', 'this profile')}.")
                 return
             prefix = prefix_info(executable, profile["id"])["path"]
-            cmd = f'WINEPREFIX="{prefix}" winetricks {" ".join(verbs)}'
+            quoted_verbs = " ".join(shlex.quote(str(verb)) for verb in verbs)
+            cmd = f"WINEPREFIX={shlex.quote(str(prefix))} winetricks {quoted_verbs}"
             _copy_to_clipboard(dialog, cmd)
             plan_label.set_text(
                 f"Copied command to clipboard (review carefully before running):\n{cmd}"

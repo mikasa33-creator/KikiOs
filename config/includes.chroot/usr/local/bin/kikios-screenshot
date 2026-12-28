@@ -1,0 +1,59 @@
+#!/bin/sh
+# KikiOS screenshot helper — Wayland (grim/slurp/wl-copy) with X11 fallback.
+# Usage: kikios-screenshot {full|region}
+set -eu
+
+mode="${1:-full}"
+out_dir="${XDG_PICTURES_DIR:-$HOME/Pictures}"
+mkdir -p "$out_dir"
+out_file="${out_dir}/KikiOS-$(date +%Y%m%d-%H%M%S).png"
+
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -t 2500 -i camera-photo "$1" "$2"
+  fi
+}
+
+if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  command -v grim >/dev/null 2>&1 || {
+    notify "Screenshot gagal" "Paket grim belum terpasang."
+    exit 1
+  }
+  case "$mode" in
+    full)
+      grim "$out_file"
+      ;;
+    region)
+      command -v slurp >/dev/null 2>&1 || {
+        notify "Screenshot gagal" "Paket slurp belum terpasang."
+        exit 1
+      }
+      geom="$(slurp 2>/dev/null || true)"
+      [ -n "$geom" ] || exit 0
+      grim -g "$geom" "$out_file"
+      ;;
+    *)
+      echo "Usage: $0 {full|region}" >&2
+      exit 1
+      ;;
+  esac
+  if command -v wl-copy >/dev/null 2>&1 && [ -s "$out_file" ]; then
+    wl-copy < "$out_file" || true
+  fi
+  notify "Screenshot disimpan" "$(basename "$out_file") (juga disalin ke clipboard)"
+  exit 0
+fi
+
+if command -v xfce4-screenshooter >/dev/null 2>&1; then
+  case "$mode" in
+    full)   exec xfce4-screenshooter -f -s "$out_file" ;;
+    region) exec xfce4-screenshooter -r -s "$out_file" ;;
+    *)
+      echo "Usage: $0 {full|region}" >&2
+      exit 1
+      ;;
+  esac
+fi
+
+echo "Tidak ada utilitas screenshot yang tersedia." >&2
+exit 1

@@ -154,6 +154,8 @@ jobs:
         run: |
           bash -n build-kikios.sh
           bash -n auto/config
+          bash -n scripts/resolve-version.sh
+          bash -n scripts/test-auto-version.sh
           sh -n scripts/stage-sharkplay.sh
           sh -n scripts/unstage-sharkplay.sh
           sh -n scripts/iso-volume-id.sh
@@ -171,7 +173,8 @@ jobs:
           sh -n config/includes.chroot/usr/local/bin/kikishell-hub
           sh -n config/includes.chroot/usr/local/bin/kikios-control-center
           sh -n config/includes.chroot/etc/skel/.config/labwc/autostart
-          chmod +x scripts/test-live-iso-integration.sh scripts/test-iso-volume-id.sh scripts/test-sharkplay-staging.sh
+          chmod +x scripts/resolve-version.sh scripts/test-auto-version.sh scripts/test-live-iso-integration.sh scripts/test-iso-volume-id.sh scripts/test-sharkplay-staging.sh
+          bash scripts/test-auto-version.sh
           scripts/test-live-iso-integration.sh
           sh scripts/test-iso-volume-id.sh
           sh scripts/test-sharkplay-staging.sh

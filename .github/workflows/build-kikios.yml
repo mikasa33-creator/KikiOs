@@ -18,9 +18,9 @@ on:
         default: "7"
         type: string
       release_tag:
-        description: "Tag prerelease beta (contoh: v1.0.0-beta.1)"
+        description: "Tag prerelease beta ('auto' untuk auto-increment vX.Y.Z-beta.N, atau isi manual)"
         required: false
-        default: "v1.0.0-beta.1"
+        default: "auto"
         type: string
       publish_release:
         description: "Publikasikan ISO ke GitHub Releases (prerelease beta)"
@@ -52,24 +52,11 @@ jobs:
           INPUT_PUBLISH_RELEASE: "${{ inputs.publish_release }}"
           INPUT_PUBLISH_SOURCEFORGE: "${{ inputs.publish_sourceforge }}"
         run: |
-          VERSION="$(cat VERSION)"
-          if [[ ! "$VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
-            echo "::error::File VERSION tidak menggunakan format versi yang valid: $VERSION"
-            exit 1
-          fi
+          chmod +x scripts/resolve-version.sh
+          VERSION="$(bash scripts/resolve-version.sh read-base VERSION)"
 
           MIN_FREE_GB="${INPUT_MIN_FREE_GB:-20}"
           RETENTION_DAYS="${INPUT_RETENTION_DAYS:-7}"
-
-          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            RELEASE_TAG="$GITHUB_REF_NAME"
-            PUBLISH_RELEASE="true"
-            PUBLISH_SOURCEFORGE="false"
-          else
-            RELEASE_TAG="${INPUT_RELEASE_TAG:-v${VERSION}-beta.1}"
-            PUBLISH_RELEASE="${INPUT_PUBLISH_RELEASE:-false}"
-            PUBLISH_SOURCEFORGE="${INPUT_PUBLISH_SOURCEFORGE:-false}"
-          fi
 
           if ! [[ "$MIN_FREE_GB" =~ ^[0-9]+$ ]] || [ "$MIN_FREE_GB" -lt 1 ]; then
             echo "::error::min_free_gb harus berupa angka minimal 1."
@@ -79,18 +66,43 @@ jobs:
             echo "::error::retention_days harus berupa angka 1 sampai 90."
             exit 1
           fi
+
+          KIKIOS_VERSION="$VERSION"
+
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            RELEASE_TAG="$GITHUB_REF_NAME"
+            PUBLISH_RELEASE="true"
+            PUBLISH_SOURCEFORGE="false"
+            TAG_VERSION="$(bash scripts/resolve-version.sh parse-beta-tag "$RELEASE_TAG")"
+            if [ "$TAG_VERSION" != "$VERSION" ]; then
+              echo "::warning::Tag $RELEASE_TAG menggunakan versi $TAG_VERSION (berbeda dari file VERSION: $VERSION). Menggunakan $TAG_VERSION untuk konsistensi ISO."
+              KIKIOS_VERSION="$TAG_VERSION"
+            fi
+          else
+            PUBLISH_RELEASE="${INPUT_PUBLISH_RELEASE:-false}"
+            PUBLISH_SOURCEFORGE="${INPUT_PUBLISH_SOURCEFORGE:-false}"
+            RAW_TAG="$(printf '%s' "${INPUT_RELEASE_TAG:-auto}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            if [ -z "$RAW_TAG" ] || [ "${RAW_TAG,,}" = "auto" ]; then
+              EXISTING_TAGS="$(git ls-remote --tags --refs origin 'refs/tags/v*-beta.*' 2>/dev/null | awk '{print $2}' || git tag -l 'v*-beta.*')"
+              RELEASE_TAG="$(printf '%s\n' "$EXISTING_TAGS" | bash scripts/resolve-version.sh next-beta-tag "$VERSION")"
+            else
+              RELEASE_TAG="$RAW_TAG"
+            fi
+          fi
+
           if [ "$PUBLISH_RELEASE" = "true" ]; then
-            if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]; then
+            if ! TAG_VERSION="$(bash scripts/resolve-version.sh parse-beta-tag "$RELEASE_TAG")"; then
               echo "::error::release_tag harus berupa prerelease beta, contoh v${VERSION}-beta.1; tag stabil tidak diterbitkan oleh workflow ini."
               exit 1
             fi
-            if [[ "$RELEASE_TAG" != "v${VERSION}-beta."* ]]; then
-              echo "::error::release_tag ($RELEASE_TAG) harus cocok dengan VERSION ($VERSION) dan akhiran -beta.N."
+            if [ "$GITHUB_EVENT_NAME" != "push" ] && [ "$TAG_VERSION" != "$VERSION" ]; then
+              echo "::error::release_tag ($RELEASE_TAG) harus cocok dengan VERSION ($VERSION) dan akhiran -beta.N (atau gunakan 'auto')."
               exit 1
             fi
           fi
 
           {
+            echo "KIKIOS_VERSION=$KIKIOS_VERSION"
             echo "MIN_FREE_GB=$MIN_FREE_GB"
             echo "RETENTION_DAYS=$RETENTION_DAYS"
             echo "RELEASE_TAG=$RELEASE_TAG"
@@ -99,7 +111,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
           BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT}"
-          echo "Input valid: KikiOS $VERSION build $BUILD_ID, event=$GITHUB_EVENT_NAME, min_disk=${MIN_FREE_GB}GB, retention=${RETENTION_DAYS}d, publish_release=${PUBLISH_RELEASE}, release_tag=${RELEASE_TAG}."
+          echo "Input valid: KikiOS $KIKIOS_VERSION build $BUILD_ID, event=$GITHUB_EVENT_NAME, min_disk=${MIN_FREE_GB}GB, retention=${RETENTION_DAYS}d, publish_release=${PUBLISH_RELEASE}, release_tag=${RELEASE_TAG}."
 
       - name: Bebaskan ruang disk runner
         run: |
@@ -125,7 +137,7 @@ jobs:
           KIKIOS_BUILD_ID: "${{ github.run_number }}-A${{ github.run_attempt }}"
         run: |
           chmod +x build-kikios.sh
-          sudo env MIN_FREE_GB="$MIN_FREE_GB" KIKIOS_BUILD_ID="$KIKIOS_BUILD_ID" ./build-kikios.sh
+          sudo env MIN_FREE_GB="$MIN_FREE_GB" KIKIOS_BUILD_ID="$KIKIOS_BUILD_ID" KIKIOS_VERSION="$KIKIOS_VERSION" ./build-kikios.sh
 
       - name: Kembalikan kepemilikan hasil build ke runner
         if: always()
@@ -138,7 +150,7 @@ jobs:
         if: success()
         run: |
           shopt -s nullglob
-          VERSION="$(cat VERSION)"
+          VERSION="${KIKIOS_VERSION:-$(cat VERSION)}"
           BUILD_ID="${GITHUB_RUN_NUMBER}-A${GITHUB_RUN_ATTEMPT}"
           iso_pattern="output/KikiOS-${VERSION}-Build${BUILD_ID}-*-amd64.iso"
           isos=( $iso_pattern )

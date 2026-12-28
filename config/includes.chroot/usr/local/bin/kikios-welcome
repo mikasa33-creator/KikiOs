@@ -1,0 +1,354 @@
+#!/usr/bin/python3
+"""KikiOS Welcome & Control Center — clean GTK4 hub for layout, wallpaper, and quick tools."""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gdk, Gio, Gtk
+
+CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+STATE_DIR = CONFIG_HOME / "kikios"
+SEEN_FILE = STATE_DIR / "welcome-seen"
+LAYOUT_FILE = STATE_DIR / "layout"
+WALLPAPER_FILE = STATE_DIR / "wallpaper"
+BG_DIR = Path("/usr/share/backgrounds/kikios")
+LOGO_PATH = Path("/usr/share/pixmaps/kikios-logo.png")
+
+APP_CSS = """
+window {
+    background-color: #0b0e1a;
+    color: #f1f5ff;
+    font-family: "Inter", "Noto Sans", sans-serif;
+}
+.hero-title {
+    color: #f8faff;
+    font-size: 22px;
+    font-weight: 800;
+}
+.section-label {
+    color: #8d98ba;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+.card {
+    background-color: #12172b;
+    border: 1px solid rgba(148, 163, 255, 0.16);
+    border-radius: 14px;
+    padding: 14px;
+}
+button.choice-btn {
+    background-color: #171e38;
+    color: #e2e8f8;
+    border: 1px solid rgba(148, 163, 255, 0.18);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 600;
+}
+button.choice-btn:hover {
+    background-color: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.50);
+    color: #ffffff;
+}
+button.choice-active {
+    background-color: rgba(56, 189, 248, 0.20);
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+button.action-btn {
+    background-color: #161d34;
+    color: #e2e8f8;
+    border: 1px solid rgba(148, 163, 255, 0.14);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+button.action-btn:hover {
+    background-color: rgba(168, 85, 247, 0.20);
+    border-color: rgba(168, 85, 247, 0.45);
+    color: #ffffff;
+}
+button.install-btn {
+    background-color: #38bdf8;
+    color: #081221;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 700;
+}
+button.install-btn:hover {
+    background-color: #67e8f9;
+}
+"""
+
+
+def _read_text(path: Path, default: str) -> str:
+    try:
+        value = path.read_text(encoding="utf-8").strip()
+        return value or default
+    except OSError:
+        return default
+
+
+def _spawn(cmd: list[str]) -> None:
+    if not cmd or not shutil.which(cmd[0]):
+        return
+    try:
+        subprocess.Popen(cmd, start_new_session=True, shell=False)
+    except OSError:
+        pass
+
+
+class KikiWelcomeApp(Gtk.Application):
+    def __init__(self, autostart: bool = False) -> None:
+        super().__init__(
+            application_id="id.kikios.Welcome",
+            flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
+        )
+        self.autostart = autostart
+        self.window = None
+        self.status_label = None
+        self.layout_buttons: dict[str, Gtk.Button] = {}
+        self.wallpaper_buttons: dict[str, Gtk.Button] = {}
+
+    def _install_css(self) -> None:
+        provider = Gtk.CssProvider()
+        provider.load_from_data(APP_CSS.encode("utf-8"))
+        display = Gdk.Display.get_default()
+        if display is not None:
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
+
+    def _set_status(self, text: str) -> None:
+        if self.status_label is not None:
+            self.status_label.set_text(text)
+
+    def _refresh_active_states(self) -> None:
+        current_layout = _read_text(LAYOUT_FILE, "dock")
+        for key, btn in self.layout_buttons.items():
+            if key == current_layout:
+                btn.add_css_class("choice-active")
+            else:
+                btn.remove_css_class("choice-active")
+
+        current_wp = Path(_read_text(WALLPAPER_FILE, str(BG_DIR / "kikios-default.png"))).name
+        for key, btn in self.wallpaper_buttons.items():
+            if f"kikios-{key}.png" == current_wp:
+                btn.add_css_class("choice-active")
+            else:
+                btn.remove_css_class("choice-active")
+
+    def _switch_layout(self, mode: str) -> None:
+        if shutil.which("kikios-layout-switch") or Path("/usr/local/bin/kikios-layout-switch").is_file():
+            _spawn(["/usr/local/bin/kikios-layout-switch", mode])
+            try:
+                STATE_DIR.mkdir(parents=True, exist_ok=True)
+                LAYOUT_FILE.write_text(f"{mode}\n", encoding="utf-8")
+            except OSError:
+                pass
+            self._refresh_active_states()
+            label = "Mode Dock (Top bar + Dock bawah)" if mode == "dock" else "Mode Panel (Panel bawah tunggal)"
+            self._set_status(f"Layout diganti ke {label}.")
+        else:
+            self._set_status("Skrip layout switcher hanya aktif di sesi KikiOS Wayland.")
+
+    def _switch_wallpaper(self, preset: str) -> None:
+        target = BG_DIR / f"kikios-{preset}.png"
+        if not target.is_file():
+            self._set_status(f"Wallpaper tidak ditemukan: {target.name}")
+            return
+        if Path("/usr/local/bin/kikios-wallpaper").is_file():
+            _spawn(["/usr/local/bin/kikios-wallpaper", "set", preset])
+            try:
+                STATE_DIR.mkdir(parents=True, exist_ok=True)
+                WALLPAPER_FILE.write_text(f"{target}\n", encoding="utf-8")
+            except OSError:
+                pass
+            self._refresh_active_states()
+            self._set_status(f"Wallpaper diganti ke {preset.title()}.")
+
+    def _on_autostart_toggle(self, check: Gtk.CheckButton) -> None:
+        try:
+            STATE_DIR.mkdir(parents=True, exist_ok=True)
+            if check.get_active():
+                SEEN_FILE.write_text("1\n", encoding="utf-8")
+            elif SEEN_FILE.exists():
+                SEEN_FILE.unlink()
+        except OSError:
+            pass
+
+    def do_activate(self) -> None:
+        if self.autostart and SEEN_FILE.exists():
+            self.quit()
+            return
+        if self.window is not None:
+            self.window.present()
+            return
+
+        self._install_css()
+
+        self.window = Gtk.ApplicationWindow(application=self)
+        self.window.set_title("KikiOS Control Center")
+        self.window.set_default_size(640, 560)
+        self.window.set_resizable(False)
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        root.set_margin_top(22)
+        root.set_margin_bottom(18)
+        root.set_margin_start(22)
+        root.set_margin_end(22)
+        self.window.set_child(root)
+
+        # Header
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        if LOGO_PATH.is_file():
+            logo = Gtk.Image.new_from_file(str(LOGO_PATH))
+            logo.set_pixel_size(52)
+            header.append(logo)
+        title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        title_box.set_hexpand(True)
+        title = Gtk.Label(label="Selamat datang di KikiOS")
+        title.add_css_class("hero-title")
+        title.set_xalign(0)
+        subtitle = Gtk.Label(label="Atur tampilan desktop, wallpaper, dan akses cepat alat harianmu.")
+        subtitle.set_xalign(0)
+        subtitle.set_wrap(True)
+        subtitle.add_css_class("dim-label")
+        title_box.append(title)
+        title_box.append(subtitle)
+        header.append(title_box)
+
+        if shutil.which("calamares-install-debian"):
+            install_btn = Gtk.Button(label="Install KikiOS")
+            install_btn.add_css_class("install-btn")
+            install_btn.set_valign(Gtk.Align.CENTER)
+            install_btn.connect("clicked", lambda _b: _spawn(["calamares-install-debian"]))
+            header.append(install_btn)
+        root.append(header)
+
+        # Layout switcher card (Bayu-style)
+        layout_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        layout_card.add_css_class("card")
+        l_head = Gtk.Label(label="LAYOUT DESKTOP (WAYLAND)")
+        l_head.add_css_class("section-label")
+        l_head.set_xalign(0)
+        layout_card.append(l_head)
+        l_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        l_row.set_homogeneous(True)
+        for key, label in (
+            ("dock", "Mode Dock  (Top bar + Dock bawah)"),
+            ("panel", "Mode Panel  (Panel bawah tunggal)"),
+        ):
+            btn = Gtk.Button(label=label)
+            btn.add_css_class("choice-btn")
+            btn.connect("clicked", lambda _b, m=key: self._switch_layout(m))
+            self.layout_buttons[key] = btn
+            l_row.append(btn)
+        layout_card.append(l_row)
+        root.append(layout_card)
+
+        # Wallpaper card
+        wp_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        wp_card.add_css_class("card")
+        w_head = Gtk.Label(label="WALLPAPER KIKIOS")
+        w_head.add_css_class("section-label")
+        w_head.set_xalign(0)
+        wp_card.append(w_head)
+        w_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        w_row.set_homogeneous(True)
+        for preset, label in (
+            ("default", "Default"),
+            ("gaming", "Gaming"),
+            ("minimal", "Minimal"),
+        ):
+            btn = Gtk.Button(label=label)
+            btn.add_css_class("choice-btn")
+            btn.connect("clicked", lambda _b, p=preset: self._switch_wallpaper(p))
+            self.wallpaper_buttons[preset] = btn
+            w_row.append(btn)
+        wp_card.append(w_row)
+        root.append(wp_card)
+
+        # Quick actions card
+        act_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        act_card.add_css_class("card")
+        a_head = Gtk.Label(label="ALAT & PINTASAN CEPAT")
+        a_head.add_css_class("section-label")
+        a_head.set_xalign(0)
+        act_card.append(a_head)
+
+        grid = Gtk.Grid(column_spacing=10, row_spacing=10)
+        grid.set_column_homogeneous(True)
+        actions = [
+            ("SharkPlay Gaming", ["kiki-game-assistant"], 0, 0),
+            ("Cek GPU & Vulkan", self._gpu_check_cmd(), 1, 0),
+            ("Screenshot Area", ["/usr/local/bin/kikios-screenshot", "region"], 2, 0),
+            ("Pengaturan Audio", ["pavucontrol"], 0, 1),
+            ("Jaringan / Wi-Fi", ["nm-connection-editor"], 1, 1),
+            ("Tentang Sistem", ["/usr/bin/python3", "/usr/local/bin/kikios-about-system"], 2, 1),
+        ]
+        for label, cmd, col, row in actions:
+            btn = Gtk.Button(label=label)
+            btn.add_css_class("action-btn")
+            btn.connect("clicked", lambda _b, c=cmd: _spawn(c))
+            grid.attach(btn, col, row, 1, 1)
+        act_card.append(grid)
+        root.append(act_card)
+
+        # Shortcuts hint
+        tips = Gtk.Label(
+            label="Pintasan:  Super+Space Launcher   •   Super+L Ganti Layout   •   Super+G SharkPlay   •   Super+Shift+S Screenshot"
+        )
+        tips.set_wrap(True)
+        tips.set_xalign(0)
+        tips.add_css_class("dim-label")
+        root.append(tips)
+
+        # Footer
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        hide_check = Gtk.CheckButton(label="Jangan tampilkan otomatis saat login")
+        hide_check.set_active(SEEN_FILE.exists())
+        hide_check.connect("toggled", self._on_autostart_toggle)
+        hide_check.set_hexpand(True)
+        footer.append(hide_check)
+
+        close_btn = Gtk.Button(label="Tutup")
+        close_btn.add_css_class("choice-btn")
+        close_btn.connect("clicked", lambda _b: self.window.close())
+        footer.append(close_btn)
+        root.append(footer)
+
+        self.status_label = Gtk.Label(label="Siap digunakan.")
+        self.status_label.set_xalign(0)
+        self.status_label.add_css_class("dim-label")
+        root.append(self.status_label)
+
+        self._refresh_active_states()
+        self.window.present()
+
+    @staticmethod
+    def _gpu_check_cmd() -> list[str]:
+        if shutil.which("foot"):
+            return [
+                "foot",
+                "sh",
+                "-c",
+                "kiki-gpu-setup status; printf '\\nTekan Enter untuk menutup...'; read _",
+            ]
+        return ["xfce4-terminal", "--hold", "-e", "kiki-gpu-setup status"]
+
+
+def main() -> None:
+    autostart = "--autostart" in sys.argv[1:]
+    app = KikiWelcomeApp(autostart=autostart)
+    app.run([])
+
+
+if __name__ == "__main__":
+    main()

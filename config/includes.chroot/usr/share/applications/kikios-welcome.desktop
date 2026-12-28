@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=KikiOS Control Center
+Comment=Atur layout desktop, wallpaper, dan akses cepat alat KikiOS
+Exec=/usr/local/bin/kikios-welcome
+Icon=kikios-logo
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;System;
+Keywords=welcome;control;layout;wallpaper;KikiOS;

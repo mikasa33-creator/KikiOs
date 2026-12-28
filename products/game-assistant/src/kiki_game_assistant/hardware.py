@@ -49,8 +49,7 @@ def _cpu() -> str:
 
 
 def _gpu_devices() -> list[str]:
-    output = _run(["lspci", "-nn"], timeout=5)
-    if output in {"Not installed", "Could not query", "No information"}:
+    if not shutil.which("lspci"):
         return []
     try:
         result = subprocess.run(
