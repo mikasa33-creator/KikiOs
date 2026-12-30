@@ -24,7 +24,7 @@
       "custom/power"
     ],
     "image#logo": {
-      "path": "/usr/share/pixmaps/kikios-logo.png",
+      "path": "/usr/share/icons/hicolor/256x256/apps/kikios-logo.png",
       "size": 20,
       "on-click": "/usr/local/bin/kikishell-hub",
       "tooltip": false
@@ -128,6 +128,8 @@
       "custom/terminal",
       "custom/browser",
       "custom/games",
+      "custom/store",
+      "custom/monitor",
       "custom/sep",
       "wlr/taskbar"
     ],
@@ -160,6 +162,18 @@
       "on-click": "kiki-game-assistant",
       "tooltip": true,
       "tooltip-format": "SharkPlay Gaming (Super+G)"
+    },
+    "custom/store": {
+      "format": "",
+      "on-click": "/usr/local/bin/kikios-store",
+      "tooltip": true,
+      "tooltip-format": "KikiOS App Store"
+    },
+    "custom/monitor": {
+      "format": "",
+      "on-click": "/usr/local/bin/kikios-monitor",
+      "tooltip": true,
+      "tooltip-format": "KikiOS Monitor"
     },
     "custom/sep": {
       "format": "│",

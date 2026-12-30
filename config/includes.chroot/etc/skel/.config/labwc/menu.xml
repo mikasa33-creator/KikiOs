@@ -17,6 +17,12 @@
     <item label="SharkPlay Gaming">
       <action name="Execute" command="kiki-game-assistant" />
     </item>
+    <item label="KikiOS App Store">
+      <action name="Execute" command="/usr/local/bin/kikios-store" />
+    </item>
+    <item label="KikiOS Monitor">
+      <action name="Execute" command="/usr/local/bin/kikios-monitor" />
+    </item>
     <item label="Screenshot Area">
       <action name="Execute" command="/usr/local/bin/kikios-screenshot region" />
     </item>

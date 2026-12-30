@@ -25,7 +25,7 @@
     "custom/power"
   ],
   "image#logo": {
-    "path": "/usr/share/pixmaps/kikios-logo.png",
+    "path": "/usr/share/icons/hicolor/256x256/apps/kikios-logo.png",
     "size": 22,
     "on-click": "/usr/local/bin/kikishell-hub",
     "tooltip": false

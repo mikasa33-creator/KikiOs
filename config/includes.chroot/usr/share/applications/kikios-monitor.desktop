@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KikiOS Monitor
+Comment=Pantau CPU, RAM, ZRAM, disk, jaringan, dan proses secara langsung
+Exec=/usr/local/bin/kikios-monitor
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=monitor;task;cpu;ram;memory;proses;zram;KikiOS;

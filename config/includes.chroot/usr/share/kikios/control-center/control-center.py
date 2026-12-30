@@ -607,6 +607,20 @@ class ControlCenter(Gtk.Application):
         elif key == "devices":
             self._card(
                 page,
+                "KikiOS App Store",
+                "Pasang dan kelola aplikasi harian resmi Debian 13 (browser, media, kreatif, dev).",
+                "Buka Store",
+                ["/usr/local/bin/kikios-store"],
+            )
+            self._card(
+                page,
+                "KikiOS Monitor",
+                "Pantau CPU, RAM, ZRAM, disk, suhu, jaringan, dan proses aktif secara langsung.",
+                "Buka Monitor",
+                ["/usr/local/bin/kikios-monitor"],
+            )
+            self._card(
+                page,
                 "File Manager",
                 "Jelajahi file, folder, dan penyimpanan eksternal.",
                 "Buka Thunar",

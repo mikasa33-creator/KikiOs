@@ -125,3 +125,4 @@ unzip
 fastfetch
 lm-sensors
 iproute2
+zram-tools

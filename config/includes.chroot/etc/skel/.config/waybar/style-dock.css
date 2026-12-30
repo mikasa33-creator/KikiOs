@@ -132,7 +132,9 @@ window#waybar.dock > box {
 #custom-files,
 #custom-terminal,
 #custom-browser,
-#custom-games {
+#custom-games,
+#custom-store,
+#custom-monitor {
   font-size: 18px;
   min-width: 40px;
   min-height: 40px;
@@ -153,11 +155,21 @@ window#waybar.dock > box {
   color: #c084fc;
 }
 
+#custom-store {
+  color: #67e8f9;
+}
+
+#custom-monitor {
+  color: #34d399;
+}
+
 #custom-launcher:hover,
 #custom-files:hover,
 #custom-terminal:hover,
 #custom-browser:hover,
-#custom-games:hover {
+#custom-games:hover,
+#custom-store:hover,
+#custom-monitor:hover {
   background-color: rgba(148, 163, 255, 0.20);
   color: #ffffff;
 }

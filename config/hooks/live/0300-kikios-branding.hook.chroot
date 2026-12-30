@@ -41,11 +41,16 @@ if [ -s /usr/lib/os-release ]; then
   ln -sfn ../usr/lib/os-release /etc/os-release
 fi
 
-# 5. Ensure NetworkManager is enabled for live and installed sessions.
+# 5. Ensure NetworkManager and zramswap are enabled for live and installed sessions.
 NM_SERVICE="/usr/lib/systemd/system/NetworkManager.service"
 if [ -s "$NM_SERVICE" ]; then
   install -d /etc/systemd/system/multi-user.target.wants
   ln -sfn "$NM_SERVICE" /etc/systemd/system/multi-user.target.wants/NetworkManager.service
+fi
+ZRAM_SERVICE="/usr/lib/systemd/system/zramswap.service"
+if [ -s "$ZRAM_SERVICE" ]; then
+  install -d /etc/systemd/system/multi-user.target.wants
+  ln -sfn "$ZRAM_SERVICE" /etc/systemd/system/multi-user.target.wants/zramswap.service
 fi
 
 # 6. Refresh icon caches so hicolor / Papirus-Dark / custom icons resolve immediately.

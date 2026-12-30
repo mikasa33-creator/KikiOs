@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=KikiOS App Store
+Comment=Pasang dan kelola aplikasi harian resmi Debian 13 di KikiOS
+Exec=/usr/local/bin/kikios-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+Keywords=store;app;install;apt;aplikasi;software;KikiOS;

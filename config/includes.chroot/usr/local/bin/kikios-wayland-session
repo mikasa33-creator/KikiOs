@@ -61,6 +61,10 @@ if [ -f "${CONFIG_HOME}/labwc/autostart" ]; then
   chmod 0755 "${CONFIG_HOME}/labwc/autostart" 2>/dev/null || true
 fi
 
+if command -v xdg-user-dirs-update >/dev/null 2>&1; then
+  xdg-user-dirs-update >/dev/null 2>&1 || true
+fi
+
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-run-session >/dev/null 2>&1; then
   exec dbus-run-session -- labwc
 fi
