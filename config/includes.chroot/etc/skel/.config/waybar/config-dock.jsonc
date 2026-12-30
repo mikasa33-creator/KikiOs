@@ -26,13 +26,13 @@
     "image#logo": {
       "path": "/usr/share/pixmaps/kikios-logo.png",
       "size": 20,
-      "on-click": "fuzzel",
+      "on-click": "/usr/local/bin/kikishell-hub",
       "tooltip": false
     },
     "custom/appname": {
       "format": "KikiOS",
-      "on-click": "fuzzel",
-      "on-click-right": "/usr/local/bin/kikios-welcome",
+      "on-click": "/usr/local/bin/kikishell-hub",
+      "on-click-right": "kikios-control-center",
       "tooltip": true,
       "tooltip-format": "Klik kiri: Launcher (Super+Space)\nKlik kanan: Control Center (Super+I)"
     },
@@ -94,10 +94,11 @@
       "format-wifi": "",
       "format-ethernet": "",
       "format-disconnected": "Offline",
-      "tooltip-format-wifi": "{essid} ({signalStrength}%)",
-      "tooltip-format-ethernet": "{ifname}: {ipaddr}",
-      "tooltip-format-disconnected": "Tidak terhubung",
-      "on-click": "nm-connection-editor"
+      "tooltip-format-wifi": "{essid} ({signalStrength}%)\nKlik kiri: Pilih Wi-Fi  ·  Klik kanan: Editor",
+      "tooltip-format-ethernet": "{ifname}: {ipaddr}\nKlik kiri: Jaringan  ·  Klik kanan: Editor",
+      "tooltip-format-disconnected": "Tidak terhubung\nKlik kiri: Pilih Wi-Fi (nmtui)\nKlik kanan: Editor jaringan",
+      "on-click": "foot -T 'KikiOS Wi-Fi' -e nmtui",
+      "on-click-right": "nm-connection-editor"
     },
     "custom/power": {
       "format": "",
@@ -132,7 +133,7 @@
     ],
     "custom/launcher": {
       "format": "",
-      "on-click": "fuzzel",
+      "on-click": "/usr/local/bin/kikishell-hub",
       "tooltip": true,
       "tooltip-format": "Semua Aplikasi (Super+Space)"
     },

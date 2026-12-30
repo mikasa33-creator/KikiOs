@@ -1,6 +1,6 @@
 {
     "label" : "lock",
-    "action" : "loginctl lock-session",
+    "action" : "swaylock -f -c 0b0e1a",
     "text" : "Kunci",
     "keybind" : "l"
 }

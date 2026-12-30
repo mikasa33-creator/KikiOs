@@ -66,13 +66,15 @@ cmd_sync_files() {
 
   local os_release="${root_dir}/config/includes.chroot/usr/share/kikios/calamares/usr/lib/os-release"
   local branding="${root_dir}/config/includes.chroot/usr/share/kikios/calamares/etc/calamares/branding/kikios/branding.desc"
+  local issue_file="${root_dir}/config/includes.chroot/etc/issue"
 
-  python3 - "$version" "$os_release" "$branding" <<'PY'
+  python3 - "$version" "$os_release" "$branding" "$issue_file" <<'PY'
 import re
 import sys
 from pathlib import Path
 
-version, os_release_path, branding_path = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+version = sys.argv[1]
+os_release_path, branding_path, issue_path = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
 
 if os_release_path.is_file():
     text = os_release_path.read_text(encoding="utf-8")
@@ -93,6 +95,11 @@ if branding_path.is_file():
     text = re.sub(r'^(\s*versionedName:\s*)KikiOS .*$', rf'\1KikiOS {version}', text, flags=re.MULTILINE)
     text = re.sub(r'^(\s*shortVersionedName:\s*)KikiOS .*$', rf'\1KikiOS {version}', text, flags=re.MULTILINE)
     branding_path.write_text(text, encoding="utf-8")
+
+if issue_path.is_file():
+    text = issue_path.read_text(encoding="utf-8")
+    text = re.sub(r'^KikiOS [^\s\\]+', f'KikiOS {version}', text, flags=re.MULTILINE)
+    issue_path.write_text(text, encoding="utf-8")
 PY
 }
 

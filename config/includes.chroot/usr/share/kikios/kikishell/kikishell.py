@@ -21,7 +21,8 @@ from pathlib import Path
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gdk, GLib, Gtk
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 PALETTE_CSS = """
 window {
@@ -474,9 +475,9 @@ class CommandPaletteApp(Gtk.Application):
         hint.set_hexpand(True)
         footer.append(hint)
 
-        power_btn = Gtk.Button(label="Power Options")
+        power_btn = Gtk.Button(label="Menu Power")
         power_btn.add_css_class("danger-btn")
-        power_btn.connect("clicked", lambda _b: (_spawn(["xfce4-session-logout"]), self.quit()))
+        power_btn.connect("clicked", lambda _b: (_spawn(["wlogout", "-b", "5", "-c", "16", "-r", "16"]), self.quit()))
         footer.append(power_btn)
         root.append(footer)
 
@@ -512,7 +513,11 @@ class CommandPaletteApp(Gtk.Application):
             row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
             icon_name = app["icon"]
             if icon_name.startswith("/") and Path(icon_name).is_file():
-                icon = Gtk.Image.new_from_file(icon_name)
+                try:
+                    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon_name, 24, 24, True)
+                    icon = Gtk.Image.new_from_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
+                except Exception:
+                    icon = Gtk.Image.new_from_icon_name("application-x-executable")
             else:
                 icon = Gtk.Image.new_from_icon_name(icon_name or "application-x-executable")
             icon.set_pixel_size(24)

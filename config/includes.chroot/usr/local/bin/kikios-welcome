@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""KikiOS Welcome & Control Center — clean GTK4 hub for layout, wallpaper, and quick tools."""
+"""KikiOS Welcome — first-login quick setup for layout, wallpaper, and everyday tools."""
 from __future__ import annotations
 
 import os
@@ -11,7 +11,8 @@ from pathlib import Path
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gdk, Gio, Gtk
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, Gtk
 
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 STATE_DIR = CONFIG_HOME / "kikios"
@@ -29,7 +30,7 @@ window {
 }
 .hero-title {
     color: #f8faff;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 800;
 }
 .section-label {
@@ -102,6 +103,19 @@ def _spawn(cmd: list[str]) -> None:
         subprocess.Popen(cmd, start_new_session=True, shell=False)
     except OSError:
         pass
+
+
+def _scaled_logo(path: Path, size: int) -> Gtk.Image | None:
+    if not path.is_file():
+        return None
+    try:
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), size, size, True)
+        texture = Gdk.Texture.new_for_pixbuf(pixbuf)
+        img = Gtk.Image.new_from_paintable(texture)
+        img.set_pixel_size(size)
+        return img
+    except Exception:
+        return None
 
 
 class KikiWelcomeApp(Gtk.Application):
@@ -194,8 +208,8 @@ class KikiWelcomeApp(Gtk.Application):
         self._install_css()
 
         self.window = Gtk.ApplicationWindow(application=self)
-        self.window.set_title("KikiOS Control Center")
-        self.window.set_default_size(640, 560)
+        self.window.set_title("Selamat Datang di KikiOS")
+        self.window.set_default_size(640, 540)
         self.window.set_resizable(False)
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
@@ -207,16 +221,15 @@ class KikiWelcomeApp(Gtk.Application):
 
         # Header
         header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-        if LOGO_PATH.is_file():
-            logo = Gtk.Image.new_from_file(str(LOGO_PATH))
-            logo.set_pixel_size(52)
+        logo = _scaled_logo(LOGO_PATH, 52)
+        if logo is not None:
             header.append(logo)
         title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
         title_box.set_hexpand(True)
         title = Gtk.Label(label="Selamat datang di KikiOS")
         title.add_css_class("hero-title")
         title.set_xalign(0)
-        subtitle = Gtk.Label(label="Atur tampilan desktop, wallpaper, dan akses cepat alat harianmu.")
+        subtitle = Gtk.Label(label="Pilih tampilan awal, wallpaper, dan akses cepat alat harianmu.")
         subtitle.set_xalign(0)
         subtitle.set_wrap(True)
         subtitle.add_css_class("dim-label")
@@ -232,10 +245,10 @@ class KikiWelcomeApp(Gtk.Application):
             header.append(install_btn)
         root.append(header)
 
-        # Layout switcher card (Bayu-style)
+        # Layout switcher card
         layout_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         layout_card.add_css_class("card")
-        l_head = Gtk.Label(label="LAYOUT DESKTOP (WAYLAND)")
+        l_head = Gtk.Label(label="LAYOUT DESKTOP")
         l_head.add_css_class("section-label")
         l_head.set_xalign(0)
         layout_card.append(l_head)
@@ -278,7 +291,7 @@ class KikiWelcomeApp(Gtk.Application):
         # Quick actions card
         act_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         act_card.add_css_class("card")
-        a_head = Gtk.Label(label="ALAT & PINTASAN CEPAT")
+        a_head = Gtk.Label(label="ALAT & PENGATURAN")
         a_head.add_css_class("section-label")
         a_head.set_xalign(0)
         act_card.append(a_head)
@@ -286,12 +299,12 @@ class KikiWelcomeApp(Gtk.Application):
         grid = Gtk.Grid(column_spacing=10, row_spacing=10)
         grid.set_column_homogeneous(True)
         actions = [
-            ("SharkPlay Gaming", ["kiki-game-assistant"], 0, 0),
-            ("Cek GPU & Vulkan", self._gpu_check_cmd(), 1, 0),
+            ("Control Center", ["/usr/local/bin/kikios-control-center"], 0, 0),
+            ("SharkPlay Gaming", ["kiki-game-assistant"], 1, 0),
             ("Screenshot Area", ["/usr/local/bin/kikios-screenshot", "region"], 2, 0),
             ("Pengaturan Audio", ["pavucontrol"], 0, 1),
-            ("Jaringan / Wi-Fi", ["nm-connection-editor"], 1, 1),
-            ("Tentang Sistem", ["/usr/bin/python3", "/usr/local/bin/kikios-about-system"], 2, 1),
+            ("Cek GPU & Vulkan", self._gpu_check_cmd(), 1, 1),
+            ("Tentang KikiOS", ["/usr/local/bin/kikios-about-system"], 2, 1),
         ]
         for label, cmd, col, row in actions:
             btn = Gtk.Button(label=label)
@@ -301,16 +314,14 @@ class KikiWelcomeApp(Gtk.Application):
         act_card.append(grid)
         root.append(act_card)
 
-        # Shortcuts hint
         tips = Gtk.Label(
-            label="Pintasan:  Super+Space Launcher   •   Super+L Ganti Layout   •   Super+G SharkPlay   •   Super+Shift+S Screenshot"
+            label="Pintasan: Super+Space Launcher  •  Super+I Control Center  •  Super+L Ganti Layout  •  Super+Shift+S Screenshot"
         )
         tips.set_wrap(True)
         tips.set_xalign(0)
         tips.add_css_class("dim-label")
         root.append(tips)
 
-        # Footer
         footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         hide_check = Gtk.CheckButton(label="Jangan tampilkan otomatis saat login")
         hide_check.set_active(SEEN_FILE.exists())
@@ -334,14 +345,13 @@ class KikiWelcomeApp(Gtk.Application):
 
     @staticmethod
     def _gpu_check_cmd() -> list[str]:
-        if shutil.which("foot"):
-            return [
-                "foot",
-                "sh",
-                "-c",
-                "kiki-gpu-setup status; printf '\\nTekan Enter untuk menutup...'; read _",
-            ]
-        return ["xfce4-terminal", "--hold", "-e", "kiki-gpu-setup status"]
+        return [
+            "foot",
+            "-e",
+            "sh",
+            "-c",
+            "kiki-gpu-setup status; printf '\\nTekan Enter untuk menutup...'; read _",
+        ]
 
 
 def main() -> None:

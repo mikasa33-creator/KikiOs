@@ -138,11 +138,6 @@
       <action name="Execute" command="/usr/local/bin/kikios-layout-switch toggle" />
     </keybind>
 
-    <!-- KikiOS Control Center -->
-    <keybind key="W-i">
-      <action name="Execute" command="/usr/local/bin/kikios-welcome" />
-    </keybind>
-
     <!-- Power Menu -->
     <keybind key="W-Escape">
       <action name="Execute" command="wlogout -b 5 -c 16 -r 16" />

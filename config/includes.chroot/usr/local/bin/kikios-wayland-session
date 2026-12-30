@@ -48,6 +48,14 @@ for dir in labwc waybar fuzzel mako wlogout foot gtk-3.0 gtk-4.0 qt6ct; do
     cp -a "/etc/xdg/${dir}" "${CONFIG_HOME}/${dir}"
   fi
 done
+if [ ! -f "${CONFIG_HOME}/mimeapps.list" ]; then
+  for src in /etc/xdg/mimeapps.list /etc/skel/.config/mimeapps.list; do
+    if [ -f "$src" ]; then
+      cp -f "$src" "${CONFIG_HOME}/mimeapps.list"
+      break
+    fi
+  done
+fi
 
 if [ -f "${CONFIG_HOME}/labwc/autostart" ]; then
   chmod 0755 "${CONFIG_HOME}/labwc/autostart" 2>/dev/null || true

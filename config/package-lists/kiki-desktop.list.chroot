@@ -12,6 +12,8 @@ systemd-sysv
 network-manager
 network-manager-gnome
 dbus-daemon
+dbus-user-session
+xdg-user-dirs
 # Graphics and desktop
 # Native Wayland session and tty login manager
 greetd
@@ -37,6 +39,15 @@ firmware-linux
 firmware-linux-nonfree
 firmware-misc-nonfree
 firmware-realtek
+firmware-mediatek
+firmware-atheros
+firmware-iwlwifi
+firmware-brcm80211
+wpasupplicant
+rfkill
+usb-modeswitch
+usbutils
+iw
 alsa-utils
 pavucontrol
 gvfs
@@ -74,6 +85,7 @@ wl-clipboard
 brightnessctl
 playerctl
 swayidle
+swaylock
 libnotify-bin
 pipewire-audio
 pulseaudio-utils

@@ -1,6 +1,12 @@
 #!/bin/sh
 # KikiOS Wayland (Labwc) autostart — clean, lightweight, fast in QEMU & Intel HD 4000.
 
+# Publish Wayland env to D-Bus/systemd so portals (screen sharing) & mako work.
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+  dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE >/dev/null 2>&1 \
+    || dbus-update-activation-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE >/dev/null 2>&1 || true
+fi
+
 # Wallpaper (persisted via kikios-wallpaper, falls back to default)
 if [ -x /usr/local/bin/kikios-wallpaper ]; then
   /usr/local/bin/kikios-wallpaper apply >/dev/null 2>&1 &
@@ -35,7 +41,7 @@ elif command -v waybar >/dev/null 2>&1; then
   waybar >/dev/null 2>&1 &
 fi
 
-# Show KikiOS Control Center once on first login (user can disable with checkbox).
+# Show KikiOS Welcome once on first login (user can disable with checkbox).
 if [ -x /usr/local/bin/kikios-welcome ] && [ ! -f "${XDG_CONFIG_HOME:-$HOME/.config}/kikios/welcome-seen" ]; then
   (sleep 1 && exec /usr/local/bin/kikios-welcome --autostart) >/dev/null 2>&1 &
 fi

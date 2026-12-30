@@ -4,10 +4,58 @@ import os
 import platform
 import shutil
 import subprocess
+
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk  # noqa: E402
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, Gtk  # noqa: E402
+
+LOGO_PATH = "/usr/share/pixmaps/kikios-logo.png"
+LOGO_SIZE = 56
+
+ABOUT_CSS = b"""
+window {
+    background-color: #0b1020;
+    color: #edf4ff;
+    font-family: "Inter", "Noto Sans", sans-serif;
+}
+.about-title {
+    color: #f4f9ff;
+    font-size: 22px;
+    font-weight: 800;
+}
+.about-subtitle {
+    color: #7ee8f5;
+    font-size: 12px;
+}
+.about-card {
+    background-color: #121d34;
+    border: 1px solid rgba(125, 170, 210, 0.16);
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+.about-key {
+    color: #8ca5c1;
+    font-size: 12px;
+    font-weight: 600;
+}
+.about-value {
+    color: #edf4ff;
+    font-size: 12.5px;
+}
+button.about-close {
+    background-color: #1a2944;
+    color: #edf4ff;
+    border: 1px solid rgba(125, 170, 210, 0.22);
+    border-radius: 8px;
+    padding: 6px 18px;
+}
+button.about-close:hover {
+    background-color: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+}
+"""
 
 
 def read_os_release():
@@ -52,7 +100,10 @@ def read_gpu():
             ["lspci"], check=False, capture_output=True, text=True, timeout=3
         )
         for line in result.stdout.splitlines():
-            if any(token in line.lower() for token in ("vga compatible", "3d controller", "display controller")):
+            if any(
+                token in line.lower()
+                for token in ("vga compatible", "3d controller", "display controller")
+            ):
                 return line.split(": ", 1)[-1].strip()
     except (OSError, subprocess.TimeoutExpired):
         pass
@@ -67,82 +118,110 @@ def format_storage():
         return "Tidak diketahui"
 
 
+def load_scaled_logo(path, size):
+    """Scale logo with GdkPixbuf because GTK3 set_pixel_size() ignores new_from_file()."""
+    if os.path.isfile(path):
+        try:
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, True)
+            return Gtk.Image.new_from_pixbuf(pixbuf)
+        except Exception:
+            pass
+    icon = Gtk.Image.new_from_icon_name("computer", Gtk.IconSize.DIALOG)
+    icon.set_pixel_size(size)
+    return icon
+
+
 def collect_info():
     release = read_os_release()
     efi = "UEFI" if os.path.isdir("/sys/firmware/efi") else "Legacy BIOS"
-    desktop = os.environ.get("XDG_CURRENT_DESKTOP") or os.environ.get("DESKTOP_SESSION") or "Labwc (Wayland)"
+    desktop = (
+        os.environ.get("XDG_CURRENT_DESKTOP")
+        or os.environ.get("DESKTOP_SESSION")
+        or "Labwc (Wayland)"
+    )
     return [
         ("Sistem operasi", release.get("PRETTY_NAME", "KikiOS")),
-        ("Versi", release.get("VERSION_ID", "1.0")),
-        ("Basis", "Debian GNU/Linux (Trixie)"),
+        ("Versi", release.get("VERSION_ID", "1.0.0")),
+        ("Basis", "Debian GNU/Linux 13 (Trixie)"),
         ("Desktop", desktop),
+        ("Sesi", os.environ.get("XDG_SESSION_TYPE", "wayland").capitalize()),
         ("Kernel", platform.release()),
         ("Arsitektur", platform.machine()),
         ("Prosesor", read_cpu()),
         ("Memori", read_memory()),
         ("Grafis", read_gpu()),
-        ("Penyimpanan root", format_storage()),
-        ("Mode firmware", efi),
+        ("Penyimpanan", format_storage()),
+        ("Firmware", efi),
         ("Hostname", platform.node()),
     ]
 
 
 class AboutSystem(Gtk.Window):
     def __init__(self):
-        super().__init__(title="About KikiOS")
-        self.set_default_size(500, 440)
-        self.set_border_width(16)
+        super().__init__(title="Tentang KikiOS")
+        self.set_default_size(520, 480)
+        self.set_size_request(440, 380)
+        self.set_border_width(18)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("computer")
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(ABOUT_CSS)
+        screen = Gdk.Screen.get_default()
+        if screen is not None:
+            Gtk.StyleContext.add_provider_for_screen(
+                screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            )
 
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         self.add(outer)
 
         heading = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-        logo_path = "/usr/share/pixmaps/kikios-logo.png"
-        logo = Gtk.Image.new_from_file(logo_path) if os.path.isfile(logo_path) else Gtk.Image.new_from_icon_name("computer", Gtk.IconSize.DIALOG)
-        logo.set_pixel_size(52)
+        logo = load_scaled_logo(LOGO_PATH, LOGO_SIZE)
+        logo.set_valign(Gtk.Align.CENTER)
+        logo.set_size_request(LOGO_SIZE, LOGO_SIZE)
         heading.pack_start(logo, False, False, 0)
 
-        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        name = Gtk.Label()
-        name.set_markup("<span size='xx-large' weight='bold'>KikiOS</span>")
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        titles.set_valign(Gtk.Align.CENTER)
+        name = Gtk.Label(label="KikiOS")
+        name.get_style_context().add_class("about-title")
         name.set_xalign(0)
-        subtitle = Gtk.Label(label="Tiger Shark Cyan • System Information")
+        subtitle = Gtk.Label(label="Tiger Shark Cyan • Informasi Sistem")
+        subtitle.get_style_context().add_class("about-subtitle")
         subtitle.set_xalign(0)
-        subtitle.get_style_context().add_class("dim-label")
         titles.pack_start(name, False, False, 0)
         titles.pack_start(subtitle, False, False, 0)
         heading.pack_start(titles, True, True, 0)
         outer.pack_start(heading, False, False, 0)
 
-        separator = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
-        outer.pack_start(separator, False, False, 0)
-
         scroller = Gtk.ScrolledWindow()
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.get_style_context().add_class("about-card")
         outer.pack_start(scroller, True, True, 0)
 
-        grid = Gtk.Grid(column_spacing=18, row_spacing=10)
-        grid.set_border_width(6)
+        grid = Gtk.Grid(column_spacing=20, row_spacing=9)
+        grid.set_border_width(4)
         scroller.add(grid)
         for index, (label, value) in enumerate(collect_info()):
             key = Gtk.Label(label=label)
             key.set_xalign(0)
             key.set_valign(Gtk.Align.START)
-            key.get_style_context().add_class("dim-label")
+            key.get_style_context().add_class("about-key")
             val = Gtk.Label(label=value)
             val.set_xalign(0)
             val.set_selectable(True)
             val.set_line_wrap(True)
-            val.set_max_width_chars(52)
+            val.set_max_width_chars(46)
             val.set_valign(Gtk.Align.START)
+            val.get_style_context().add_class("about-value")
             grid.attach(key, 0, index, 1, 1)
             grid.attach(val, 1, index, 1, 1)
 
         footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         footer.set_halign(Gtk.Align.END)
         close_button = Gtk.Button.new_with_label("Tutup")
+        close_button.get_style_context().add_class("about-close")
         close_button.connect("clicked", lambda *_: self.close())
         footer.pack_end(close_button, False, False, 0)
         outer.pack_start(footer, False, False, 0)

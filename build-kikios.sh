@@ -388,6 +388,10 @@ install -d "${CALAMARES_BRANDING_DIR}"
 install -m 0644 "${KIKIOS_LOGO}" "${CALAMARES_BRANDING_DIR}/logo.png"
 install -d "${SCRIPT_DIR}/config/includes.chroot/usr/share/pixmaps"
 install -m 0644 "${KIKIOS_LOGO}" "${SCRIPT_DIR}/config/includes.chroot/usr/share/pixmaps/kikios-logo.png"
+if [[ -s "${SCRIPT_DIR}/branding/logo/kikios-icon-256.png" ]]; then
+  install -d "${SCRIPT_DIR}/config/includes.chroot/usr/share/icons/hicolor/256x256/apps"
+  install -m 0644 "${SCRIPT_DIR}/branding/logo/kikios-icon-256.png" "${SCRIPT_DIR}/config/includes.chroot/usr/share/icons/hicolor/256x256/apps/kikios-logo.png"
+fi
 if [[ ! -s "${CALAMARES_BRANDING_DIR}/logo.png" ]]; then
   log ERROR "Logo branding Calamares tidak tersedia."
   exit 1

@@ -20,7 +20,7 @@
   <text x="72" y="174" class="head">01  SESSION ENTRY</text>
   <text x="72" y="204" class="muted">greetd + tuigreet login</text>
   <text x="72" y="224" class="path">/etc/greetd/</text>
-  <text x="72" y="244" class="path">  50-kikios-session.conf</text>
+  <text x="72" y="244" class="path">  config.toml</text>
   <text x="72" y="276" class="muted">Wayland session entry + launcher</text>
   <text x="72" y="296" class="path">/usr/share/wayland-sessions/</text>
   <text x="72" y="316" class="path">  kikios-wayland.desktop</text>
@@ -52,7 +52,7 @@
   <rect x="48" y="558" width="1024" height="174" rx="14" class="card"/>
   <text x="72" y="592" class="head">05  COMPATIBILITY SESSION + BRAND ASSETS</text>
   <text x="72" y="624" class="muted">XWayland app compatibility</text>
-  <text x="72" y="644" class="path">/usr/share/xsessions/kikios-abyssal.desktop</text>
+  <text x="72" y="644" class="path">xwayland (legacy X11 apps only)</text>
   <text x="72" y="676" class="muted">KikiOS logo</text>
   <text x="72" y="696" class="path">/usr/share/pixmaps/kikios-logo.png</text>
   <text x="650" y="644" class="muted">Legacy Conky monitor: not shipped</text>

@@ -1,5 +1,5 @@
 #!/bin/sh
-# KikiOS screenshot helper — Wayland (grim/slurp/wl-copy) with X11 fallback.
+# KikiOS screenshot helper — native Wayland (grim/slurp/wl-copy).
 # Usage: kikios-screenshot {full|region}
 set -eu
 
@@ -38,22 +38,11 @@ if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; the
       ;;
   esac
   if command -v wl-copy >/dev/null 2>&1 && [ -s "$out_file" ]; then
-    wl-copy < "$out_file" || true
+    wl-copy --type image/png < "$out_file" || true
   fi
   notify "Screenshot disimpan" "$(basename "$out_file") (juga disalin ke clipboard)"
   exit 0
 fi
 
-if command -v xfce4-screenshooter >/dev/null 2>&1; then
-  case "$mode" in
-    full)   exec xfce4-screenshooter -f -s "$out_file" ;;
-    region) exec xfce4-screenshooter -r -s "$out_file" ;;
-    *)
-      echo "Usage: $0 {full|region}" >&2
-      exit 1
-      ;;
-  esac
-fi
-
-echo "Tidak ada utilitas screenshot yang tersedia." >&2
+echo "Screenshot membutuhkan sesi Wayland (grim/slurp)." >&2
 exit 1

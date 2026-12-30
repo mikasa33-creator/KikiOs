@@ -7,30 +7,7 @@ if [ -d /usr/local/bin ]; then
   chmod 0755 /usr/local/bin/* 2>/dev/null || true
 fi
 
-# 2. Mirror XFCE per-channel XML defaults from /etc/skel to /etc/xdg so both
-#    live sessions and newly created users inherit KikiOS appearance defaults.
-SKEL_XFCONF="/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml"
-XDG_XFCONF="/etc/xdg/xfce4/xfconf/xfce-perchannel-xml"
-if [ -d "$SKEL_XFCONF" ]; then
-  install -d -m 0755 "$XDG_XFCONF"
-  cp -f "${SKEL_XFCONF}"/*.xml "${XDG_XFCONF}/"
-  chmod 0644 "${XDG_XFCONF}"/*.xml
-fi
-
-# Mirror XFCE terminal Tiger Shark Cyan palette as system default.
-if [ -f /etc/skel/.config/xfce4/terminal/terminalrc ]; then
-  install -d -m 0755 /etc/xdg/xfce4/terminal
-  install -m 0644 /etc/skel/.config/xfce4/terminal/terminalrc /etc/xdg/xfce4/terminal/terminalrc
-fi
-
-# Mirror panel configs so Whisker Menu and Docklike work even before skel sync.
-if [ -d /etc/skel/.config/xfce4/panel ]; then
-  install -d -m 0755 /etc/xdg/xfce4/panel
-  cp -f /etc/skel/.config/xfce4/panel/*.rc /etc/xdg/xfce4/panel/
-  chmod 0644 /etc/xdg/xfce4/panel/*.rc
-fi
-
-# Mirror KikiOS Wayland desktop configs from /etc/skel/.config to /etc/xdg.
+# 2. Mirror KikiOS Wayland desktop configs from /etc/skel/.config to /etc/xdg.
 for cfgdir in labwc waybar fuzzel mako wlogout foot gtk-3.0 gtk-4.0 qt6ct; do
   if [ -d "/etc/skel/.config/${cfgdir}" ]; then
     rm -rf "/etc/xdg/${cfgdir}"
@@ -42,6 +19,9 @@ if [ -f /etc/skel/.config/labwc/autostart ]; then
 fi
 if [ -f /etc/xdg/labwc/autostart ]; then
   chmod 0755 /etc/xdg/labwc/autostart
+fi
+if [ -f /etc/skel/.config/mimeapps.list ]; then
+  install -m 0644 /etc/skel/.config/mimeapps.list /etc/xdg/mimeapps.list
 fi
 
 # 3. Override Debian desktop-base wallpaper alternatives with KikiOS default artwork.
@@ -61,20 +41,16 @@ if [ -s /usr/lib/os-release ]; then
   ln -sfn ../usr/lib/os-release /etc/os-release
 fi
 
-# 5. Populate xfwm4 button/border assets for KikiOS-Abyssal while keeping custom themerc.
-ABYSSAL_WM="/usr/share/themes/KikiOS-Abyssal/xfwm4"
-if [ -f "${ABYSSAL_WM}/themerc" ]; then
-  for base_wm in /usr/share/themes/Arc-Dark/xfwm4 /usr/share/themes/Default/xfwm4; do
-    if [ -d "$base_wm" ]; then
-      cp -n "${base_wm}"/* "${ABYSSAL_WM}/" 2>/dev/null || true
-      break
-    fi
-  done
+# 5. Ensure NetworkManager is enabled for live and installed sessions.
+NM_SERVICE="/usr/lib/systemd/system/NetworkManager.service"
+if [ -s "$NM_SERVICE" ]; then
+  install -d /etc/systemd/system/multi-user.target.wants
+  ln -sfn "$NM_SERVICE" /etc/systemd/system/multi-user.target.wants/NetworkManager.service
 fi
 
-# 6. Refresh icon caches so Papirus-Dark / custom icons resolve immediately.
+# 6. Refresh icon caches so hicolor / Papirus-Dark / custom icons resolve immediately.
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-  for theme in /usr/share/icons/Papirus-Dark /usr/share/icons/Papirus /usr/share/icons/kikios; do
+  for theme in /usr/share/icons/hicolor /usr/share/icons/Papirus-Dark /usr/share/icons/Papirus /usr/share/icons/kikios; do
     if [ -d "$theme" ] && [ -f "${theme}/index.theme" ]; then
       gtk-update-icon-cache -f -t "$theme" >/dev/null 2>&1 || true
     fi

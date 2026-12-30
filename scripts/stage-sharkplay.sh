@@ -23,7 +23,12 @@ find "$SOURCE" -maxdepth 1 -type f -name '*.py' -exec install -m 0644 {} "$DEST/
 install -m 0644 "$PROFILE" "$INCLUDES_ROOT/usr/share/kikios/sharkplay/game-profiles/profiles.json"
 install -m 0644 "$DESKTOP" "$INCLUDES_ROOT/usr/share/applications/kiki-game-assistant.desktop"
 # GTK applications resolve their window icon through the application ID.
-install -m 0644 "$LOGO" "$INCLUDES_ROOT/usr/share/icons/hicolor/256x256/apps/id.kikios.GameAssistant.png"
+ICON_256="$REPO_ROOT/branding/logo/kikios-icon-256.png"
+if [ -s "$ICON_256" ]; then
+  install -m 0644 "$ICON_256" "$INCLUDES_ROOT/usr/share/icons/hicolor/256x256/apps/id.kikios.GameAssistant.png"
+else
+  install -m 0644 "$LOGO" "$INCLUDES_ROOT/usr/share/icons/hicolor/256x256/apps/id.kikios.GameAssistant.png"
+fi
 cat > "$INCLUDES_ROOT/usr/local/bin/kiki-game-assistant" <<'LAUNCHER'
 #!/bin/sh
 export PYTHONPATH="/usr/share/kikios/sharkplay/lib${PYTHONPATH:+:$PYTHONPATH}"

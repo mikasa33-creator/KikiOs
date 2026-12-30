@@ -9,7 +9,7 @@ if (h <= 0) h = 720;
 bg = Sprite(Image("background.png").Scale(w, h));
 bg.SetPosition(0, 0, 0);
 
-// Keep exact 3:2 aspect ratio of the official KikiOS Tiger Shark logo.
+// Keep exact 3:2 aspect ratio of the official KikiOS Tiger Shark logo, steady & centered.
 logo_h = h * 0.44;
 logo_w = logo_h * 1.5;
 if (logo_w > w * 0.56) {
@@ -23,7 +23,7 @@ shark = Sprite(Image("shark.png").Scale(logo_w, logo_h));
 shark.SetZ(20);
 shark.SetPosition(logo_base_x, logo_base_y, 20);
 
-// Subtle sonar arc brackets framing the emblem smoothly on left and right.
+// Subtle sonar arc brackets framing the emblem with calm opacity breathing (no shaking/bouncing).
 arc_h = logo_h * 0.72;
 arc_w = arc_h * (80 / 220);
 arc_y = logo_base_y + (logo_h - arc_h) / 2;
@@ -32,6 +32,8 @@ right_base_x = logo_base_x + logo_w + (w * 0.015);
 
 left_fin = Sprite(Image("fin-left.png").Scale(arc_w, arc_h));
 right_fin = Sprite(Image("fin-right.png").Scale(arc_w, arc_h));
+left_fin.SetPosition(left_base_x, arc_y, 15);
+right_fin.SetPosition(right_base_x, arc_y, 15);
 left_fin.SetZ(15);
 right_fin.SetZ(15);
 
@@ -47,38 +49,75 @@ bar_fill_base = Image("progress.png");
 progress_bar = Sprite();
 progress_bar.SetPosition(bar_x, bar_y, 30);
 
-global.progress = 0.06;
-fun progress_callback (duration, progress) {
-    if (progress > global.progress) {
-        global.progress = progress;
+global.real_progress = 0.0;
+global.shown_progress = 0.04;
+global.boot_quitting = 0;
+global.last_fill_w = -1;
+global.tick = 0;
+
+fun draw_progress (value) {
+    if (value < 0.0) value = 0.0;
+    if (value > 1.0) value = 1.0;
+    fill_w = Math.Int(bar_max_w * value);
+    if (fill_w < 8) fill_w = 8;
+    if (fill_w > bar_max_w) fill_w = bar_max_w;
+    if (fill_w != global.last_fill_w) {
+        global.last_fill_w = fill_w;
+        progress_bar.SetImage(bar_fill_base.Scale(fill_w, bar_h));
     }
-    fill_w = bar_max_w * global.progress;
-    if (fill_w < 10) fill_w = 10;
-    progress_bar.SetImage(bar_fill_base.Scale(fill_w, bar_h));
 }
+
+fun progress_callback (duration, progress) {
+    if (progress < 0.0) progress = 0.0;
+    if (progress > 1.0) progress = 1.0;
+    if (progress > global.real_progress) {
+        global.real_progress = progress;
+    }
+    if (global.real_progress > global.shown_progress) {
+        global.shown_progress = global.real_progress;
+        draw_progress(global.shown_progress);
+    }
+}
+
 Plymouth.SetBootProgressFunction(progress_callback);
 
-global.tick = 0;
 fun refresh_callback () {
     global.tick = global.tick + 1;
-    t = global.tick / 50;
+    t = global.tick / 50.0;
 
-    // Gentle vertical hover for the emblem (clean & calm, never distorted).
-    hover = Math.Sin(t * 1.4) * h * 0.008;
-    shark.SetPosition(logo_base_x, logo_base_y + hover, 20);
+    // Gentle opacity breathing on the side sonar arcs only; keep logo & bar steady.
+    arc_opacity = 0.45 + 0.35 * (Math.Sin(t * 1.6) + 1.0) / 2.0;
+    left_fin.SetOpacity(arc_opacity);
+    right_fin.SetOpacity(arc_opacity);
 
-    // Subtle sonar pulse breathing on the left/right brackets.
-    pulse = Math.Sin(t * 2.0) * w * 0.006;
-    left_fin.SetPosition(left_base_x - pulse, arc_y, 15);
-    right_fin.SetPosition(right_base_x + pulse, arc_y, 15);
+    // Monotonic eased fallback progress for live boots without cached boot-duration.
+    // Reaches ~50% at 6s, ~71% at 15s, ~82% at 30s, never wobbles backward,
+    // and fills cleanly to 100% when Plymouth reports completion or quits.
+    auto_p = 0.94 * (t / (t + 6.0));
+    target = global.real_progress;
+    if (auto_p > target) target = auto_p;
+    if (global.boot_quitting == 1 || global.real_progress >= 0.98) target = 1.0;
 
-    if (global.progress < 0.16) {
-        pulse_w = bar_max_w * (0.08 + 0.08 * (Math.Sin(t * 2.8) + 1) / 2);
-        if (pulse_w < 14) pulse_w = 14;
-        progress_bar.SetImage(bar_fill_base.Scale(pulse_w, bar_h));
+    if (target > global.shown_progress) {
+        step = (target - global.shown_progress) * 0.08;
+        if (step < 0.0015) step = 0.0015;
+        global.shown_progress = global.shown_progress + step;
+        if (global.shown_progress > target) global.shown_progress = target;
     }
+
+    draw_progress(global.shown_progress);
 }
 
 Plymouth.SetRefreshFunction(refresh_callback);
-progress_callback(0, 0.06);
+
+fun quit_callback () {
+    global.boot_quitting = 1;
+    global.real_progress = 1.0;
+    global.shown_progress = 1.0;
+    draw_progress(1.0);
+}
+
+Plymouth.SetQuitFunction(quit_callback);
+
+draw_progress(global.shown_progress);
 refresh_callback();
