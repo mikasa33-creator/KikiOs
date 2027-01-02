@@ -55,6 +55,10 @@ else
   CSS="${SYS_WAYBAR_DIR}/style-${target}.css"
 fi
 
+if [ -f "${STATE_DIR}/perf-mode" ] && [ "$(cat "${STATE_DIR}/perf-mode" 2>/dev/null || true)" = "on" ] && [ -s "${STATE_DIR}/waybar-perf.css" ]; then
+  CSS="${STATE_DIR}/waybar-perf.css"
+fi
+
 if ! command -v waybar >/dev/null 2>&1; then
   exit 0
 fi

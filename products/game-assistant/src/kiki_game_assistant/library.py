@@ -40,6 +40,7 @@ def _normalize_entry(raw: dict[str, Any]) -> dict[str, Any] | None:
         "profile_id": profile_id,
         "use_gamemode": bool(raw.get("use_gamemode", True)),
         "use_mangohud": bool(raw.get("use_mangohud", False)),
+        "use_game_boost": bool(raw.get("use_game_boost", False)),
         "graphics_backend": backend,
         "launch_args": str(raw.get("launch_args", "")),
         "last_launched": last_launched,
@@ -109,6 +110,7 @@ def upsert_entry(
     profile_id: str | None = None,
     use_gamemode: bool | None = None,
     use_mangohud: bool | None = None,
+    use_game_boost: bool | None = None,
     graphics_backend: str | None = None,
     launch_args: str | None = None,
     path: str | Path | None = None,
@@ -124,6 +126,7 @@ def upsert_entry(
             "profile_id": profile_id,
             "use_gamemode": True if use_gamemode is None else bool(use_gamemode),
             "use_mangohud": False if use_mangohud is None else bool(use_mangohud),
+            "use_game_boost": False if use_game_boost is None else bool(use_game_boost),
             "graphics_backend": graphics_backend if graphics_backend in VALID_BACKENDS else "auto",
             "launch_args": "" if launch_args is None else str(launch_args),
             "last_launched": None,
@@ -137,6 +140,8 @@ def upsert_entry(
             existing["use_gamemode"] = bool(use_gamemode)
         if use_mangohud is not None:
             existing["use_mangohud"] = bool(use_mangohud)
+        if use_game_boost is not None:
+            existing["use_game_boost"] = bool(use_game_boost)
         if graphics_backend in VALID_BACKENDS:
             existing["graphics_backend"] = graphics_backend
         if launch_args is not None:
@@ -175,6 +180,7 @@ def record_launch(executable: str | Path, path: str | Path | None = None) -> lis
             "profile_id": None,
             "use_gamemode": True,
             "use_mangohud": False,
+            "use_game_boost": False,
             "graphics_backend": "auto",
             "launch_args": "",
             "last_launched": now,

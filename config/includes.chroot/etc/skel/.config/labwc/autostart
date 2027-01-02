@@ -19,6 +19,16 @@ if command -v mako >/dev/null 2>&1; then
   mako >/dev/null 2>&1 &
 fi
 
+# Night Light (wlsunset, restores saved setting if enabled)
+if [ -x /usr/local/bin/kikios-nightlight ]; then
+  /usr/local/bin/kikios-nightlight apply >/dev/null 2>&1 &
+fi
+
+# Game / Performance Mode (restores saved power profile & opaque UI state before Waybar starts)
+if [ -x /usr/local/bin/kikios-performance-mode ]; then
+  /usr/local/bin/kikios-performance-mode apply >/dev/null 2>&1 || true
+fi
+
 # PolicyKit authentication agent (needed for Calamares / pkexec)
 for agent in \
   /usr/libexec/polkit-mate-authentication-agent-1 \

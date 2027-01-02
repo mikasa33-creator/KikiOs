@@ -127,3 +127,7 @@ fastfetch
 lm-sensors
 iproute2
 zram-tools
+earlyoom
+wlsunset
+wlr-randr
+power-profiles-daemon

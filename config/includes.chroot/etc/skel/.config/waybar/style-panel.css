@@ -140,3 +140,18 @@ tooltip label {
   color: #ffffff;
   background: rgba(56, 189, 248, 0.24);
 }
+#custom-perf {
+  padding: 0 9px;
+  margin: 4px 2px;
+  border-radius: 8px;
+  color: #94a3b8;
+}
+#custom-perf:hover {
+  color: #ffffff;
+  background: rgba(148, 163, 255, 0.14);
+}
+#custom-perf.active {
+  color: #07131e;
+  background: #55eaf2;
+  font-weight: 700;
+}

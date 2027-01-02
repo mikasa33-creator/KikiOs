@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import shlex
+import subprocess
 import threading
 from pathlib import Path
 
@@ -91,6 +92,52 @@ def _copy_to_clipboard(widget: Gtk.Widget, text: str) -> None:
     clipboard.set(text)
 
 
+def _perf_mode_is_on() -> bool:
+    helper = Path("/usr/local/bin/kikios-performance-mode")
+    if not helper.is_file():
+        return False
+    try:
+        res = subprocess.run(
+            [str(helper), "status"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=1.5,
+        )
+        return (res.stdout or "").strip() == "on"
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _run_game_boost() -> None:
+    perf_helper = Path("/usr/local/bin/kikios-performance-mode")
+    if perf_helper.is_file():
+        try:
+            subprocess.run(
+                [str(perf_helper), "on", "--quiet"],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=4.5,
+            )
+            return
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    helper = Path("/usr/local/bin/kikios-game-boost")
+    if not helper.is_file():
+        return
+    try:
+        subprocess.run(
+            [str(helper), "run"],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=2.5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 class GameAssistant(Gtk.Application):
     def __init__(self) -> None:
         super().__init__(
@@ -101,6 +148,7 @@ class GameAssistant(Gtk.Application):
         self.game_list = None
         self.search_entry = None
         self.ignore_utils_toggle = None
+        self.perf_mode_button = None
         self.status = None
         self.library_entries: list[dict] = []
         self.visible_entries: list[dict] = []
@@ -172,6 +220,10 @@ class GameAssistant(Gtk.Application):
                 button.add_css_class(css_class)
             button.connect("clicked", callback)
             actions.append(button)
+        self.perf_mode_button = Gtk.Button(label="Performance Mode: OFF")
+        self.perf_mode_button.connect("clicked", self._toggle_perf_mode)
+        actions.append(self.perf_mode_button)
+        self._refresh_perf_mode_button()
         root.append(actions)
 
         filter_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
@@ -340,6 +392,48 @@ class GameAssistant(Gtk.Application):
         self._render_library()
         self.status.set_text(f"Removed {entry.get('name', 'game')} from the library (files and prefix kept intact).")
 
+    def _refresh_perf_mode_button(self, force_state: bool | None = None) -> None:
+        if self.perf_mode_button is None:
+            return
+        active = _perf_mode_is_on() if force_state is None else force_state
+        self.perf_mode_button.set_label(
+            "Performance Mode: ON" if active else "Performance Mode: OFF"
+        )
+        if active:
+            self.perf_mode_button.add_css_class("suggested-action")
+        else:
+            self.perf_mode_button.remove_css_class("suggested-action")
+
+    def _toggle_perf_mode(self, _button) -> None:
+        helper = Path("/usr/local/bin/kikios-performance-mode")
+        if not helper.is_file():
+            self.status.set_text("Game/Performance Mode helper is not installed on this system.")
+            return
+        self.status.set_text("Toggling Game / Performance Mode...")
+
+        def worker() -> None:
+            try:
+                res = subprocess.run(
+                    [str(helper), "toggle"],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=6.0,
+                )
+                msg = (res.stdout or "").strip().splitlines()[0] if (res.stdout or "").strip() else "Performance Mode updated."
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                msg = f"Failed to toggle Performance Mode: {exc}"
+            active = _perf_mode_is_on()
+
+            def finish() -> bool:
+                self._refresh_perf_mode_button(active)
+                self.status.set_text(msg)
+                return False
+
+            GLib.idle_add(finish)
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def _quick_launch_selected(self, _button) -> None:
         entry = self._selected_entry()
         if entry is None:
@@ -347,6 +441,9 @@ class GameAssistant(Gtk.Application):
         executable = Path(entry["path"])
         game_id = entry.get("profile_id") or "manual-game"
         target_log = log_path(executable, game_id)
+        if bool(entry.get("use_game_boost", False)):
+            _run_game_boost()
+            self._refresh_perf_mode_button()
         try:
             launch_with_wine(
                 executable,
@@ -419,6 +516,12 @@ class GameAssistant(Gtk.Application):
         mangohud_toggle.set_active(bool(entry.get("use_mangohud", False)))
         options_grid.append(mangohud_toggle)
         content.append(options_grid)
+
+        boost_toggle = Gtk.CheckButton(
+            label="Activate Game/Performance Mode before launch (performance power, solid UI, stop background apps)"
+        )
+        boost_toggle.set_active(bool(entry.get("use_game_boost", False)))
+        content.append(boost_toggle)
 
         backend_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         backend_label = Gtk.Label(label="Graphics backend:")
@@ -519,6 +622,7 @@ class GameAssistant(Gtk.Application):
                 profile_id=profile["id"] if profile else "",
                 use_gamemode=gamemode_toggle.get_active(),
                 use_mangohud=mangohud_toggle.get_active(),
+                use_game_boost=boost_toggle.get_active(),
                 graphics_backend=selected_backend(),
                 launch_args=args_entry.get_text().strip(),
             )
@@ -545,6 +649,9 @@ class GameAssistant(Gtk.Application):
 
         def on_launch(_btn) -> None:
             save_current_settings()
+            if boost_toggle.get_active():
+                _run_game_boost()
+                self._refresh_perf_mode_button()
             game_id = selected_game_id()
             target_log = log_path(executable, game_id)
             try:

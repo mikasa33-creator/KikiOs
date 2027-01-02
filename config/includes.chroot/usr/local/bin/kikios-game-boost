@@ -1,0 +1,48 @@
+#!/bin/sh
+# KikiOS Game Boost: stop only safe, allowlisted non-essential background daemons
+# before launching a game or heavy application. Never touches core session services.
+set -eu
+
+ALLOWLIST="tracker-miner-fs-3 tracker-miner-fs tracker-extract-3 baloo_file gnome-software update-notifier cups-browsed evolution-alarm-notify zeitgeist-daemon"
+
+cmd="${1:-status}"
+
+case "$cmd" in
+  status)
+    found=0
+    for proc in $ALLOWLIST; do
+      if pgrep -x "$proc" >/dev/null 2>&1; then
+        echo "$proc"
+        found=$((found + 1))
+      fi
+    done
+    if [ "$found" -eq 0 ]; then
+      echo "Tidak ada proses latar belakang non-esensial yang berjalan."
+    fi
+    ;;
+  run)
+    stopped=""
+    count=0
+    for proc in $ALLOWLIST; do
+      if pgrep -x "$proc" >/dev/null 2>&1; then
+        if pkill -TERM -x "$proc" >/dev/null 2>&1; then
+          stopped="${stopped}${stopped:+, }${proc}"
+          count=$((count + 1))
+        fi
+      fi
+    done
+    if [ "$count" -gt 0 ]; then
+      msg="Dihentikan (${count}): ${stopped}"
+    else
+      msg="Sudah bersih — tidak ada proses non-esensial yang aktif."
+    fi
+    echo "$msg"
+    if command -v notify-send >/dev/null 2>&1; then
+      notify-send -t 2500 -i applications-games "KikiOS Game Boost" "$msg" >/dev/null 2>&1 || true
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {status|run}" >&2
+    exit 1
+    ;;
+esac

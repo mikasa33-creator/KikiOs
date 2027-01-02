@@ -21,6 +21,7 @@
     "battery",
     "network",
     "clock",
+    "custom/perf",
     "custom/settings",
     "custom/power"
   ],
@@ -114,6 +115,13 @@
     "on-click": "wlogout -b 5 -c 16 -r 16",
     "tooltip": true,
     "tooltip-format": "Menu Power (Super+Esc)"
+  },
+  "custom/perf": {
+    "exec": "/usr/local/bin/kikios-performance-mode status-json",
+    "return-type": "json",
+    "signal": 10,
+    "interval": 5,
+    "on-click": "/usr/local/bin/kikios-performance-mode toggle"
   },
   "custom/settings": {
     "format": "",

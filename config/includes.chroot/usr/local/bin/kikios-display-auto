@@ -1,0 +1,139 @@
+#!/usr/bin/python3
+"""KikiOS external monitor detection & highest-refresh-rate auto selector (wlr-randr)."""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+
+MODE_RE = re.compile(r"^\s+(\d+)x(\d+)\s+px,\s+([0-9.]+)\s+Hz(.*)$")
+
+
+def parse_outputs(text: str) -> list[dict[str, object]]:
+    outputs: list[dict[str, object]] = []
+    current: dict[str, object] | None = None
+    in_modes = False
+    for line in text.splitlines():
+        if line and not line[0].isspace():
+            if current is not None:
+                outputs.append(current)
+            name = line.split()[0]
+            current = {"name": name, "modes": [], "current": None, "enabled": True}
+            in_modes = False
+            continue
+        if current is None:
+            continue
+        stripped = line.strip()
+        if stripped.startswith("Enabled:"):
+            current["enabled"] = stripped.endswith("yes")
+        elif stripped.startswith("Modes:"):
+            in_modes = True
+        elif in_modes:
+            match = MODE_RE.match(line)
+            if match:
+                w, h, hz_str, flags = match.groups()
+                hz = float(hz_str)
+                mode = {
+                    "w": int(w),
+                    "h": int(h),
+                    "hz": hz,
+                    "str": f"{w}x{h}@{hz:.3f}Hz",
+                    "label": f"{w}x{h} @ {hz:.0f}Hz",
+                    "preferred": "preferred" in flags,
+                    "current": "current" in flags,
+                }
+                current["modes"].append(mode)
+                if mode["current"]:
+                    current["current"] = mode
+            else:
+                in_modes = False
+    if current is not None:
+        outputs.append(current)
+    return outputs
+
+
+def best_mode(modes: list[dict[str, object]]) -> dict[str, object] | None:
+    if not modes:
+        return None
+    # Prefer the largest native resolution, breaking ties by highest refresh rate.
+    return max(modes, key=lambda m: (int(m["w"]) * int(m["h"]), float(m["hz"])))
+
+
+def read_wlr_randr() -> str:
+    if not shutil.which("wlr-randr"):
+        return ""
+    try:
+        res = subprocess.run(["wlr-randr"], capture_output=True, text=True, timeout=3.0, check=False)
+        return res.stdout if res.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def main() -> int:
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+    raw = read_wlr_randr()
+    if not raw:
+        print("wlr-randr tidak tersedia atau tidak berada di sesi Wayland.")
+        return 0 if cmd == "status" else 1
+
+    outputs = parse_outputs(raw)
+    if not outputs:
+        print("Tidak ada monitor yang terdeteksi.")
+        return 0
+
+    if cmd == "status":
+        for out in outputs:
+            cur = out["current"]
+            best = best_mode(out["modes"])
+            cur_label = cur["label"] if isinstance(cur, dict) else "tidak diketahui"
+            best_label = best["label"] if isinstance(best, dict) else "—"
+            state = "aktif" if out["enabled"] else "nonaktif"
+            print(f"{out['name']} ({state}): saat ini {cur_label} · optimal {best_label}")
+        return 0
+
+    if cmd == "apply":
+        applied = 0
+        for out in outputs:
+            if not out["enabled"]:
+                continue
+            best = best_mode(out["modes"])
+            if not best:
+                continue
+            name = str(out["name"])
+            mode_arg = str(best["str"])
+            try:
+                res = subprocess.run(
+                    ["wlr-randr", "--output", name, "--mode", mode_arg],
+                    capture_output=True,
+                    text=True,
+                    timeout=3.0,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                print(f"{name}: gagal ({exc})", file=sys.stderr)
+                continue
+            if res.returncode == 0:
+                print(f"{name} -> {best['label']}")
+                applied += 1
+            elif res.stderr.strip():
+                print(f"{name}: {res.stderr.strip()}", file=sys.stderr)
+        if applied > 0 and shutil.which("notify-send"):
+            try:
+                subprocess.run(
+                    ["notify-send", "-t", "2500", "-i", "video-display", "KikiOS Display", f"{applied} monitor diatur ke resolusi & Hz optimal."],
+                    check=False,
+                    timeout=2.0,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        return 0
+
+    print("Usage: kikios-display-auto {status|apply}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

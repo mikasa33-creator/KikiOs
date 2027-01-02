@@ -1,0 +1,287 @@
+#!/bin/sh
+# KikiOS Game / Performance Mode controller.
+# One toggle that atomically:
+#   1. Switches power profile to performance (restoring previous profile on off)
+#   2. Disables desktop transparency, drop shadows, and CSS transitions temporarily
+#   3. Stops non-essential background daemons via kikios-game-boost
+#
+# Usage: kikios-performance-mode {status|status-json|on|off|toggle|apply} [--quiet]
+set -eu
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="${CONFIG_HOME}/kikios"
+MODE_FILE="${STATE_DIR}/perf-mode"
+PREV_PROFILE_FILE="${STATE_DIR}/perf-prev-profile"
+WAYBAR_PERF_CSS="${STATE_DIR}/waybar-perf.css"
+WAYBAR_DIR="${CONFIG_HOME}/waybar"
+SYS_WAYBAR_DIR="/etc/xdg/waybar"
+LABWC_RC="${CONFIG_HOME}/labwc/rc.xml"
+SYS_LABWC_RC="/etc/xdg/labwc/rc.xml"
+MAKO_CONF="${CONFIG_HOME}/mako/config"
+FOOT_CONF="${CONFIG_HOME}/foot/foot.ini"
+FUZZEL_CONF="${CONFIG_HOME}/fuzzel/fuzzel.ini"
+
+mkdir -p "$STATE_DIR"
+
+cmd="${1:-status}"
+quiet=0
+if [ "${2:-}" = "--quiet" ]; then
+  quiet=1
+fi
+
+is_on() {
+  if [ -f "$MODE_FILE" ] && [ "$(cat "$MODE_FILE" 2>/dev/null || true)" = "on" ]; then
+    return 0
+  fi
+  return 1
+}
+
+current_layout() {
+  if [ -f "${STATE_DIR}/layout" ]; then
+    val="$(cat "${STATE_DIR}/layout" 2>/dev/null || true)"
+    case "$val" in
+      dock|panel) echo "$val"; return ;;
+    esac
+  fi
+  echo "dock"
+}
+
+active_waybar_base_css() {
+  layout="$(current_layout)"
+  if [ -f "${WAYBAR_DIR}/style-${layout}.css" ]; then
+    echo "${WAYBAR_DIR}/style-${layout}.css"
+  elif [ -f "${SYS_WAYBAR_DIR}/style-${layout}.css" ]; then
+    echo "${SYS_WAYBAR_DIR}/style-${layout}.css"
+  else
+    echo ""
+  fi
+}
+
+write_waybar_perf_css() {
+  base_css="$(active_waybar_base_css)"
+  if [ -n "$base_css" ]; then
+    cat > "$WAYBAR_PERF_CSS" <<EOF
+@import url("file://${base_css}");
+
+/* KikiOS Game/Performance Mode: solid opaque surfaces, zero transitions/shadows */
+window#waybar.topbar > box,
+window#waybar.dock > box,
+window#waybar.panel > box {
+  background-color: #131724;
+  transition: none;
+  box-shadow: none;
+}
+
+window#waybar * {
+  transition: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#custom-ws1,
+#custom-ws2,
+#custom-ws3,
+#custom-ws4,
+#custom-files,
+#custom-terminal,
+#custom-browser,
+#custom-games,
+#custom-store,
+#custom-monitor {
+  background-color: #1d2336;
+}
+EOF
+  fi
+}
+
+safe_sed_replace() {
+  file="$1"
+  expr="$2"
+  tmp="$(mktemp "${STATE_DIR}/edit.XXXXXX")"
+  if sed "$expr" "$file" > "$tmp"; then
+    mv "$tmp" "$file"
+  else
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
+ensure_user_config() {
+  dst="$1"
+  sys_src="$2"
+  if [ ! -f "$dst" ] && [ -f "$sys_src" ]; then
+    mkdir -p "$(dirname "$dst")"
+    cp "$sys_src" "$dst"
+  fi
+}
+
+set_labwc_shadows() {
+  want="$1" # yes | no
+  ensure_user_config "$LABWC_RC" "$SYS_LABWC_RC"
+  if [ -f "$LABWC_RC" ] && grep -q '<dropShadows>' "$LABWC_RC"; then
+    safe_sed_replace "$LABWC_RC" "s|<dropShadows>[^<]*</dropShadows>|<dropShadows>${want}</dropShadows>|g"
+    if command -v labwc >/dev/null 2>&1 && pgrep -x labwc >/dev/null 2>&1; then
+      labwc --reconfigure >/dev/null 2>&1 || true
+    fi
+  fi
+}
+
+set_app_transparency() {
+  mode="$1" # solid | normal
+  ensure_user_config "$MAKO_CONF" "/etc/xdg/mako/config"
+  if [ -f "$MAKO_CONF" ]; then
+    if [ "$mode" = "solid" ]; then
+      safe_sed_replace "$MAKO_CONF" 's|^background-color=#161a2ae8$|background-color=#161a2aff|'
+    else
+      safe_sed_replace "$MAKO_CONF" 's|^background-color=#161a2aff$|background-color=#161a2ae8|'
+    fi
+    if command -v makoctl >/dev/null 2>&1 && pgrep -x mako >/dev/null 2>&1; then
+      makoctl reload >/dev/null 2>&1 || true
+    fi
+  fi
+
+  ensure_user_config "$FOOT_CONF" "/etc/xdg/foot/foot.ini"
+  if [ -f "$FOOT_CONF" ]; then
+    if [ "$mode" = "solid" ]; then
+      safe_sed_replace "$FOOT_CONF" 's|^alpha=0\.94$|alpha=1.0|'
+    else
+      safe_sed_replace "$FOOT_CONF" 's|^alpha=1\.0$|alpha=0.94|'
+    fi
+  fi
+
+  ensure_user_config "$FUZZEL_CONF" "/etc/xdg/fuzzel/fuzzel.ini"
+  if [ -f "$FUZZEL_CONF" ]; then
+    if [ "$mode" = "solid" ]; then
+      safe_sed_replace "$FUZZEL_CONF" 's|^background=0e1326eb$|background=0e1326ff|'
+    else
+      safe_sed_replace "$FUZZEL_CONF" 's|^background=0e1326ff$|background=0e1326eb|'
+    fi
+  fi
+}
+
+set_power_profile() {
+  target="$1" # on | off
+  if command -v powerprofilesctl >/dev/null 2>&1; then
+    if [ "$target" = "on" ]; then
+      if [ ! -f "$PREV_PROFILE_FILE" ]; then
+        prev="$(powerprofilesctl get 2>/dev/null || true)"
+        if [ -n "$prev" ]; then
+          printf '%s\n' "$prev" > "$PREV_PROFILE_FILE"
+        fi
+      fi
+      powerprofilesctl set performance >/dev/null 2>&1 || true
+    else
+      prev="balanced"
+      if [ -f "$PREV_PROFILE_FILE" ]; then
+        saved="$(cat "$PREV_PROFILE_FILE" 2>/dev/null || true)"
+        [ -n "$saved" ] && prev="$saved"
+        rm -f "$PREV_PROFILE_FILE"
+      fi
+      powerprofilesctl set "$prev" >/dev/null 2>&1 || true
+    fi
+  elif command -v tuned-adm >/dev/null 2>&1; then
+    if [ "$target" = "on" ]; then
+      tuned-adm profile throughput-performance >/dev/null 2>&1 || true
+    else
+      tuned-adm profile balanced >/dev/null 2>&1 || true
+    fi
+  fi
+}
+
+refresh_waybar() {
+  if command -v waybar >/dev/null 2>&1 && pgrep -x waybar >/dev/null 2>&1; then
+    if [ -x /usr/local/bin/kikios-layout-switch ]; then
+      /usr/local/bin/kikios-layout-switch apply >/dev/null 2>&1 || true
+    fi
+    pkill -RTMIN+10 waybar >/dev/null 2>&1 || true
+  fi
+}
+
+notify_user() {
+  title="$1"
+  body="$2"
+  if [ "$quiet" -eq 0 ] && command -v notify-send >/dev/null 2>&1; then
+    notify-send -t 2600 -i applications-games "$title" "$body" >/dev/null 2>&1 || true
+  fi
+}
+
+current_power_label() {
+  if command -v powerprofilesctl >/dev/null 2>&1; then
+    powerprofilesctl get 2>/dev/null || echo "default"
+  else
+    echo "otomatis"
+  fi
+}
+
+enable_mode() {
+  printf 'on\n' > "$MODE_FILE"
+  set_power_profile on
+  write_waybar_perf_css
+  set_labwc_shadows no
+  set_app_transparency solid
+  boost_msg=""
+  if [ -x /usr/local/bin/kikios-game-boost ]; then
+    boost_msg="$(/usr/local/bin/kikios-game-boost run 2>/dev/null || true)"
+  fi
+  refresh_waybar
+  summary="Profil: performance · Transparansi & bayangan dimatikan."
+  [ -n "$boost_msg" ] && summary="${summary} ${boost_msg}"
+  echo "$summary"
+  notify_user "Game/Performance Mode AKTIF" "$summary"
+}
+
+disable_mode() {
+  printf 'off\n' > "$MODE_FILE"
+  rm -f "$WAYBAR_PERF_CSS"
+  set_power_profile off
+  set_labwc_shadows yes
+  set_app_transparency normal
+  refresh_waybar
+  summary="Profil dipulihkan ($(current_power_label)) · Transparansi & bayangan aktif kembali."
+  echo "$summary"
+  notify_user "Game/Performance Mode NONAKTIF" "$summary"
+}
+
+case "$cmd" in
+  status)
+    if is_on; then
+      echo "on"
+    else
+      echo "off"
+    fi
+    ;;
+  status-json)
+    if is_on; then
+      printf '%s\n' '{"text":"","class":"active","tooltip":"Game/Performance Mode: AKTIF (Super+Shift+G)\nKlik untuk kembali ke mode normal"}'
+    else
+      printf '%s\n' '{"text":"","class":"inactive","tooltip":"Game/Performance Mode: Nonaktif (Super+Shift+G)\nKlik untuk aktifkan mode performa penuh"}'
+    fi
+    ;;
+  on)
+    enable_mode
+    ;;
+  off)
+    disable_mode
+    ;;
+  toggle)
+    if is_on; then
+      disable_mode
+    else
+      enable_mode
+    fi
+    ;;
+  apply)
+    if is_on; then
+      set_power_profile on
+      write_waybar_perf_css
+      set_labwc_shadows no
+      set_app_transparency solid
+    else
+      rm -f "$WAYBAR_PERF_CSS"
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {status|status-json|on|off|toggle|apply} [--quiet]" >&2
+    exit 1
+    ;;
+esac

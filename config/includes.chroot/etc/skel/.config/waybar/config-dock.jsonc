@@ -29,6 +29,7 @@
       "battery",
       "cpu",
       "memory",
+      "custom/perf",
       "custom/settings",
       "custom/layout",
       "custom/power"
@@ -170,6 +171,13 @@
       ],
       "tooltip-format": "RAM: {used:0.1f}G / {total:0.1f}G ({percentage}%)",
       "on-click": "/usr/local/bin/kikios-monitor"
+    },
+    "custom/perf": {
+      "exec": "/usr/local/bin/kikios-performance-mode status-json",
+      "return-type": "json",
+      "signal": 10,
+      "interval": 5,
+      "on-click": "/usr/local/bin/kikios-performance-mode toggle"
     },
     "custom/settings": {
       "format": "",

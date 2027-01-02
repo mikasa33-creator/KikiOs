@@ -6,6 +6,7 @@ import os
 import platform
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 import gi
@@ -149,8 +150,11 @@ class ControlCenter(Gtk.Application):
         self.nav_buttons: dict[str, Gtk.Button] = {}
         self.layout_buttons: dict[str, Gtk.Button] = {}
         self.wallpaper_buttons: dict[str, Gtk.Button] = {}
+        self.perf_buttons: list[Gtk.Button] = []
         self._brightness_timer: int | None = None
         self._pending_brightness: int | None = None
+        self._nightlight_timer: int | None = None
+        self._pending_nightlight: int | None = None
 
     def do_activate(self) -> None:
         if self.window is not None:
@@ -261,6 +265,7 @@ class ControlCenter(Gtk.Application):
 
         self.window = window
         self._refresh_appearance_states()
+        self._refresh_perf_buttons()
         self._select_page(None, "home")
         window.present()
 
@@ -308,6 +313,75 @@ class ControlCenter(Gtk.Application):
             pass
         self._refresh_appearance_states()
         self._set_status(f"Wallpaper diubah ke {preset.title()}.")
+
+    def _perf_mode_on(self) -> bool:
+        return quiet_output(["/usr/local/bin/kikios-performance-mode", "status"]) == "on"
+
+    def _refresh_perf_buttons(self, force_state: bool | None = None) -> None:
+        active = self._perf_mode_on() if force_state is None else force_state
+        for btn in self.perf_buttons:
+            btn.set_label("Aktif · Performance" if active else "Aktifkan")
+            if active:
+                btn.add_css_class("active")
+            else:
+                btn.remove_css_class("active")
+
+    def _toggle_perf_mode(self, _button: Gtk.Button) -> None:
+        helper = Path("/usr/local/bin/kikios-performance-mode")
+        if not helper.is_file():
+            self._set_status("Helper kikios-performance-mode tidak ditemukan.")
+            return
+        self._set_status("Mengubah Game / Performance Mode...")
+
+        def worker() -> None:
+            try:
+                res = subprocess.run(
+                    [str(helper), "toggle"],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=6.0,
+                )
+                msg = (res.stdout or "").strip().splitlines()[0] if (res.stdout or "").strip() else "Game/Performance Mode diperbarui."
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                msg = f"Gagal mengubah Performance Mode: {exc}"
+            active = self._perf_mode_on()
+
+            def finish() -> bool:
+                self._refresh_perf_buttons(active)
+                self._set_status(msg)
+                return False
+
+            GLib.idle_add(finish)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _build_perf_mode_card(self, parent: Gtk.Box) -> None:
+        card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        card.add_css_class("card")
+        card.set_hexpand(True)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        body.set_hexpand(True)
+        heading = Gtk.Label(label="Game / Performance Mode (Super+Shift+G)")
+        heading.set_xalign(0)
+        heading.add_css_class("card-title")
+        detail = Gtk.Label(
+            label="Ubah power profile ke performance, matikan transparansi & bayangan sementara, dan hentikan proses latar non-esensial."
+        )
+        detail.set_xalign(0)
+        detail.set_wrap(True)
+        detail.set_max_width_chars(70)
+        detail.add_css_class("muted")
+        body.append(heading)
+        body.append(detail)
+        card.append(body)
+        toggle_btn = Gtk.Button(label="Aktifkan")
+        toggle_btn.add_css_class("action-button")
+        toggle_btn.set_valign(Gtk.Align.CENTER)
+        toggle_btn.connect("clicked", self._toggle_perf_mode)
+        self.perf_buttons.append(toggle_btn)
+        card.append(toggle_btn)
+        parent.append(card)
 
     def _launch(self, argv: list[str]) -> None:
         if not argv:
@@ -392,6 +466,7 @@ class ControlCenter(Gtk.Application):
             self._metric(row, "LAYOUT", read_text(LAYOUT_FILE, "dock").title())
             self._metric(row, "APLIKASI LAMA", "XWayland")
             page.append(row)
+            self._build_perf_mode_card(page)
             self._card(
                 page,
                 "Personalisasi desktop",
@@ -489,6 +564,111 @@ class ControlCenter(Gtk.Application):
                 slider.connect("value-changed", self._change_brightness)
                 row.append(slider)
             page.append(row)
+            # Night Light (wlsunset)
+            nl_raw = quiet_output(["/usr/local/bin/kikios-nightlight", "status"]) or "off 4000"
+            nl_parts = nl_raw.split()
+            nl_on = nl_parts[0] == "on" if nl_parts else False
+            try:
+                nl_temp = max(2500, min(6400, int(nl_parts[1]))) if len(nl_parts) > 1 else 4000
+            except ValueError:
+                nl_temp = 4000
+
+            nl_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            nl_card.add_css_class("card")
+            nl_head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            nl_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            nl_text.set_hexpand(True)
+            nl_title = Gtk.Label(label="Night Light (Filter Cahaya Biru)")
+            nl_title.set_xalign(0)
+            nl_title.add_css_class("card-title")
+            nl_desc = Gtk.Label(label="Hangatkan warna layar di malam hari memakai wlsunset yang super ringan.")
+            nl_desc.set_xalign(0)
+            nl_desc.set_wrap(True)
+            nl_desc.add_css_class("muted")
+            nl_text.append(nl_title)
+            nl_text.append(nl_desc)
+            nl_head.append(nl_text)
+
+            nl_toggle = Gtk.Button(label="Aktif" if nl_on else "Nonaktif")
+            nl_toggle.add_css_class("action-button")
+            if nl_on:
+                nl_toggle.add_css_class("active")
+            nl_toggle.set_valign(Gtk.Align.CENTER)
+            nl_head.append(nl_toggle)
+            nl_card.append(nl_head)
+
+            nl_slider_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            nl_label = Gtk.Label(label=f"{nl_temp}K")
+            nl_label.add_css_class("muted")
+            nl_slider = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 2500, 6400, 100)
+            nl_slider.set_hexpand(True)
+            nl_slider.set_draw_value(False)
+            nl_slider.set_value(nl_temp)
+
+            def on_nl_toggle(_btn) -> None:
+                if self._nightlight_timer is not None:
+                    GLib.source_remove(self._nightlight_timer)
+                    self._nightlight_timer = None
+                self._pending_nightlight = None
+                self._launch(["/usr/local/bin/kikios-nightlight", "toggle"])
+                new_state = not nl_toggle.has_css_class("active")
+                nl_toggle.set_label("Aktif" if new_state else "Nonaktif")
+                if new_state:
+                    nl_toggle.add_css_class("active")
+                else:
+                    nl_toggle.remove_css_class("active")
+                self._set_status("Night Light diaktifkan." if new_state else "Night Light dimatikan.")
+
+            def on_nl_slide(scale: Gtk.Scale) -> None:
+                temp = max(2500, min(6400, int(scale.get_value())))
+                nl_label.set_text(f"{temp}K")
+                nl_toggle.set_label("Aktif")
+                nl_toggle.add_css_class("active")
+                self._pending_nightlight = temp
+                if self._nightlight_timer is not None:
+                    GLib.source_remove(self._nightlight_timer)
+                self._nightlight_timer = GLib.timeout_add(160, self._apply_pending_nightlight)
+
+            nl_toggle.connect("clicked", on_nl_toggle)
+            nl_slider.connect("value-changed", on_nl_slide)
+            nl_slider_row.append(nl_slider)
+            nl_slider_row.append(nl_label)
+            nl_card.append(nl_slider_row)
+            page.append(nl_card)
+
+            # External Monitor & Refresh Rate (wlr-randr)
+            disp_card = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+            disp_card.add_css_class("card")
+            disp_body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            disp_body.set_hexpand(True)
+            disp_title = Gtk.Label(label="Monitor Eksternal & Refresh Rate")
+            disp_title.set_xalign(0)
+            disp_title.add_css_class("card-title")
+            disp_detail = Gtk.Label(
+                label=quiet_output(["/usr/local/bin/kikios-display-auto", "status"])
+                or "Jalankan di sesi Wayland untuk mendeteksi monitor eksternal."
+            )
+            disp_detail.set_xalign(0)
+            disp_detail.set_wrap(True)
+            disp_detail.add_css_class("muted")
+            disp_body.append(disp_title)
+            disp_body.append(disp_detail)
+            disp_card.append(disp_body)
+
+            def apply_best_display(_btn) -> None:
+                out = quiet_output(["/usr/local/bin/kikios-display-auto", "apply"], timeout=4.0)
+                status_text = quiet_output(["/usr/local/bin/kikios-display-auto", "status"])
+                if status_text:
+                    disp_detail.set_text(status_text)
+                self._set_status(out.splitlines()[0] if out else "Monitor sudah dicek via wlr-randr.")
+
+            disp_btn = Gtk.Button(label="Atur Optimal")
+            disp_btn.add_css_class("action-button")
+            disp_btn.set_valign(Gtk.Align.CENTER)
+            disp_btn.connect("clicked", apply_best_display)
+            disp_card.append(disp_btn)
+            page.append(disp_card)
+
             self._card(
                 page,
                 "Server grafis",
@@ -619,6 +799,14 @@ class ControlCenter(Gtk.Application):
                 "Buka Monitor",
                 ["/usr/local/bin/kikios-monitor"],
             )
+            self._build_perf_mode_card(page)
+            self._card(
+                page,
+                "Game Boost (Bersihkan Proses Latar)",
+                "Hentikan daemon latar belakang non-esensial saja secara aman tanpa mengubah mode tampilan.",
+                "Jalankan Boost",
+                ["/usr/local/bin/kikios-game-boost", "run"],
+            )
             self._card(
                 page,
                 "File Manager",
@@ -702,6 +890,25 @@ class ControlCenter(Gtk.Application):
         if self._brightness_timer is not None:
             GLib.source_remove(self._brightness_timer)
         self._brightness_timer = GLib.timeout_add(120, self._apply_pending_brightness)
+
+    def _apply_pending_nightlight(self) -> bool:
+        self._nightlight_timer = None
+        if self._pending_nightlight is None:
+            return False
+        temp = self._pending_nightlight
+        self._pending_nightlight = None
+        try:
+            subprocess.Popen(
+                ["/usr/local/bin/kikios-nightlight", "set", str(temp)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            self._set_status(f"Night Light: {temp}K")
+        except OSError:
+            self._set_status("Tidak dapat mengatur Night Light.")
+        return False
 
 
 def main() -> int:

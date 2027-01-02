@@ -50,6 +50,9 @@
       <item label="KikiOS Control Center">
         <action name="Execute" command="kikios-control-center" />
       </item>
+      <item label="Toggle Game / Performance Mode">
+        <action name="Execute" command="/usr/local/bin/kikios-performance-mode toggle" />
+      </item>
       <item label="Audio (PulseAudio)">
         <action name="Execute" command="pavucontrol" />
       </item>

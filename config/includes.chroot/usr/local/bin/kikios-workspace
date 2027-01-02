@@ -6,7 +6,8 @@
 #   kikios-workspace mark <1-4>     -> Update active state (called from rc.xml)
 set -eu
 
-STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp/kikios-$(id -u)}"
+mkdir -p "$STATE_DIR"
 STATE_FILE="${STATE_DIR}/kikios-active-workspace"
 
 name_for() {

@@ -1,0 +1,115 @@
+#!/bin/sh
+# KikiOS Night Light controller using lightweight wlsunset.
+# Usage:
+#   kikios-nightlight status         -> prints "on <temp>" or "off <temp>"
+#   kikios-nightlight on             -> enable using saved temperature (default 4000K)
+#   kikios-nightlight off            -> disable immediately
+#   kikios-nightlight toggle         -> toggle enabled state
+#   kikios-nightlight set <2500-6400> -> set temperature and apply immediately
+#   kikios-nightlight apply          -> restore saved state (used on Wayland autostart)
+set -eu
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="${CONFIG_HOME}/kikios"
+STATE_FILE="${STATE_DIR}/nightlight"
+mkdir -p "$STATE_DIR"
+
+enabled="0"
+temp="4000"
+
+if [ -f "$STATE_FILE" ]; then
+  while IFS='=' read -r k v || [ -n "${k:-}" ]; do
+    case "$k" in
+      enabled) [ "$v" = "1" ] && enabled="1" || enabled="0" ;;
+      temp)
+        case "$v" in
+          ''|*[!0-9]*) ;;
+          *) temp="$v" ;;
+        esac
+        ;;
+    esac
+  done < "$STATE_FILE"
+fi
+
+clamp_temp() {
+  val="$1"
+  if [ "$val" -lt 2500 ]; then val=2500; fi
+  if [ "$val" -gt 6400 ]; then val=6400; fi
+  echo "$val"
+}
+
+temp="$(clamp_temp "$temp")"
+
+save_state() {
+  printf 'enabled=%s\ntemp=%s\n' "$enabled" "$temp" > "$STATE_FILE"
+}
+
+stop_daemon() {
+  if pgrep -x wlsunset >/dev/null 2>&1; then
+    pkill -x wlsunset >/dev/null 2>&1 || true
+  fi
+}
+
+apply_daemon() {
+  stop_daemon
+  if [ "$enabled" = "1" ] && command -v wlsunset >/dev/null 2>&1; then
+    if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = "wayland" ]; then
+      high=$((temp + 1))
+      if command -v setsid >/dev/null 2>&1; then
+        setsid wlsunset -t "$temp" -T "$high" </dev/null >/dev/null 2>&1 &
+      else
+        nohup wlsunset -t "$temp" -T "$high" </dev/null >/dev/null 2>&1 &
+      fi
+    fi
+  fi
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+  status)
+    if [ "$enabled" = "1" ]; then
+      echo "on $temp"
+    else
+      echo "off $temp"
+    fi
+    ;;
+  on)
+    enabled="1"
+    save_state
+    apply_daemon
+    ;;
+  off)
+    enabled="0"
+    save_state
+    stop_daemon
+    ;;
+  toggle)
+    if [ "$enabled" = "1" ]; then
+      enabled="0"
+    else
+      enabled="1"
+    fi
+    save_state
+    apply_daemon
+    ;;
+  set)
+    raw="${2:-4000}"
+    case "$raw" in
+      ''|*[!0-9]*)
+        echo "Suhu warna harus berupa angka 2500-6400." >&2
+        exit 1
+        ;;
+    esac
+    temp="$(clamp_temp "$raw")"
+    enabled="1"
+    save_state
+    apply_daemon
+    ;;
+  apply)
+    apply_daemon
+    ;;
+  *)
+    echo "Usage: $0 {status|on|off|toggle|set <2500-6400>|apply}" >&2
+    exit 1
+    ;;
+esac

@@ -1,0 +1,3 @@
+# KikiOS EarlyOOM defaults — prevent desktop freeze when RAM/ZRAM fills up.
+# Avoids killing core session/compositor/network/audio daemons.
+EARLYOOM_ARGS="-m 5 -s 10 -r 60 --avoid '(^|/)(init|systemd|greetd|tuigreet|labwc|waybar|Xwayland|dbus-daemon|NetworkManager|wpa_supplicant|pipewire|wireplumber|sshd)$'"

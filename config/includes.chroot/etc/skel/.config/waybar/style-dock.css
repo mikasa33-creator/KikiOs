@@ -42,6 +42,7 @@ window#waybar.topbar .modules-right {
 #battery,
 #cpu,
 #memory,
+#custom-perf,
 #custom-settings,
 #custom-layout,
 #custom-power {
@@ -111,6 +112,7 @@ window#waybar.topbar .modules-right {
 #battery:hover,
 #cpu:hover,
 #memory:hover,
+#custom-perf:hover,
 #custom-settings:hover,
 #custom-layout:hover {
   background-color: rgba(148, 163, 255, 0.15);
@@ -145,6 +147,16 @@ window#waybar.topbar .modules-right {
 #battery.critical,
 #network.disconnected {
   color: #fb7185;
+}
+
+#custom-perf.inactive {
+  color: #94a3b8;
+}
+
+#custom-perf.active {
+  color: #07131e;
+  background-color: #55eaf2;
+  font-weight: 700;
 }
 
 #custom-settings {

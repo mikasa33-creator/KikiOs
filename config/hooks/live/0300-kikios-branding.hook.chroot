@@ -52,6 +52,16 @@ if [ -s "$ZRAM_SERVICE" ]; then
   install -d /etc/systemd/system/multi-user.target.wants
   ln -sfn "$ZRAM_SERVICE" /etc/systemd/system/multi-user.target.wants/zramswap.service
 fi
+EARLYOOM_SERVICE="/usr/lib/systemd/system/earlyoom.service"
+if [ -s "$EARLYOOM_SERVICE" ]; then
+  install -d /etc/systemd/system/multi-user.target.wants
+  ln -sfn "$EARLYOOM_SERVICE" /etc/systemd/system/multi-user.target.wants/earlyoom.service
+fi
+PPD_SERVICE="/usr/lib/systemd/system/power-profiles-daemon.service"
+if [ -s "$PPD_SERVICE" ]; then
+  install -d /etc/systemd/system/multi-user.target.wants
+  ln -sfn "$PPD_SERVICE" /etc/systemd/system/multi-user.target.wants/power-profiles-daemon.service
+fi
 
 # 6. Refresh icon caches so hicolor / Papirus-Dark / custom icons resolve immediately.
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
