@@ -4,23 +4,33 @@
     "layer": "top",
     "position": "top",
     "exclusive": true,
-    "height": 34,
-    "spacing": 6,
+    "height": 36,
+    "margin-top": 6,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 4,
     "modules-left": [
       "image#logo",
       "custom/appname",
-      "custom/layout"
+      "custom/barsep",
+      "custom/ws1",
+      "custom/ws2",
+      "custom/ws3",
+      "custom/ws4"
     ],
     "modules-center": [
       "clock"
     ],
     "modules-right": [
       "tray",
+      "network",
       "pulseaudio",
       "backlight",
       "battery",
-      "network",
+      "cpu",
+      "memory",
       "custom/settings",
+      "custom/layout",
       "custom/power"
     ],
     "image#logo": {
@@ -36,14 +46,40 @@
       "tooltip": true,
       "tooltip-format": "Klik kiri: Launcher (Super+Space)\nKlik kanan: Control Center (Super+I)"
     },
-    "custom/layout": {
-      "format": "  Dock",
-      "on-click": "/usr/local/bin/kikios-layout-switch panel",
-      "tooltip": true,
-      "tooltip-format": "Ganti ke Mode Panel (Super+L)"
+    "custom/barsep": {
+      "format": "│",
+      "tooltip": false
+    },
+    "custom/ws1": {
+      "exec": "/usr/local/bin/kikios-workspace status 1",
+      "return-type": "json",
+      "signal": 9,
+      "interval": 3,
+      "on-click": "/usr/local/bin/kikios-workspace switch 1"
+    },
+    "custom/ws2": {
+      "exec": "/usr/local/bin/kikios-workspace status 2",
+      "return-type": "json",
+      "signal": 9,
+      "interval": 3,
+      "on-click": "/usr/local/bin/kikios-workspace switch 2"
+    },
+    "custom/ws3": {
+      "exec": "/usr/local/bin/kikios-workspace status 3",
+      "return-type": "json",
+      "signal": 9,
+      "interval": 3,
+      "on-click": "/usr/local/bin/kikios-workspace switch 3"
+    },
+    "custom/ws4": {
+      "exec": "/usr/local/bin/kikios-workspace status 4",
+      "return-type": "json",
+      "signal": 9,
+      "interval": 3,
+      "on-click": "/usr/local/bin/kikios-workspace switch 4"
     },
     "clock": {
-      "format": "{:%a, %d %b  ·  %H:%M}",
+      "format": "{:%a, %b %-d  •  %H:%M}",
       "tooltip-format": "<tt><small>{calendar}</small></tt>",
       "calendar": {
         "mode": "month",
@@ -53,24 +89,36 @@
       }
     },
     "tray": {
-      "icon-size": 16,
-      "spacing": 8
+      "icon-size": 15,
+      "spacing": 6
+    },
+    "network": {
+      "format-wifi": "",
+      "format-ethernet": "",
+      "format-disconnected": "",
+      "tooltip-format-wifi": "{essid} ({signalStrength}%)\nKlik kiri: Pilih Wi-Fi  ·  Klik kanan: Editor",
+      "tooltip-format-ethernet": "{ifname}: {ipaddr}\nKlik kiri: Jaringan  ·  Klik kanan: Editor",
+      "tooltip-format-disconnected": "Tidak terhubung\nKlik kiri: Pilih Wi-Fi (nmtui)\nKlik kanan: Editor jaringan",
+      "on-click": "foot -T 'KikiOS Wi-Fi' -e nmtui",
+      "on-click-right": "nm-connection-editor"
     },
     "pulseaudio": {
-      "format": "{icon}  {volume}%",
-      "format-muted": "  Mute",
+      "format": "{icon}",
+      "format-muted": "",
       "format-icons": {
         "default": [
           "",
           ""
         ]
       },
+      "tooltip-format": "Volume: {volume}%\nKlik kiri: Pengaturan suara  ·  Klik kanan: Mute",
       "on-click": "pavucontrol",
       "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
       "scroll-step": 5
     },
     "backlight": {
-      "format": "  {percent}%",
+      "format": "",
+      "tooltip-format": "Kecerahan: {percent}% (scroll untuk ubah)",
       "on-scroll-up": "brightnessctl set +5%",
       "on-scroll-down": "brightnessctl set 5%-"
     },
@@ -79,9 +127,10 @@
         "warning": 30,
         "critical": 15
       },
-      "format": "{icon}  {capacity}%",
-      "format-charging": "  {capacity}%",
-      "format-plugged": "  {capacity}%",
+      "format": "{icon}",
+      "format-charging": "",
+      "format-plugged": "",
+      "tooltip-format": "Baterai: {capacity}% ({timeTo})",
       "format-icons": [
         "",
         "",
@@ -90,27 +139,55 @@
         ""
       ]
     },
-    "network": {
-      "format-wifi": "",
-      "format-ethernet": "",
-      "format-disconnected": "Offline",
-      "tooltip-format-wifi": "{essid} ({signalStrength}%)\nKlik kiri: Pilih Wi-Fi  ·  Klik kanan: Editor",
-      "tooltip-format-ethernet": "{ifname}: {ipaddr}\nKlik kiri: Jaringan  ·  Klik kanan: Editor",
-      "tooltip-format-disconnected": "Tidak terhubung\nKlik kiri: Pilih Wi-Fi (nmtui)\nKlik kanan: Editor jaringan",
-      "on-click": "foot -T 'KikiOS Wi-Fi' -e nmtui",
-      "on-click-right": "nm-connection-editor"
+    "cpu": {
+      "interval": 2,
+      "format": "{icon}",
+      "format-icons": [
+        "▁",
+        "▂",
+        "▃",
+        "▄",
+        "▅",
+        "▆",
+        "▇",
+        "█"
+      ],
+      "tooltip-format": "CPU: {usage}%",
+      "on-click": "/usr/local/bin/kikios-monitor"
     },
-    "custom/power": {
-      "format": "",
-      "on-click": "wlogout -b 5 -c 16 -r 16",
-      "tooltip": true,
-      "tooltip-format": "Menu Power (Super+Esc)"
+    "memory": {
+      "interval": 3,
+      "format": "{icon}",
+      "format-icons": [
+        "▁",
+        "▂",
+        "▃",
+        "▄",
+        "▅",
+        "▆",
+        "▇",
+        "█"
+      ],
+      "tooltip-format": "RAM: {used:0.1f}G / {total:0.1f}G ({percentage}%)",
+      "on-click": "/usr/local/bin/kikios-monitor"
     },
     "custom/settings": {
       "format": "",
       "on-click": "kikios-control-center",
       "tooltip": true,
       "tooltip-format": "KikiOS Control Center (Super+I)"
+    },
+    "custom/layout": {
+      "format": "",
+      "on-click": "/usr/local/bin/kikios-layout-switch panel",
+      "tooltip": true,
+      "tooltip-format": "Ganti ke Mode Panel (Super+L)"
+    },
+    "custom/power": {
+      "format": "",
+      "on-click": "wlogout -b 5 -c 16 -r 16",
+      "tooltip": true,
+      "tooltip-format": "Menu Power (Super+Esc)"
     }
   },
   {
@@ -119,11 +196,11 @@
     "position": "bottom",
     "exclusive": false,
     "passthrough": false,
-    "height": 54,
+    "height": 58,
     "margin-bottom": 10,
-    "spacing": 4,
+    "spacing": 6,
     "modules-center": [
-      "custom/launcher",
+      "image#launcher",
       "custom/files",
       "custom/terminal",
       "custom/browser",
@@ -133,8 +210,9 @@
       "custom/sep",
       "wlr/taskbar"
     ],
-    "custom/launcher": {
-      "format": "",
+    "image#launcher": {
+      "path": "/usr/share/icons/hicolor/256x256/apps/kikios-logo.png",
+      "size": 30,
       "on-click": "/usr/local/bin/kikishell-hub",
       "tooltip": true,
       "tooltip-format": "Semua Aplikasi (Super+Space)"
@@ -181,7 +259,7 @@
     },
     "wlr/taskbar": {
       "format": "{icon}",
-      "icon-size": 26,
+      "icon-size": 28,
       "icon-theme": "Papirus-Dark",
       "spacing": 4,
       "tooltip-format": "{title}",

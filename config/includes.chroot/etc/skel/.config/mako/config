@@ -1,18 +1,18 @@
-font=Inter 10
-background-color=#0e1326e6
+font=Inter 10.5
+background-color=#161a2ae8
 text-color=#f1f5ffff
-border-color=#94a3ff44
+border-color=#94a3ff38
 border-size=1
 border-radius=12
 width=340
 margin=14
-outer-margin=44,14,14,14
+outer-margin=54,14,14,14
 padding=12,14
 default-timeout=5000
 icons=1
-icon-path=/usr/share/icons/Papirus-Dark
+icon-path=/usr/share/icons/Papirus-Dark:/usr/share/icons/hicolor
 max-icon-size=32
-progress-color=over #38bdf833
+progress-color=over #38bdf844
 
 [urgency=high]
 border-color=#fb7185aa

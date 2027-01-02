@@ -82,6 +82,7 @@ xdg-desktop-portal-wlr
 grim
 slurp
 wl-clipboard
+wtype
 brightnessctl
 playerctl
 swayidle

@@ -1,0 +1,69 @@
+#!/bin/sh
+# KikiOS workspace switcher & indicator helper for Labwc + Waybar 0.12.
+# Usage:
+#   kikios-workspace status <1-4>   -> JSON output for Waybar custom/wsN module
+#   kikios-workspace switch <1-4>   -> Trigger Super+N via wtype and update state
+#   kikios-workspace mark <1-4>     -> Update active state (called from rc.xml)
+set -eu
+
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+STATE_FILE="${STATE_DIR}/kikios-active-workspace"
+
+name_for() {
+  case "$1" in
+    1) echo "Main" ;;
+    2) echo "Code" ;;
+    3) echo "Games" ;;
+    4) echo "Web" ;;
+    *) echo "Main" ;;
+  esac
+}
+
+current_ws() {
+  if [ -f "$STATE_FILE" ]; then
+    val="$(cat "$STATE_FILE" 2>/dev/null || echo 1)"
+    case "$val" in
+      1|2|3|4) echo "$val"; return ;;
+    esac
+  fi
+  echo 1
+}
+
+notify_waybar() {
+  pkill -RTMIN+9 waybar >/dev/null 2>&1 || true
+}
+
+cmd="${1:-status}"
+idx="${2:-1}"
+
+case "$idx" in
+  1|2|3|4) ;;
+  *) idx=1 ;;
+esac
+
+case "$cmd" in
+  status)
+    active="$(current_ws)"
+    label="$(name_for "$idx")"
+    if [ "$active" = "$idx" ]; then
+      printf '{"text":"%s","class":"active","tooltip":"Workspace %s (Super+%s)"}\n' "$label" "$label" "$idx"
+    else
+      printf '{"text":"%s","class":"inactive","tooltip":"Pindah ke %s (Super+%s)"}\n' "$label" "$label" "$idx"
+    fi
+    ;;
+  mark)
+    printf '%s\n' "$idx" > "$STATE_FILE"
+    notify_waybar
+    ;;
+  switch)
+    printf '%s\n' "$idx" > "$STATE_FILE"
+    if command -v wtype >/dev/null 2>&1; then
+      wtype -M logo "$idx" -m logo >/dev/null 2>&1 || true
+    fi
+    notify_waybar
+    ;;
+  *)
+    echo "Usage: $0 {status|mark|switch} <1-4>" >&2
+    exit 1
+    ;;
+esac

@@ -3,13 +3,21 @@
   "logo": {
     "type": "file",
     "source": "/usr/share/kikios/fastfetch/kikios.txt",
+    "color": {
+      "1": "magenta",
+      "2": "cyan"
+    },
     "padding": {
       "top": 1,
       "right": 3
     }
   },
   "display": {
-    "separator": "  "
+    "separator": ": ",
+    "color": {
+      "keys": "green",
+      "title": "green"
+    }
   },
   "modules": [
     {
@@ -24,36 +32,24 @@
       "key": "OS"
     },
     {
-      "type": "host",
-      "key": "DEVICE"
-    },
-    {
       "type": "kernel",
-      "key": "KERNEL"
-    },
-    {
-      "type": "uptime",
-      "key": "UPTIME"
-    },
-    {
-      "type": "packages",
-      "key": "PACKAGES"
-    },
-    {
-      "type": "shell",
-      "key": "SHELL"
-    },
-    {
-      "type": "display",
-      "key": "DISPLAY"
+      "key": "Kernel"
     },
     {
       "type": "de",
-      "key": "DESKTOP"
+      "key": "DE"
     },
     {
       "type": "wm",
-      "key": "WINDOW MANAGER"
+      "key": "WM"
+    },
+    {
+      "type": "shell",
+      "key": "Shell"
+    },
+    {
+      "type": "memory",
+      "key": "RAM"
     },
     {
       "type": "cpu",
@@ -62,22 +58,6 @@
     {
       "type": "gpu",
       "key": "GPU"
-    },
-    {
-      "type": "memory",
-      "key": "MEMORY"
-    },
-    {
-      "type": "disk",
-      "key": "ROOT DISK"
-    },
-    {
-      "type": "battery",
-      "key": "BATTERY"
-    },
-    {
-      "type": "colors",
-      "symbol": "block"
     }
   ]
 }

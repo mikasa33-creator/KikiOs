@@ -1,8 +1,8 @@
-/* KikiOS Wayland — Dock Mode (Midnight Indigo frosted glass, inspired by Bayu & PikaOS) */
+/* KikiOS Wayland — Floating Glass Topbar + Dock (Midnight Indigo + Cyan Pill Workspaces) */
 
 * {
   font-family: "Inter", "Font Awesome 6 Free", "FontAwesome", "Noto Sans", sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   border: none;
   border-radius: 0;
@@ -11,32 +11,41 @@
   text-shadow: none;
 }
 
-/* ---- Slim Top Bar ---- */
+/* ---- Floating Rounded Top Bar ---- */
 window#waybar.topbar {
-  background-color: rgba(11, 14, 26, 0.80);
+  background-color: transparent;
+}
+
+window#waybar.topbar > box {
+  background-color: rgba(19, 23, 36, 0.86);
   color: #edf2ff;
-  border-bottom: 1px solid rgba(148, 163, 255, 0.14);
+  border: 1px solid rgba(148, 163, 255, 0.18);
+  border-radius: 12px;
+  padding: 0 8px;
 }
 
 window#waybar.topbar .modules-left {
-  margin-left: 12px;
+  margin-left: 4px;
 }
 
 window#waybar.topbar .modules-right {
-  margin-right: 12px;
+  margin-right: 4px;
 }
 
 #image,
 #custom-appname,
-#custom-layout,
 #clock,
 #tray,
+#network,
 #pulseaudio,
 #backlight,
 #battery,
-#network,
+#cpu,
+#memory,
+#custom-settings,
+#custom-layout,
 #custom-power {
-  padding: 0 8px;
+  padding: 0 7px;
   margin: 4px 1px;
   border-radius: 8px;
   color: #e2e8f8;
@@ -46,36 +55,83 @@ window#waybar.topbar .modules-right {
 #custom-appname {
   font-weight: 700;
   color: #f8faff;
-  padding: 0 6px 0 4px;
+  padding: 0 4px 0 2px;
 }
 
-#custom-layout {
-  background-color: rgba(148, 163, 255, 0.10);
-  border: 1px solid rgba(148, 163, 255, 0.16);
-  color: #c7d2fe;
+#custom-barsep {
+  color: rgba(148, 163, 255, 0.28);
+  padding: 0 4px;
+}
+
+/* ---- Workspace Pills (Main / Code / Games / Web) ---- */
+#custom-ws1,
+#custom-ws2,
+#custom-ws3,
+#custom-ws4 {
   font-size: 12px;
-  padding: 0 10px;
-  margin-left: 6px;
+  font-weight: 600;
+  padding: 2px 12px;
+  margin: 5px 2px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #c7d2fe;
+  border: 1px solid rgba(148, 163, 255, 0.12);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-#custom-layout:hover {
-  background-color: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.40);
+#custom-ws1:hover,
+#custom-ws2:hover,
+#custom-ws3:hover,
+#custom-ws4:hover {
+  background-color: rgba(56, 189, 248, 0.22);
   color: #ffffff;
+}
+
+#custom-ws1.active,
+#custom-ws2.active,
+#custom-ws3.active,
+#custom-ws4.active {
+  background-color: #38bdf8;
+  border-color: #7dd3fc;
+  color: #07131e;
+  font-weight: 700;
 }
 
 #clock {
   font-weight: 600;
   color: #f8faff;
+  letter-spacing: 0.2px;
 }
 
 #custom-appname:hover,
 #clock:hover,
+#network:hover,
 #pulseaudio:hover,
 #backlight:hover,
 #battery:hover,
-#network:hover {
-  background-color: rgba(148, 163, 255, 0.14);
+#cpu:hover,
+#memory:hover,
+#custom-settings:hover,
+#custom-layout:hover {
+  background-color: rgba(148, 163, 255, 0.15);
+  color: #ffffff;
+}
+
+#cpu,
+#memory {
+  color: #34d399;
+  font-size: 12px;
+  padding: 2px 6px;
+  margin: 5px 2px;
+  background-color: rgba(52, 211, 153, 0.10);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  border-radius: 6px;
+}
+
+#memory {
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.10);
+  border-color: rgba(56, 189, 248, 0.22);
 }
 
 #pulseaudio.muted {
@@ -86,26 +142,31 @@ window#waybar.topbar .modules-right {
   color: #fbbf24;
 }
 
-#battery.critical {
-  color: #fb7185;
-}
-
+#battery.critical,
 #network.disconnected {
   color: #fb7185;
 }
 
+#custom-settings {
+  color: #93c5fd;
+}
+
+#custom-layout {
+  color: #c7d2fe;
+}
+
 #custom-power {
   color: #fda4af;
-  padding: 0 9px;
+  padding: 0 8px;
 }
 
 #custom-power:hover {
-  background-color: rgba(244, 63, 94, 0.20);
+  background-color: rgba(244, 63, 94, 0.22);
   color: #ffffff;
 }
 
 tooltip {
-  background-color: #0e1326;
+  background-color: #131726;
   color: #f1f5ff;
   border: 1px solid rgba(148, 163, 255, 0.24);
   border-radius: 10px;
@@ -122,48 +183,50 @@ window#waybar.dock {
 }
 
 window#waybar.dock > box {
-  background-color: rgba(13, 17, 34, 0.86);
-  border: 1px solid rgba(148, 163, 255, 0.22);
+  background-color: rgba(19, 23, 36, 0.86);
+  border: 1px solid rgba(148, 163, 255, 0.20);
   border-radius: 18px;
-  padding: 4px 10px;
+  padding: 5px 12px;
 }
 
-#custom-launcher,
+window#waybar.dock #image {
+  min-width: 42px;
+  min-height: 42px;
+  margin: 2px 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background-color: rgba(56, 189, 248, 0.10);
+  border-bottom: 2px solid #38bdf8;
+}
+
+window#waybar.dock #image:hover {
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
 #custom-files,
 #custom-terminal,
 #custom-browser,
 #custom-games,
 #custom-store,
 #custom-monitor {
-  font-size: 18px;
-  min-width: 40px;
-  min-height: 40px;
+  font-size: 19px;
+  min-width: 42px;
+  min-height: 42px;
   margin: 2px 3px;
   padding: 0 6px;
   border-radius: 12px;
-  color: #dbe4ff;
-  background-color: rgba(255, 255, 255, 0.04);
-  transition: background-color 140ms ease, color 140ms ease;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-bottom: 2px solid transparent;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-#custom-launcher {
-  color: #38bdf8;
-  background-color: rgba(56, 189, 248, 0.14);
-}
+#custom-files { color: #60a5fa; }
+#custom-terminal { color: #cbd5e1; }
+#custom-browser { color: #818cf8; }
+#custom-games { color: #55eaf2; }
+#custom-store { color: #7dd3fc; }
+#custom-monitor { color: #34d399; }
 
-#custom-games {
-  color: #c084fc;
-}
-
-#custom-store {
-  color: #67e8f9;
-}
-
-#custom-monitor {
-  color: #34d399;
-}
-
-#custom-launcher:hover,
 #custom-files:hover,
 #custom-terminal:hover,
 #custom-browser:hover,
@@ -171,6 +234,7 @@ window#waybar.dock > box {
 #custom-store:hover,
 #custom-monitor:hover {
   background-color: rgba(148, 163, 255, 0.20);
+  border-bottom-color: #38bdf8;
   color: #ffffff;
 }
 
@@ -181,8 +245,8 @@ window#waybar.dock > box {
 }
 
 #taskbar button {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 42px;
+  min-height: 42px;
   margin: 2px 3px;
   padding: 0 6px;
   border-radius: 12px;
@@ -201,17 +265,4 @@ window#waybar.dock > box {
 
 #taskbar button.minimized {
   opacity: 0.6;
-}
-
-/* KikiOS Control Center entry */
-#custom-settings {
-  color: #76e5f0;
-  padding: 0 10px;
-  margin: 4px 2px;
-  border-radius: 8px;
-  background: rgba(56, 189, 248, 0.10);
-}
-#custom-settings:hover {
-  color: #ffffff;
-  background: rgba(56, 189, 248, 0.24);
 }
